@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>hangxn — Muhamad Farhanudin</title>
 <meta name="description" content="Portofolio Muhamad Farhanudin (hangxn) dari Bogor, Indonesia. Kepemimpinan tim, teknisi servis handphone, dan project digital indxgams.">
-<meta name="theme-color" content="#03060a">
+<meta name="theme-color" content="#02040a">
 <meta property="og:title" content="hangxn — Muhamad Farhanudin">
 <meta property="og:description" content="Adaptif. Teknis. Memimpin tim. Portofolio dari Bogor, Indonesia.">
 <meta property="og:type" content="website">
@@ -13,74 +13,83 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div class="preloader" id="preloader" aria-hidden="true">
+  <span class="pre-name">hangxn<sup>®</sup></span>
+  <span class="pre-count" id="preCount">0</span>
+  <span class="pre-bar"><i id="preBar"></i></span>
+</div>
+<div class="cursor-dot" aria-hidden="true"></div>
+<div class="cursor-ring" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
 <div class="grain" aria-hidden="true"></div>
 
 <header class="nav">
-  <a class="brand" href="#atas" aria-label="hangxn, kembali ke atas">
-    <img src="assets/avatar.svg" alt="" width="34" height="34">
-    <span>hangxn<sup>®</sup></span>
+  <a class="brand magnetic" href="#atas" aria-label="hangxn, kembali ke atas">
+    <img src="assets/avatar.svg" alt="" width="34" height="34"><span>hangxn<sup>®</sup></span>
   </a>
   <nav aria-label="Navigasi utama">
-    <a href="#tentang">Tentang</a>
-    <a href="#pengalaman">Pengalaman</a>
-    <a href="#project">Project</a>
-    <a href="#kontak">Kontak</a>
+    <a href="#tentang">Tentang</a><a href="#pengalaman">Pengalaman</a>
+    <a href="#project">Project</a><a href="#kontak">Kontak</a>
   </nav>
-  <span class="nav-place">Bogor, ID</span>
+  <a class="nav-cta magnetic" href="https://wa.me/62895803227792" target="_blank" rel="noopener">Hubungi</a>
 </header>
 
 <main id="atas">
-  <!-- HERO -->
-  <section class="hero">
-    <div class="hero-art" aria-hidden="true">
-      <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <radialGradient id="glowA" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#2f8bff" stop-opacity=".85"/>
-            <stop offset="55%" stop-color="#0b4fd6" stop-opacity=".35"/>
-            <stop offset="100%" stop-color="#0b4fd6" stop-opacity="0"/>
-          </radialGradient>
-          <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#f4f8ff"/>
-            <stop offset="35%" stop-color="#8fb8e8"/>
-            <stop offset="55%" stop-color="#eaf2ff"/>
-            <stop offset="78%" stop-color="#4d7fb8"/>
-            <stop offset="100%" stop-color="#dbeaff"/>
-          </linearGradient>
-        </defs>
-        <ellipse class="blob blob-a" cx="240" cy="330" rx="330" ry="210" fill="url(#glowA)"/>
-        <ellipse class="blob blob-b" cx="980" cy="300" rx="300" ry="200" fill="url(#glowA)"/>
-        <path class="wire" d="M120 470 C 320 240, 520 620, 700 380 S 1020 180, 1140 420" fill="none" stroke="#3d9bff" stroke-width="1.6" opacity=".65"/>
-        <path class="wire wire-2" d="M60 560 C 300 380, 560 700, 780 470 S 1060 300, 1180 520" fill="none" stroke="#1c6fe0" stroke-width="1.2" opacity=".5"/>
-        <circle class="ring" cx="600" cy="360" r="150" fill="none" stroke="url(#chrome)" stroke-width="26"/>
-        <circle class="ring ring-thin" cx="600" cy="360" r="196" fill="none" stroke="#2f8bff" stroke-width="1.4" opacity=".55"/>
-      </svg>
-    </div>
+  <!-- HERO: pinned scrub, seperti referensi -->
+  <div class="hero-wrap" id="heroWrap">
+    <section class="hero">
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="glowA" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#2f8bff" stop-opacity=".8"/>
+              <stop offset="55%" stop-color="#0b4fd6" stop-opacity=".32"/>
+              <stop offset="100%" stop-color="#0b4fd6" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f6faff"/><stop offset="32%" stop-color="#8fb8e8"/>
+              <stop offset="52%" stop-color="#ffffff"/><stop offset="76%" stop-color="#4d7fb8"/>
+              <stop offset="100%" stop-color="#dbeaff"/>
+            </linearGradient>
+          </defs>
+          <ellipse class="blob blob-a" cx="230" cy="360" rx="340" ry="215" fill="url(#glowA)"/>
+          <ellipse class="blob blob-b" cx="980" cy="330" rx="310" ry="205" fill="url(#glowA)"/>
+          <path class="shape shape-l" d="M70 470 C150 350 260 300 360 330 C300 380 330 430 400 470 C300 560 150 560 70 470 Z M215 445 c28-26 74-20 92 8 c-24 30-72 26-92-8Z" fill="rgba(20,90,220,.10)" stroke="#45a6ff" stroke-width="2.4"/>
+          <path class="shape shape-r" d="M1130 300 C1050 190 930 160 840 205 C910 245 885 300 810 330 C920 420 1060 400 1130 300 Z M955 285 c-26-28-74-24-94 4 c22 32 72 30 94-4Z" fill="rgba(20,90,220,.10)" stroke="#45a6ff" stroke-width="2.4"/>
+        </svg>
+        <div class="orb" id="orb">
+          <span class="chain" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="orb-ring"></span><span class="orb-core">&lt;H&gt;</span>
+          <span class="orb-sat s1"></span><span class="orb-sat s2"></span><span class="orb-sat s3"></span>
+        </div>
+      </div>
 
-    <p class="hero-kicker reveal">Muhamad Farhanudin — Bogor, Indonesia</p>
-    <h1 class="hero-title reveal">HANG<span>XN</span></h1>
-    <div class="hero-row">
-      <p class="hero-lead reveal">Adaptif. Teknis. Memimpin tim.<br>
-      Dari servis handphone, memimpin tim housekeeping resort, sampai membangun project web sendiri.</p>
-      <a class="btn reveal" href="#project">Lihat project</a>
-    </div>
-    <p class="hero-meta reveal">2020 — 2025 pengalaman kerja · Kepemimpinan · Operasional · Digital</p>
-  </section>
-
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee-track">
-      <span>Kepemimpinan Tim</span><i>✦</i><span>Servis Handphone</span><i>✦</i><span>Operasional Resort</span><i>✦</i><span>Inventaris</span><i>✦</i><span>Project Web</span><i>✦</i>
-      <span>Kepemimpinan Tim</span><i>✦</i><span>Servis Handphone</span><i>✦</i><span>Operasional Resort</span><i>✦</i><span>Inventaris</span><i>✦</i><span>Project Web</span><i>✦</i>
-    </div>
+      <p class="hero-kicker" data-hero>Muhamad Farhanudin — Bogor, Indonesia</p>
+      <h1 class="hero-title" aria-label="HANGXN"><span class="split">HANGXN</span></h1>
+      <p class="hero-intro" id="heroIntro">MUHAMAD FARHANUDIN ADALAH<br>PEKERJA ADAPTIF DARI BOGOR,<br>FOKUS PADA KEPEMIMPINAN TIM,<br>LAYANAN TEKNIS, DAN PROJECT<br>DIGITAL YANG TERLIHAT BAGUS.</p>
+      <div class="hero-row" data-hero>
+        <p class="hero-lead">Adaptif. Teknis. Memimpin tim.</p>
+        <a class="btn magnetic" href="#project">Lihat project</a>
+      </div>
+      <p class="hero-meta" data-hero>2020 — 2025 · Kepemimpinan · Operasional · Digital <span class="scroll-hint">Scroll ↓</span></p>
+    </section>
   </div>
+
+  <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack">
+    <span>Kepemimpinan Tim</span><i>✦</i><span>Servis Handphone</span><i>✦</i><span>Operasional Resort</span><i>✦</i><span>Inventaris</span><i>✦</i><span>Project Web</span><i>✦</i>
+    <span>Kepemimpinan Tim</span><i>✦</i><span>Servis Handphone</span><i>✦</i><span>Operasional Resort</span><i>✦</i><span>Inventaris</span><i>✦</i><span>Project Web</span><i>✦</i>
+  </div></div>
 
   <!-- TENTANG -->
   <section class="section" id="tentang">
     <p class="label reveal">01 — Tentang</p>
-    <h2 class="reveal">Satu orang,<br>banyak medan.</h2>
-    <div class="about-grid">
-      <p class="about-big reveal">Individu adaptif dengan pengalaman di berbagai bidang, mulai dari teknisi servis handphone hingga kepemimpinan tim di industri perhotelan.</p>
-      <p class="reveal">Kemampuan kerja tim dan kepemimpinan yang kuat, terbukti saat menjabat sebagai Captain Housekeeping di D'Sawah Resto &amp; Resort. Terbiasa menghadapi tantangan baru dengan kemampuan analitis yang baik, serta siap terus belajar dan berkembang, termasuk membangun website dan project digital dengan nama <strong>hangxn</strong>.</p>
+    <h2 class="scramble reveal">Satu orang, banyak medan.</h2>
+    <p class="about-scrub" id="aboutScrub">Individu adaptif dengan pengalaman di berbagai bidang, mulai dari teknisi servis handphone hingga kepemimpinan tim di industri perhotelan. Kemampuan kerja tim dan kepemimpinan yang kuat, terbukti saat menjabat sebagai Captain Housekeeping di D'Sawah Resto &amp; Resort. Terbiasa menghadapi tantangan baru dengan kemampuan analitis yang baik, serta siap terus belajar dan berkembang, termasuk membangun website dan project digital dengan nama hangxn.</p>
+    <div class="stats">
+      <div class="stat reveal"><strong><span class="count" data-count="3">0</span></strong><span>bidang kerja</span></div>
+      <div class="stat reveal"><strong><span class="count" data-count="5">0</span>+</strong><span>tahun pengalaman</span></div>
+      <div class="stat reveal"><strong><span class="count" data-count="2">0</span></strong><span>sertifikat</span></div>
+      <div class="stat reveal"><strong><span class="count" data-count="1">0</span></strong><span>project web live</span></div>
     </div>
     <ul class="chips reveal" aria-label="Keahlian">
       <li>Kepemimpinan</li><li>Kerja Tim</li><li>Kemampuan Analitis</li><li>Adaptif</li>
@@ -91,82 +100,91 @@
   <!-- PENGALAMAN -->
   <section class="section" id="pengalaman">
     <p class="label reveal">02 — Pengalaman</p>
-    <h2 class="reveal">Perjalanan kerja</h2>
-
-    <article class="job reveal">
-      <span class="job-years">2023 — 2025</span>
-      <div>
-        <h3>Captain Housekeeping</h3>
-        <p class="job-place">D'Sawah Resto &amp; Resort, Bogor</p>
-        <p>Memimpin tim housekeeping menjaga kebersihan, kerapihan, dan kenyamanan area resort. Membagi tugas harian, memastikan standar operasional berjalan, dan mengawasi inventaris peralatan serta kebutuhan operasional.</p>
-      </div>
-    </article>
-
-    <article class="job reveal">
-      <span class="job-years">2022 — 2023</span>
-      <div>
-        <h3>Finishing Produk</h3>
-        <p class="job-place">Next Conveksi Sablon, Bogor</p>
-        <p>Menyelesaikan proses finishing produk sablon sesuai standar kualitas perusahaan dan mengecek hasil akhir produk sebelum distribusi ke pelanggan.</p>
-      </div>
-    </article>
-
-    <article class="job reveal">
-      <span class="job-years">2020 — 2022</span>
-      <div>
-        <h3>Teknisi Servis Handphone</h3>
-        <p class="job-place">Mimik Cell, Bogor</p>
-        <p>Melakukan perbaikan hardware dan software handphone, serta memberikan layanan konsultasi dan solusi teknis kepada pelanggan.</p>
-      </div>
-    </article>
-
+    <h2 class="scramble reveal">Perjalanan kerja</h2>
+    <div class="timeline"><i class="timeline-line" id="timelineLine"></i>
+      <article class="job reveal"><span class="job-years">2023 — 2025</span><div>
+        <h3>Captain Housekeeping</h3><p class="job-place">D'Sawah Resto &amp; Resort, Bogor</p>
+        <p>Memimpin tim housekeeping menjaga kebersihan, kerapihan, dan kenyamanan area resort. Membagi tugas harian, memastikan standar operasional berjalan, dan mengawasi inventaris peralatan serta kebutuhan operasional.</p></div></article>
+      <article class="job reveal"><span class="job-years">2022 — 2023</span><div>
+        <h3>Finishing Produk</h3><p class="job-place">Next Conveksi Sablon, Bogor</p>
+        <p>Menyelesaikan proses finishing produk sablon sesuai standar kualitas perusahaan dan mengecek hasil akhir produk sebelum distribusi ke pelanggan.</p></div></article>
+      <article class="job reveal"><span class="job-years">2020 — 2022</span><div>
+        <h3>Teknisi Servis Handphone</h3><p class="job-place">Mimik Cell, Bogor</p>
+        <p>Melakukan perbaikan hardware dan software handphone, serta memberikan layanan konsultasi dan solusi teknis kepada pelanggan.</p></div></article>
+    </div>
     <div class="edu-grid">
-      <div class="edu reveal">
-        <p class="label">Pendidikan</p>
-        <h3>SMA Negeri 1 Cipanas</h3>
-        <p>Ilmu Pengetahuan Sosial (IPS) · 2017 — 2019</p>
-      </div>
-      <div class="edu reveal">
-        <p class="label">Sertifikat</p>
-        <h3>K3 Keselamatan Kerja</h3>
-        <p>Microsoft Office</p>
-      </div>
+      <div class="edu reveal"><p class="label">Pendidikan</p><h3>SMA Negeri 1 Cipanas</h3><p>Ilmu Pengetahuan Sosial (IPS) · 2017 — 2019</p></div>
+      <div class="edu reveal"><p class="label">Sertifikat</p><h3>K3 Keselamatan Kerja</h3><p>Microsoft Office</p></div>
     </div>
   </section>
 
-  <!-- PROJECT -->
-  <section class="project" id="project">
-    <div class="project-art" aria-hidden="true"></div>
-    <p class="label reveal">03 — Project unggulan</p>
-    <h2 class="project-title reveal">indx<span>gams</span></h2>
-    <p class="project-lead reveal">Website download game Android dengan desain Material 3: tema warna yang bisa diganti pengunjung, pencarian cepat, favorit, galeri screenshot, dan komentar per game. Ringan, cepat, dan dirawat sendiri lewat GitHub.</p>
-    <ul class="chips reveal">
-      <li>Material 3</li><li>Tema Dinamis</li><li>GitHub Pages</li><li>Komentar GitHub Issues</li>
-    </ul>
-    <div class="project-links reveal">
-      <a class="btn btn-solid" href="https://hangxn.github.io/indxgams/" target="_blank" rel="noopener">Buka website</a>
-      <a class="btn" href="https://github.com/hangxn/indxgams" target="_blank" rel="noopener">Lihat repo</a>
-    </div>
-  </section>
+  <!-- PROJECT: pinned full-screen -->
+  <div class="project-wrap" id="projectWrap">
+    <section class="project" id="project">
+      <div class="project-art" aria-hidden="true"></div>
+      <div class="project-copy">
+        <p class="label reveal">03 — Project unggulan</p>
+        <h2 class="project-title reveal">indx<span>gams</span></h2>
+        <p class="project-lead reveal">Website download game Android dengan desain Material 3: tema warna yang bisa diganti pengunjung, pencarian cepat, favorit, galeri screenshot, dan komentar per game. Ringan, cepat, dan dirawat sendiri lewat GitHub.</p>
+        <ul class="chips reveal"><li>Material 3</li><li>Tema Dinamis</li><li>GitHub Pages</li><li>Komentar GitHub Issues</li></ul>
+        <div class="project-links reveal">
+          <a class="btn btn-solid magnetic" href="https://hangxn.github.io/indxgams/" target="_blank" rel="noopener">Buka website</a>
+          <a class="btn magnetic" href="https://github.com/hangxn/indxgams" target="_blank" rel="noopener">Lihat repo</a>
+        </div>
+      </div>
+      <div class="phone-scene" aria-hidden="true">
+        <div class="phone" id="phone">
+          <div class="phone-notch"></div>
+          <p class="phone-logo">indxgams</p>
+          <p class="phone-hero">Download<br>game Android</p>
+          <div class="phone-search">Cari game…</div>
+          <div class="phone-chips"><i>Semua</i><i>MOBA</i><i>RPG</i></div>
+          <div class="phone-card"><span class="phone-cover"></span><div><strong>Mobile Legends</strong><small>MOONTON · 500 jt+</small></div></div>
+          <div class="phone-btn">Download • 166 MB</div>
+        </div>
+        <span class="float-tag t1">Material 3</span><span class="float-tag t2">Tema warna</span><span class="float-tag t3">Komentar</span>
+      </div>
+    </section>
+  </div>
 
-  <!-- KONTAK -->
-  <section class="section contact" id="kontak">
-    <p class="label reveal">04 — Kontak</p>
-    <h2 class="contact-title reveal">Mari bekerja<br><span>bersama.</span></h2>
-    <p class="reveal">Terbuka untuk peluang kerja dan kolaborasi project. Hubungi lewat WhatsApp, email, atau GitHub.</p>
-    <div class="project-links reveal">
-      <a class="btn btn-solid" href="https://wa.me/62895803227792" target="_blank" rel="noopener">WhatsApp</a>
-      <a class="btn" href="mailto:hangood@uti.ac.id">hangood@uti.ac.id</a>
-      <a class="btn" href="https://github.com/hangxn" target="_blank" rel="noopener">GitHub — @hangxn</a>
+  <!-- KONTAK: closing seperti referensi -->
+  <section class="contact" id="kontak">
+    <div class="contact-copy">
+      <img class="contact-avatar reveal" src="assets/avatar.svg" alt="" width="64" height="64">
+      <p class="label reveal">04 — Kontak</p>
+      <h2 class="contact-title reveal">Mari bekerja<br><span>bersama.</span></h2>
+      <p class="reveal">Terbuka untuk peluang kerja dan kolaborasi project.</p>
+      <div class="project-links reveal">
+        <a class="btn btn-solid magnetic" href="https://wa.me/62895803227792" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn magnetic" href="mailto:bisnis.farhanhgood@gmail.com">bisnis.farhanhgood@gmail.com</a>
+        <button class="btn magnetic" id="copyEmail" type="button">Salin email</button>
+        <a class="btn magnetic" href="https://github.com/hangxn" target="_blank" rel="noopener">GitHub — @hangxn</a>
+      </div>
+    </div>
+    <div class="contact-art" aria-hidden="true">
+      <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+        <defs><linearGradient id="chrome2" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="#9fc4ee"/>
+          <stop offset="55%" stop-color="#eaf2ff"/><stop offset="80%" stop-color="#3d6ea8"/>
+          <stop offset="100%" stop-color="#cfe4ff"/></linearGradient></defs>
+        <path class="art-wave" d="M-40 620 C120 420 200 700 340 500 C450 340 520 520 660 360 L660 840 L-40 840 Z" fill="url(#chrome2)" opacity=".9"/>
+        <path class="art-wave w2" d="M-40 700 C140 540 240 760 380 590 C480 470 560 620 660 500 L660 840 L-40 840 Z" fill="#2f8bff" opacity=".55"/>
+        <circle class="art-ring" cx="390" cy="300" r="150" fill="none" stroke="url(#chrome2)" stroke-width="30"/>
+        <circle cx="390" cy="300" r="205" fill="none" stroke="#45a6ff" stroke-width="1.6" opacity=".6"/>
+      </svg>
     </div>
   </section>
 </main>
 
 <footer>
-  <span>© <span id="year">2026</span> Muhamad Farhanudin · hangxn</span>
-  <span>Bogor, Indonesia</span>
+  <p class="footer-big" aria-hidden="true">HANGXN</p>
+  <div class="footer-row">
+    <span>© <span id="year">2026</span> Muhamad Farhanudin · hangxn</span>
+    <span>Bogor, Indonesia</span>
+    <a href="#atas">Kembali ke atas ↑</a>
+  </div>
 </footer>
-
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
 </body>
 </html>
