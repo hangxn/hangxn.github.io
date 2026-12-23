@@ -265,18 +265,18 @@ function pickTarget(){
   const m=14,w=hangi.offsetWidth,h=hangi.offsetHeight;
   const zones=[
     [m+Math.random()*(innerWidth-w-m*2), innerHeight-h-m-Math.random()*70],
-    [m, 90+Math.random()*(innerHeight-h-180)],
-    [innerWidth-w-m, 90+Math.random()*(innerHeight-h-180)],
-    [m+Math.random()*(innerWidth-w-m*2), 84+Math.random()*60]];
+    [m, 104+Math.random()*(innerHeight-h-210)],
+    [innerWidth-w-m, 104+Math.random()*(innerHeight-h-210)],
+    [m+Math.random()*(innerWidth-w-m*2), 104+Math.random()*70]];
   [tx,ty]=zones[Math.floor(Math.random()*zones.length)];
 }
 pickTarget();
-let wanderT=setInterval(()=>{if(!menuOpen&&!reduced)pickTarget()},5200);
+let wanderT=setInterval(()=>{if(!menuOpen&&!reduced)pickTarget()},3000);
 setInterval(()=>{if(!menuOpen&&performance.now()-lastSay>9000)
   say(sayLines[Math.floor(Math.random()*sayLines.length)])},7000);
 (function roam(){
   if(!menuOpen){
-    hx+=(tx-hx)*.016;hy+=(ty-hy)*.016;
+    hx+=(tx-hx)*.032;hy+=(ty-hy)*.032;
     const flip=(tx-hx)<-6?-1:1;
     hangi.style.transform=`translate(${hx}px,${hy}px)`;
     hangiImg.style.scale=`${flip} 1`;
