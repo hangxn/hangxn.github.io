@@ -17,6 +17,10 @@
 </head>
 <body>
 <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+<div class="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+<canvas id="rippleCanvas" aria-hidden="true"></canvas>
 
 <header class="nav">
   <a class="brand" href="#atas" aria-label="hangxn, kembali ke atas">hangxn<sup>®</sup></a>
@@ -36,16 +40,22 @@
       <p class="hero-eyebrow load">Muhamad Farhanudin · Bogor, Indonesia</p>
       <h1 class="hero-title" aria-label="HANGXN"><span class="split">HANGXN</span></h1>
       <div class="hero-bottom load">
-        <p>Adaptif. Teknis. Memimpin tim.<br><span>Dari servis handphone, memimpin tim housekeeping resort, sampai membangun project web sendiri.</span></p>
+        <p>Adaptif. Teknis. Memimpin tim.<br><span class="role-line">Saya <span id="roleRotator">Captain Housekeeping</span><i class="caret"></i></span><br><span>Dari servis handphone, memimpin tim housekeeping resort, sampai membangun project web sendiri.</span></p>
         <span style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-solid" href="#project">Lihat project <span aria-hidden="true">↓</span></a><a class="btn" href="assets/cv-hangxn.pdf" download>Download CV</a></span>
       </div>
     </div>
     <p class="hero-side" aria-hidden="true">Portofolio — 2026</p>
+    <div class="hero-char-wrap load">
+      <div class="char-bubble" id="charBubble">Halo! Aku Hangi, teman hangxn. Ketuk aku!</div>
+      <img class="hero-char" id="heroChar" src="assets/character.webp" alt="Hangi, karakter maskot chrome biru hangxn" role="button" tabindex="0" aria-label="Ketuk Hangi">
+    </div>
   </section>
+  <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
 
   <section class="statement" id="tentang">
     <p class="label reveal">Tentang saya</p>
     <p class="statement-text" id="statementText">Individu adaptif dengan pengalaman di berbagai bidang, mulai dari teknisi servis handphone hingga kepemimpinan tim di industri perhotelan. Terbiasa menghadapi tantangan baru dengan kemampuan analitis yang baik, serta siap terus belajar dan berkembang.</p>
+    <p class="live-line reveal" id="liveLine">Memuat data GitHub live…</p>
     <div class="stats reveal">
       <div><strong><span class="count" data-count="3">0</span></strong><span>bidang kerja</span></div>
       <div><strong><span class="count" data-count="5">0</span>+</strong><span>tahun pengalaman</span></div>
@@ -141,9 +151,22 @@
     </div>
   </section>
 </main>
+<nav class="dots" aria-label="Navigasi bagian">
+  <a href="#atas" data-dot="atas" aria-label="Beranda"></a><a href="#tentang" data-dot="tentang" aria-label="Tentang"></a>
+  <a href="#kerja" data-dot="kerja" aria-label="Pengalaman"></a><a href="#project" data-dot="project" aria-label="Project"></a>
+  <a href="#kontak" data-dot="kontak" aria-label="Kontak"></a>
+</nav>
+<div class="accent-picker" role="group" aria-label="Warna aksen">
+  <button data-accent="blue" style="--c:#2f8bff" aria-label="Aksen biru"></button>
+  <button data-accent="violet" style="--c:#8b5cf6" aria-label="Aksen ungu"></button>
+  <button data-accent="pink" style="--c:#ec4899" aria-label="Aksen pink"></button>
+  <button data-accent="green" style="--c:#22c55e" aria-label="Aksen hijau"></button>
+  <button data-accent="orange" style="--c:#f97316" aria-label="Aksen oranye"></button>
+</div>
+<button class="to-top" id="toTop" aria-label="Kembali ke atas"><img src="assets/character.webp" alt=""></button>
 
 <footer>
-  <span>© <span id="year">2026</span> Muhamad Farhanudin</span>
+  <span>© <span id="year">2026</span> Muhamad Farhanudin · Bogor <span id="clock">--:--</span> WIB</span>
   <span class="footer-brand">hangxn<sup>®</sup></span>
   <a href="#atas">Kembali ke atas ↑</a>
 </footer>

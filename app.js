@@ -91,3 +91,162 @@ document.getElementById('copyEmail')?.addEventListener('click', async () => {
 });
 
 document.getElementById('year').textContent = new Date().getFullYear();
+
+/* ===== v4 features ===== */
+const ACCENTS={blue:['#2f8bff','#6db4ff'],violet:['#8b5cf6','#c4b5fd'],pink:['#ec4899','#f9a8d4'],
+  green:['#22c55e','#86efac'],orange:['#f97316','#fdba74']};
+let accentRGB='90,170,255';
+function setAccent(name){
+  const a=ACCENTS[name]||ACCENTS.blue;
+  document.documentElement.style.setProperty('--blue',a[0]);
+  document.documentElement.style.setProperty('--blue-2',a[1]);
+  const n=parseInt(a[0].slice(1),16);
+  accentRGB=`${n>>16&255},${n>>8&255},${n&255}`;
+  document.querySelectorAll('.accent-picker button').forEach(b=>b.classList.toggle('active',b.dataset.accent===name));
+  try{localStorage.setItem('hangxn-accent',name)}catch(e){}
+}
+document.querySelectorAll('.accent-picker button').forEach(b=>
+  b.addEventListener('click',()=>setAccent(b.dataset.accent)));
+try{setAccent(localStorage.getItem('hangxn-accent')||'blue')}catch(e){setAccent('blue')}
+
+/* Particle starfield */
+const bg=document.getElementById('bgCanvas'),bctx=bg.getContext('2d');
+let stars=[];
+function sizeBg(){bg.width=innerWidth;bg.height=innerHeight;
+  const n=Math.min(130,innerWidth/9);
+  stars=Array.from({length:n},()=>({x:Math.random()*bg.width,y:Math.random()*bg.height,
+    r:Math.random()*1.7+.4,s:Math.random()*.32+.07,tw:Math.random()*6.28}));}
+sizeBg();addEventListener('resize',sizeBg);
+(function drawStars(t){
+  bctx.clearRect(0,0,bg.width,bg.height);
+  for(const st of stars){
+    st.y-=st.s;if(st.y<-4){st.y=bg.height+4;st.x=Math.random()*bg.width}
+    const a=.32+.5*Math.abs(Math.sin(t/900+st.tw));
+    bctx.beginPath();bctx.arc(st.x,st.y,st.r,0,6.29);
+    bctx.fillStyle=`rgba(${accentRGB},${a})`;bctx.fill();
+  }
+  if(!reduced)requestAnimationFrame(drawStars);
+})(0);
+
+/* Water ripple on press + gentle trail */
+const rc=document.getElementById('rippleCanvas'),rctx=rc.getContext('2d');
+function sizeRc(){rc.width=innerWidth;rc.height=innerHeight}
+sizeRc();addEventListener('resize',sizeRc);
+const ripples=[],drops=[];
+function spawnRipple(x,y,big){
+  ripples.push({x,y,r:6,max:big?190:84,a:big?.75:.4,w:big?3:2,delay:0});
+  if(big){ripples.push({x,y,r:2,max:130,a:.5,w:2,delay:7});
+          ripples.push({x,y,r:2,max:76,a:.55,w:1.6,delay:14});
+    for(let i=0;i<16;i++){const ang=Math.random()*6.29,sp=1.4+Math.random()*3.4;
+      drops.push({x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp-2.2,r:1.4+Math.random()*2.6,life:1});}}
+}
+addEventListener('pointerdown',e=>spawnRipple(e.clientX,e.clientY,true),{passive:true});
+let lastTrail=0;
+addEventListener('pointermove',e=>{
+  const now=performance.now();
+  if(now-lastTrail>130){lastTrail=now;spawnRipple(e.clientX,e.clientY,false)}
+  const g=document.getElementById('cursorGlow');
+  if(g){g.style.left=e.clientX+'px';g.style.top=e.clientY+'px'}
+},{passive:true});
+(function drawRipples(){
+  rctx.clearRect(0,0,rc.width,rc.height);
+  for(let i=ripples.length-1;i>=0;i--){const rp=ripples[i];
+    if(rp.delay>0){rp.delay--;continue}
+    rp.r+=(rp.max-rp.r)*.055+1.1;
+    const p=rp.r/rp.max,alpha=rp.a*(1-p);
+    if(p>=.995){ripples.splice(i,1);continue}
+    rctx.beginPath();rctx.ellipse(rp.x,rp.y,rp.r,rp.r*.42,0,0,6.29);
+    rctx.strokeStyle=`rgba(${accentRGB},${alpha})`;rctx.lineWidth=rp.w*(1-p)+.4;rctx.stroke();
+    rctx.beginPath();rctx.ellipse(rp.x,rp.y,rp.r*.72,rp.r*.3,0,0,6.29);
+    rctx.strokeStyle=`rgba(255,255,255,${alpha*.5})`;rctx.lineWidth=1;rctx.stroke();
+  }
+  for(let i=drops.length-1;i>=0;i--){const d=drops[i];
+    d.x+=d.vx;d.y+=d.vy;d.vy+=.16;d.life-=.022;
+    if(d.life<=0){drops.splice(i,1);continue}
+    rctx.beginPath();rctx.arc(d.x,d.y,d.r*d.life,0,6.29);
+    rctx.fillStyle=`rgba(${accentRGB},${d.life*.85})`;rctx.fill();
+  }
+  requestAnimationFrame(drawRipples);
+})();
+
+/* Character tap */
+const heroChar=document.getElementById('heroChar'),bubble=document.getElementById('charBubble');
+const charLines=['Halo! Aku Hangi, teman hangxn. Ketuk aku!',
+  'Coba tekan di mana saja, ada riak airnya!',
+  'Ganti warna aksen di kiri bawah, yuk!',
+  'Project indxgams ada di bawah, keren loh.',
+  'Mau kerja sama? WhatsApp hangxn aja!',
+  'Jangan lupa download CV-nya ya!'];
+let charIdx=0;
+function pokeChar(){
+  heroChar.classList.remove('jump');void heroChar.offsetWidth;heroChar.classList.add('jump');
+  charIdx=(charIdx+1)%charLines.length;
+  bubble.style.opacity=0;
+  setTimeout(()=>{bubble.textContent=charLines[charIdx];bubble.style.opacity=1},220);
+  const r=heroChar.getBoundingClientRect();
+  spawnRipple(r.left+r.width/2,r.top+r.height*.82,true);
+}
+heroChar?.addEventListener('click',pokeChar);
+heroChar?.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pokeChar()}});
+
+/* Role rotator typing */
+const roles=['Captain Housekeeping','Teknisi Servis Handphone','Finishing Produk','Pembuat indxgams','Pemimpin Tim'];
+const rot=document.getElementById('roleRotator');
+if(rot&&!reduced){let ri=0,ci=roles[0].length,del=true;
+  (function type(){
+    const word=roles[ri];
+    rot.textContent=word.slice(0,ci);
+    let wait=del?42:78;
+    if(del){ci--;if(ci===0){del=false;ri=(ri+1)%roles.length;wait=340}}
+    else{ci++;if(ci===roles[ri].length){del=true;wait=2100}}
+    setTimeout(type,wait);
+  })();
+}
+
+/* Marquee */
+const mt=document.getElementById('marqueeTrack');
+if(mt){const items=['HANGXN','ADAPTIF','TEKNIS','MEMIMPIN TIM','INDXGAMS','BOGOR'];
+  const half=items.map((t,i)=>`<span class="${i%2?'':'fill'}">${t} ✦</span>`).join('');
+  mt.innerHTML=half+half;}
+
+/* Job spotlight */
+document.querySelectorAll('.job').forEach(j=>j.addEventListener('pointermove',e=>{
+  const r=j.getBoundingClientRect();
+  j.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');
+  j.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');
+}));
+
+/* Section dots */
+const dotMap={};
+document.querySelectorAll('.dots a').forEach(a=>dotMap[a.dataset.dot]=a);
+const secIO=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){Object.values(dotMap).forEach(a=>a.classList.remove('active'));
+    dotMap[e.target.id]?.classList.add('active')}
+}),{rootMargin:'-42% 0px -52% 0px'});
+['atas','tentang','kerja','project','kontak'].forEach(id=>{
+  const el=document.getElementById(id);if(el)secIO.observe(el)});
+
+/* Back to top character */
+const toTop=document.getElementById('toTop');
+addEventListener('scroll',()=>toTop.classList.toggle('show',scrollY>700),{passive:true});
+toTop.addEventListener('click',()=>scrollTo({top:0,behavior:reduced?'auto':'smooth'}));
+
+/* Bogor clock */
+const clock=document.getElementById('clock');
+function tickClock(){if(clock)clock.textContent=new Date().toLocaleTimeString('id-ID',
+  {hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})}
+tickClock();setInterval(tickClock,20000);
+
+/* Live GitHub data */
+(async()=>{
+  const line=document.getElementById('liveLine');if(!line)return;
+  try{
+    const [u,g]=await Promise.all([
+      fetch('https://api.github.com/users/hangxn').then(r=>r.json()),
+      fetch('https://raw.githubusercontent.com/hangxn/indxgams/main/games.json').then(r=>r.json()).catch(()=>null)]);
+    const games=Array.isArray(g)?g.length:null;
+    line.innerHTML=`Live dari GitHub: <b>${u.public_repos} repo publik</b> · <b>${u.followers} pengikut</b>`+
+      (games!==null?` · <b>${games} game</b> di katalog indxgams`:'')+
+      ` · <a href="https://github.com/hangxn" target="_blank" rel="noopener" style="color:var(--blue-2)">@hangxn ↗</a>`;
+  }catch(e){line.textContent='GitHub: @hangxn · Project live: indxgams'}
+})();
