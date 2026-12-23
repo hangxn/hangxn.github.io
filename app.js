@@ -228,8 +228,7 @@ const secIO=new IntersectionObserver(es=>es.forEach(e=>{
 
 /* Back to top character */
 const toTop=document.getElementById('toTop');
-addEventListener('scroll',()=>toTop.classList.toggle('show',scrollY>700),{passive:true});
-toTop.addEventListener('click',()=>scrollTo({top:0,behavior:reduced?'auto':'smooth'}));
+if(toTop){addEventListener('scroll',()=>toTop.classList.toggle('show',scrollY>700),{passive:true});toTop.addEventListener('click',()=>scrollTo({top:0,behavior:reduced?'auto':'smooth'}));}
 
 /* Bogor clock */
 const clock=document.getElementById('clock');
@@ -250,3 +249,116 @@ tickClock();setInterval(tickClock,20000);
       ` · <a href="https://github.com/hangxn" target="_blank" rel="noopener" style="color:var(--blue-2)">@hangxn ↗</a>`;
   }catch(e){line.textContent='GitHub: @hangxn · Project live: indxgams'}
 })();
+
+/* ===== v5: roaming Hangi + useful features ===== */
+const hangi=document.getElementById('hangi'),hangiImg=document.getElementById('hangiImg'),
+  hangiBubble=document.getElementById('hangiBubble'),hangiMenu=document.getElementById('hangiMenu');
+let hx=innerWidth-170,hy=innerHeight*.32,tx=hx,ty=hy,menuOpen=false,gameOn=false,score=0,lastSay=0;
+const sayLines=['Aku jalan-jalan dulu ya!','Ketuk aku buat menu berguna!',
+  'Tekan layar, ada riak airnya!','Sudah lihat project indxgams?',
+  'CV hangxn bisa didownload loh.','Main tangkap bintang, yuk!','Scroll terus, aku temani!'];
+function say(text,hold=3400){
+  hangiBubble.textContent=text;hangiBubble.classList.remove('hide');lastSay=performance.now();
+  clearTimeout(say._t);say._t=setTimeout(()=>{if(!menuOpen)hangiBubble.classList.add('hide')},hold);
+}
+function pickTarget(){
+  const m=14,w=hangi.offsetWidth,h=hangi.offsetHeight;
+  const zones=[
+    [m+Math.random()*(innerWidth-w-m*2), innerHeight-h-m-Math.random()*70],
+    [m, 90+Math.random()*(innerHeight-h-180)],
+    [innerWidth-w-m, 90+Math.random()*(innerHeight-h-180)],
+    [m+Math.random()*(innerWidth-w-m*2), 84+Math.random()*60]];
+  [tx,ty]=zones[Math.floor(Math.random()*zones.length)];
+}
+pickTarget();
+let wanderT=setInterval(()=>{if(!menuOpen&&!reduced)pickTarget()},5200);
+setInterval(()=>{if(!menuOpen&&performance.now()-lastSay>9000)
+  say(sayLines[Math.floor(Math.random()*sayLines.length)])},7000);
+(function roam(){
+  if(!menuOpen){
+    hx+=(tx-hx)*.016;hy+=(ty-hy)*.016;
+    const flip=(tx-hx)<-6?-1:1;
+    hangi.style.transform=`translate(${hx}px,${hy}px)`;
+    hangiImg.style.scale=`${flip} 1`;
+  }
+  requestAnimationFrame(roam);
+})();
+addEventListener('resize',()=>{hx=Math.min(hx,innerWidth-130);hy=Math.min(hy,innerHeight-160);pickTarget()});
+
+function toggleMenu(force){
+  menuOpen=force!==undefined?force:!menuOpen;
+  hangiMenu.hidden=!menuOpen;
+  if(menuOpen){hangiBubble.classList.add('hide');
+    hangiImg.classList.remove('jump');void hangiImg.offsetWidth;hangiImg.classList.add('jump');
+    spawnRipple(hx+hangi.offsetWidth/2,hy+hangi.offsetHeight,true);}
+}
+hangiImg.addEventListener('click',e=>{e.stopPropagation();toggleMenu()});
+document.addEventListener('click',e=>{if(menuOpen&&!hangi.contains(e.target))toggleMenu(false)});
+hangiImg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleMenu()}});
+
+async function sharePortfolio(){
+  const data={title:'hangxn — Muhamad Farhanudin',text:'Portofolio hangxn: adaptif, teknis, memimpin tim.',
+    url:'https://hangxn.github.io/'};
+  try{if(navigator.share)await navigator.share(data);
+    else{await navigator.clipboard.writeText(data.url);say('Link portofolio tersalin!');}}
+  catch(e){}
+}
+document.getElementById('menuShare')?.addEventListener('click',()=>{toggleMenu(false);sharePortfolio()});
+document.getElementById('shareBtn')?.addEventListener('click',sharePortfolio);
+document.getElementById('menuCopy')?.addEventListener('click',async()=>{
+  toggleMenu(false);
+  try{await navigator.clipboard.writeText('bisnis.farhanhgood@gmail.com');say('Email tersalin ✓')}
+  catch(e){say('bisnis.farhanhgood@gmail.com')}});
+document.getElementById('menuTop')?.addEventListener('click',()=>{
+  toggleMenu(false);scrollTo({top:0,behavior:reduced?'auto':'smooth'});say('Meluncur ke atas!')});
+hangiMenu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>toggleMenu(false)));
+
+/* Section greetings */
+const secLines={tentang:'Ini tentang hangxn!',kerja:'Pengalaman kerjanya lengkap!',
+  project:'Ini indxgams, project unggulannya!',kontak:'Mau hubungi? Di sini tempatnya!'};
+const greetIO=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting&&secLines[e.target.id]&&scrollY>200)say(secLines[e.target.id],2600);
+}),{rootMargin:'-45% 0px -50% 0px'});
+Object.keys(secLines).forEach(id=>{const el=document.getElementById(id);if(el)greetIO.observe(el)});
+
+/* Catch-the-star mini game */
+const scoreBox=document.getElementById('hangiScore'),scoreVal=document.getElementById('scoreVal');
+function spawnStar(){
+  if(!gameOn)return;
+  const st=document.createElement('div');st.className='star';st.textContent='⭐';
+  st.style.left=(30+Math.random()*(innerWidth-90))+'px';
+  st.style.top=(110+Math.random()*(innerHeight-260))+'px';
+  document.body.appendChild(st);
+  const kill=setTimeout(()=>{st.remove();spawnStar()},2600);
+  st.addEventListener('pointerdown',e=>{
+    e.stopPropagation();clearTimeout(kill);st.remove();
+    score++;scoreVal.textContent=score;
+    spawnRipple(e.clientX,e.clientY,true);
+    if(score%5===0)say(`Hebat! Skor ${score} ⭐`,2200);
+    spawnStar();
+  });
+}
+document.getElementById('menuGame')?.addEventListener('click',()=>{
+  toggleMenu(false);
+  if(!gameOn){gameOn=true;score=0;scoreVal.textContent=0;scoreBox.hidden=false;
+    say('Tangkap bintangnya! Ketuk menu lagi buat berhenti.',3600);spawnStar();}
+  else{gameOn=false;scoreBox.hidden=true;
+    document.querySelectorAll('.star').forEach(s=>s.remove());
+    say(`Permainan selesai. Skor akhir ${score} ⭐`,3600);}
+});
+
+/* Live indxgams preview */
+const liveToggle=document.getElementById('liveToggle'),liveFrame=document.getElementById('liveFrame');
+liveToggle?.addEventListener('click',()=>{
+  const open=liveFrame.hidden;
+  liveFrame.hidden=!open;
+  if(open&&!liveFrame.querySelector('iframe').src)
+    liveFrame.querySelector('iframe').src='https://hangxn.github.io/indxgams/';
+  liveToggle.textContent=open?'✕ Tutup preview live':'▶ Coba indxgams live di sini';
+  if(open)say('Itu indxgams asli, bisa dicoba langsung!',3200);
+});
+
+/* Time greeting */
+(()=>{const h=new Date().getHours();
+  const g=h<11?'Selamat pagi!':h<15?'Selamat siang!':h<19?'Selamat sore!':'Selamat malam!';
+  setTimeout(()=>say(`${g} Aku Hangi, aku jalan-jalan sendiri. Ketuk aku buat menu!`,4600),700);})();

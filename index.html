@@ -45,10 +45,6 @@
       </div>
     </div>
     <p class="hero-side" aria-hidden="true">Portofolio — 2026</p>
-    <div class="hero-char-wrap load">
-      <div class="char-bubble" id="charBubble">Halo! Aku Hangi, teman hangxn. Ketuk aku!</div>
-      <img class="hero-char" id="heroChar" src="assets/character.webp" alt="Hangi, karakter maskot chrome biru hangxn" role="button" tabindex="0" aria-label="Ketuk Hangi">
-    </div>
   </section>
   <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
 
@@ -129,6 +125,8 @@
         <div class="phone-card"><span class="phone-cover"></span><div><strong>Mobile Legends</strong><small>MOONTON · 500 jt+</small></div></div>
         <div class="phone-btn">Download • 166 MB</div>
       </div>
+      <button class="btn live-toggle" id="liveToggle" type="button">▶ Coba indxgams live di sini</button>
+      <div class="live-frame" id="liveFrame" hidden><iframe title="Preview live indxgams" loading="lazy"></iframe></div>
       <ul class="project-tags" aria-label="Fitur indxgams">
         <li>Material 3</li><li>Tema dinamis</li><li>GitHub Pages</li><li>Komentar GitHub Issues</li>
       </ul>
@@ -147,6 +145,7 @@
         <button class="btn" id="copyEmail" type="button">Salin email</button>
         <a class="btn" href="https://github.com/hangxn" target="_blank" rel="noopener">GitHub — @hangxn ↗</a>
         <a class="btn" href="assets/cv-hangxn.pdf" download>Download CV (PDF)</a>
+        <button class="btn" id="shareBtn" type="button">Bagikan portofolio</button>
       </div>
     </div>
   </section>
@@ -156,14 +155,6 @@
   <a href="#kerja" data-dot="kerja" aria-label="Pengalaman"></a><a href="#project" data-dot="project" aria-label="Project"></a>
   <a href="#kontak" data-dot="kontak" aria-label="Kontak"></a>
 </nav>
-<div class="accent-picker" role="group" aria-label="Warna aksen">
-  <button data-accent="blue" style="--c:#2f8bff" aria-label="Aksen biru"></button>
-  <button data-accent="violet" style="--c:#8b5cf6" aria-label="Aksen ungu"></button>
-  <button data-accent="pink" style="--c:#ec4899" aria-label="Aksen pink"></button>
-  <button data-accent="green" style="--c:#22c55e" aria-label="Aksen hijau"></button>
-  <button data-accent="orange" style="--c:#f97316" aria-label="Aksen oranye"></button>
-</div>
-<button class="to-top" id="toTop" aria-label="Kembali ke atas"><img src="assets/character.webp" alt=""></button>
 
 <footer>
   <span>© <span id="year">2026</span> Muhamad Farhanudin · Bogor <span id="clock">--:--</span> WIB</span>
@@ -172,5 +163,19 @@
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
+<div class="hangi" id="hangi">
+  <div class="hangi-bubble" id="hangiBubble">Halo! Aku Hangi. Aku jalan-jalan sendiri, ketuk aku buat menu!</div>
+  <div class="hangi-menu" id="hangiMenu" hidden>
+    <a href="https://wa.me/62895803227792" target="_blank" rel="noopener">💬 WhatsApp hangxn</a>
+    <a href="assets/cv-hangxn.pdf" download>📄 Download CV</a>
+    <a href="#project">🎮 Lihat project indxgams</a>
+    <button type="button" id="menuCopy">✉️ Salin email</button>
+    <button type="button" id="menuShare">🔗 Bagikan portofolio</button>
+    <button type="button" id="menuTop">⬆️ Ke atas</button>
+    <button type="button" id="menuGame">⭐ Main tangkap bintang</button>
+  </div>
+  <img id="hangiImg" src="assets/character.webp" alt="Hangi, karakter maskot hangxn" role="button" tabindex="0" aria-label="Menu Hangi">
+  <div class="hangi-score" id="hangiScore" hidden>⭐ <span id="scoreVal">0</span></div>
+</div>
 </body>
 </html>
