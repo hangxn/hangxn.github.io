@@ -174,7 +174,7 @@ const heroChar=document.getElementById('heroChar'),bubble=document.getElementByI
 const charLines=['Halo! Aku Hangi, teman hangxn. Ketuk aku!',
   'Coba tekan di mana saja, ada riak airnya!',
   'Ganti warna aksen di kiri bawah, yuk!',
-  'Project indxgams ada di bawah, keren loh.',
+  'Ada GEBUKARA, LINTARA, indxgams di bawah!',
   'Mau kerja sama? WhatsApp hangxn aja!',
   'Jangan lupa download CV-nya ya!'];
 let charIdx=0;
@@ -190,7 +190,7 @@ heroChar?.addEventListener('click',pokeChar);
 heroChar?.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pokeChar()}});
 
 /* Role rotator typing */
-const roles=['Captain Housekeeping','Teknisi Servis Handphone','Finishing Produk','Pembuat indxgams','Pemimpin Tim'];
+const roles=['Captain Housekeeping','Teknisi Servis Handphone','Finishing Produk','Pembuat GEBUKARA','Pemimpin Tim'];
 const rot=document.getElementById('roleRotator');
 if(rot&&!reduced){let ri=0,ci=roles[0].length,del=true;
   (function type(){
@@ -247,7 +247,7 @@ tickClock();setInterval(tickClock,20000);
     line.innerHTML=`Live dari GitHub: <b>${u.public_repos} repo publik</b> · <b>${u.followers} pengikut</b>`+
       (games!==null?` · <b>${games} game</b> di katalog indxgams`:'')+
       ` · <a href="https://github.com/hangxn" target="_blank" rel="noopener" style="color:var(--blue-2)">@hangxn ↗</a>`;
-  }catch(e){line.textContent='GitHub: @hangxn · Project live: indxgams'}
+  }catch(e){line.textContent='GitHub: @hangxn · Project live: GEBUKARA, LINTARA, indxgams'}
 })();
 
 /* ===== v5: roaming Hangi + useful features ===== */
@@ -255,7 +255,7 @@ const hangi=document.getElementById('hangi'),hangiImg=document.getElementById('h
   hangiBubble=document.getElementById('hangiBubble'),hangiMenu=document.getElementById('hangiMenu');
 let hx=innerWidth-170,hy=innerHeight*.32,tx=hx,ty=hy,menuOpen=false,gameOn=false,score=0,lastSay=0;
 const sayLines=['Aku jalan-jalan dulu ya!','Ketuk aku buat menu berguna!',
-  'Tekan layar, ada riak airnya!','Sudah lihat project indxgams?',
+  'Tekan layar, ada riak airnya!','Sudah lihat GEBUKARA, LINTARA, indxgams?',
   'CV hangxn bisa didownload loh.','Main tangkap bintang, yuk!','Scroll terus, aku temani!'];
 function say(text,hold=3400){
   hangiBubble.textContent=text;hangiBubble.classList.remove('hide');lastSay=performance.now();
@@ -315,7 +315,7 @@ hangiMenu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>toggle
 
 /* Section greetings */
 const secLines={tentang:'Ini tentang hangxn!',kerja:'Pengalaman kerjanya lengkap!',
-  project:'Ini indxgams, project unggulannya!',kontak:'Mau hubungi? Di sini tempatnya!'};
+  project:'Tiga project live: GEBUKARA, LINTARA, indxgams!',kontak:'Mau hubungi? Di sini tempatnya!'};
 const greetIO=new IntersectionObserver(es=>es.forEach(e=>{
   if(e.isIntersecting&&secLines[e.target.id]&&scrollY>200)say(secLines[e.target.id],2600);
 }),{rootMargin:'-45% 0px -50% 0px'});
