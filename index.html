@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HANGXN® — Muhamad Farhanudin · Portofolio</title>
 <meta name="description" content="Portofolio elegan hitam-putih Muhamad Farhanudin (hangxn) dari Bogor. GEBUKARA, LINTARA, indxgams, TRENDARA.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#050505">
 <meta property="og:title" content="HANGXN® — Muhamad Farhanudin">
 <meta property="og:description" content="Software Developer · Bogor, Indonesia · GEBUKARA × LINTARA × INDXGAMS × TRENDARA">
 <meta property="og:type" content="website">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/noir-ring.webp">
-<link rel="stylesheet" href="styles.css?v=101">
+<link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
 <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
@@ -29,9 +29,12 @@
   <a class="nav-cta" href="https://wa.me/62895803227792" target="_blank" rel="noopener">Hubungi saya</a>
 </header>
 
+<div class="side-label" aria-hidden="true">HANGXN® — BOGOR, INDONESIA — EST. 2026</div>
 <main id="atas">
   <!-- HERO · white atelier -->
-  <section class="hero">
+  <section class="hero" id="hero">
+    <div class="hero-watermark" aria-hidden="true">HANGXN</div>
+    <div class="hero-spot" id="heroSpot" aria-hidden="true"></div>
     <div class="hero-grid">
       <div class="hero-text">
         <p class="eyebrow rv">Muhamad Farhanudin — Bogor, Indonesia</p>
@@ -43,7 +46,7 @@
         <p class="hero-role rv" style="--d:.35s">Saat ini fokus sebagai <span id="roleRotator">Software Developer</span></p>
         <p class="hero-sub rv" style="--d:.45s">Adaptif, teknis, dan terbiasa memimpin tim. Dari servis handphone dan memimpin tim housekeeping resort, sampai membangun game, aplikasi, dan tools AI sendiri — bersih, ringan, elegan.</p>
         <div class="hero-cta rv" style="--d:.55s">
-          <a class="btn btn-solid" href="#project">Lihat project</a>
+          <a class="btn btn-solid-light" href="#project">Lihat project</a>
           <a class="btn" href="assets/cv-hangxn.pdf" download>Download CV</a>
           <a class="btn" href="https://github.com/hangxn" target="_blank" rel="noopener">GitHub ↗</a>
         </div>
@@ -105,13 +108,13 @@
           </div>
           <figure class="card-img"><img data-parallax="0.08" src="assets/noir-ring.webp" alt="" loading="lazy"></figure>
         </article>
-        <article class="card light-card">
+        <article class="card shade-card">
           <div class="card-text">
             <p class="card-no">02 — Aplikasi PWA</p><h3>LINTARA</h3>
             <p>Satu aplikasi untuk Facebook, Instagram, Threads, dan X: feed gabungan, composer multi-platform, bisa di-install dan jalan offline.</p>
             <ul class="tags"><li>PWA</li><li>Feed gabungan</li><li>Offline</li></ul>
             <div class="card-links">
-              <a class="btn btn-solid" href="https://hangxn.github.io/lintara/" target="_blank" rel="noopener">Buka aplikasi</a>
+              <a class="btn btn-solid-light" href="https://hangxn.github.io/lintara/" target="_blank" rel="noopener">Buka aplikasi</a>
               <a class="text-link" href="https://github.com/hangxn/lintara" target="_blank" rel="noopener">Lihat repo ↗</a>
             </div>
           </div>
@@ -130,13 +133,13 @@
           </div>
           <figure class="card-img"><img data-parallax="0.08" class="flip" src="assets/silk.webp" alt="" loading="lazy"></figure>
         </article>
-        <article class="card light-card">
+        <article class="card shade-card">
           <div class="card-text">
             <p class="card-no">04 — Dashboard data</p><h3>TRENDARA</h3>
             <p>Analisis forex &amp; saham: skor sinyal, rencana entry/SL/TP berbasis ATR, kalkulator risiko, dan panel AI.</p>
             <ul class="tags"><li>Forex</li><li>Saham</li><li>Panel AI</li></ul>
             <div class="card-links">
-              <a class="btn btn-solid" href="https://hangxn.github.io/trendara-forex-saham/" target="_blank" rel="noopener">Buka dashboard</a>
+              <a class="btn btn-solid-light" href="https://hangxn.github.io/trendara-forex-saham/" target="_blank" rel="noopener">Buka dashboard</a>
               <a class="text-link" href="https://github.com/hangxn/trendara-forex-saham" target="_blank" rel="noopener">Lihat repo ↗</a>
             </div>
           </div>
@@ -222,6 +225,6 @@
   </div>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=101"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* HANGXN® v10 — ATELIER smooth engine (vanilla) */
+/* HANGXN® v11 — NOIR ATELIER smooth engine (vanilla) */
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s) => document.querySelector(s);
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -117,3 +117,12 @@ function loop() {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+
+/* Hero spotlight follows pointer, lerped */
+(function spot(){
+  const el=document.getElementById('heroSpot'), hero=document.getElementById('hero');
+  if(!el||!hero||reduced) return;
+  let tx=innerWidth*.72, ty=innerHeight*.34, x=tx, y=ty;
+  hero.addEventListener('pointermove',(e)=>{const r=hero.getBoundingClientRect();tx=e.clientX-r.left;ty=e.clientY-r.top;},{passive:true});
+  (function move(){x+=(tx-x)*.06;y+=(ty-y)*.06;el.style.left=x+'px';el.style.top=y+'px';requestAnimationFrame(move);})();
+})();
