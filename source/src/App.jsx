@@ -103,7 +103,7 @@ function Counter({ to, suffix = '' }) {
   return <span ref={ref}>{val}{suffix}</span>;
 }
 
-function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openApp, setLocked }) {
+function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openApp, setLocked, setLayout }) {
   const [lines, setLines] = useState([
     { t: 'out', s: 'hangxn@arch — kitty. Ketik "help" · ganti tema: theme gruvbox' },
   ]);
@@ -178,6 +178,10 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
       case 'game': case 'snake': openApp('snake'); print(['snake dibuka 🐍']); break;
       case 'apps': print(['aplikasi: editor · calc · music · files · snake', 'contoh: open editor']); break;
       case 'lock': setLocked(true); print(['layar dikunci 🔒']); break;
+      case 'layout':
+        if (['tiling', 'fokus', 'lebar'].includes(arg)) { setLayout(arg); print([`layout: ${arg}`]); }
+        else print(['layout: tiling · fokus · lebar', 'contoh: layout fokus']);
+        break;
       case 'uptime': print([`up ${Math.floor(performance.now() / 60000)}m ${Math.floor(performance.now() / 1000) % 60}s — sesi portofolio ini`]); break;
       case 'email': print(['bisnis.farhanhgood@gmail.com']); break;
       case 'exit': print(['nggak bisa keluar, ini portofolio. ketik "contact" aja.']); break;
@@ -527,16 +531,32 @@ export default function App() {
   const [customAccent, setCustomAccent] = useState(null);
   const [booted, setBooted] = useState(false);
   const [locked, setLocked] = useState(false);
+  const [layout, setLayoutState] = useState(() => { try { return localStorage.getItem('hangxn-layout') || 'tiling'; } catch { return 'tiling'; } });
+  const setLayout = (v) => { setLayoutState(v); try { localStorage.setItem('hangxn-layout', v); } catch {} };
+  const LAYOUTS = { tiling: 1240, fokus: 860, lebar: 1560 };
   const [wins, setWins] = useState([]);
   const zRef = useRef(130);
   const openApp = (id) => setWins((w) => {
     const ex = w.find((x) => x.id === id);
     if (ex) return w.map((x) => (x.id === id ? { ...x, min: false, z: ++zRef.current } : x));
-    return [...w, { id, z: ++zRef.current, min: false, x: 40 + w.length * 34, y: 70 + w.length * 30 }];
+    return [...w, { id, z: ++zRef.current, min: false, x: 40 + w.length * 34, y: 70 + w.length * 30, w: APPS[id].w, h: null }];
   });
   const closeApp = (id) => setWins((w) => w.filter((x) => x.id !== id));
   const minApp = (id) => setWins((w) => w.map((x) => (x.id === id ? { ...x, min: true } : x)));
   const focusApp = (id) => setWins((w) => w.map((x) => (x.id === id ? { ...x, z: ++zRef.current } : x)));
+  const startResize = (e, id) => {
+    e.preventDefault(); e.stopPropagation();
+    const startX = e.clientX, startY = e.clientY;
+    const win = wins.find((x) => x.id === id);
+    const startW = win?.w || APPS[id].w;
+    const el = e.currentTarget.closest('section');
+    const startH = win?.h || el?.offsetHeight || 320;
+    const move = (ev) => setWins((w) => w.map((x) => (x.id === id
+      ? { ...x, w: Math.max(240, Math.min(window.innerWidth - 16, startW + ev.clientX - startX)), h: Math.max(180, Math.min(window.innerHeight - 90, startH + ev.clientY - startY)) }
+      : x)));
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  };
   const [query, setQuery] = useState('');
   const cycleWall = () => setWall((w) => (w + 1) % WALLPAPERS.length);
   const cycleTheme = () => {
@@ -635,7 +655,7 @@ export default function App() {
       <motion.div aria-hidden="true" style={{ scaleX: progress, background: 'var(--accent)' }}
         className="fixed top-11 left-0 right-0 h-[2px] origin-left z-[99] opacity-80" />
 
-      <main id="atas" className="relative max-w-[1240px] mx-auto px-3 md:px-5 pt-[60px] md:pt-[68px] pb-28 md:pb-16">
+      <main id="atas" style={{ maxWidth: LAYOUTS[layout] || 1240 }} className="relative mx-auto px-3 md:px-5 pt-[60px] md:pt-[68px] pb-28 md:pb-16 transition-[max-width] duration-700 ease-out">
         {/* THEME PICKER (mobile) */}
         <div className="md:hidden flex items-center gap-2 mb-3 px-1 font-mono2 text-[12px] text-white/60">
           <span>tema:</span>
@@ -651,7 +671,7 @@ export default function App() {
         {/* WORKSPACE 1 — tiling hero */}
         <div className="grid lg:grid-cols-[1.25fr_.75fr] gap-3 items-stretch">
           <Tile title="kitty — terminal" active>
-            <Terminal go={go} showToast={showToast} setTheme={setTheme} theme={theme} setMatrix={setMatrix} cycleWall={cycleWall} openApp={openApp} setLocked={setLocked} />
+            <Terminal go={go} showToast={showToast} setTheme={setTheme} theme={theme} setMatrix={setMatrix} cycleWall={cycleWall} openApp={openApp} setLocked={setLocked} setLayout={setLayout} />
           </Tile>
           <div className="grid gap-3">
             <Tile title="fastfetch" delay={0.1}>
@@ -849,6 +869,16 @@ export default function App() {
                   </button>
                 )}
               </div>
+              <div className="flex flex-wrap items-center gap-2.5 mt-4 font-mono2 text-[13px]">
+                <span className="text-white/45">layout:</span>
+                {Object.keys(LAYOUTS).map((k) => (
+                  <button key={k} type="button" onClick={() => { setLayout(k); showToast(`layout: ${k}`); }}
+                    className={`rounded-lg px-4 py-2.5 font-semibold border hover:-translate-y-[2px] ${layout === k ? 'text-black border-transparent' : 'bg-white/[0.08] border-white/15'}`}
+                    style={layout === k ? { background: 'var(--accent)' } : undefined}>
+                    {k}
+                  </button>
+                ))}
+              </div>
               <div className="flex flex-wrap gap-2.5 mt-4 font-mono2 text-[13px]">
                 {Object.entries(APPS).map(([id, a]) => (
                   <button key={id} type="button" onClick={() => openApp(id)}
@@ -862,7 +892,7 @@ export default function App() {
                 </button>
               </div>
               <p className="font-mono2 text-[12px] text-white/45 mt-4 leading-[1.8]">
-                perintah terminal: apps · open editor/calc/music/files/snake · lock · matrix · wallpaper
+                perintah terminal: apps · open editor/calc/music/files/snake · layout tiling/fokus/lebar · lock · matrix · wallpaper · jendela bisa di-resize dari pojok kanan bawah
               </p>
             </Tile>
           </div>
@@ -910,12 +940,15 @@ export default function App() {
 
       {/* FLOATING WINDOWS */}
       {wins.filter((w) => !w.min).map((w) => (
-        <motion.section key={w.id} drag dragMomentum={false} dragElastic={0.06}
-          initial={{ opacity: 0, scale: 0.92, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+        <motion.section key={w.id} drag dragMomentum={false} dragElastic={0.08}
+          initial={{ opacity: 0, scaleX: 0.68, scaleY: 1.28, y: 34 }}
+          animate={{ opacity: 1, scaleX: [0.68, 1.13, 0.94, 1.03, 1], scaleY: [1.28, 0.87, 1.07, 0.98, 1], y: 0 }}
+          transition={{ duration: 0.68, ease: [0.22, 1.2, 0.36, 1], times: [0, 0.42, 0.66, 0.85, 1] }}
+          whileDrag={{ scale: 1.03, rotate: 0.9, boxShadow: '0 50px 110px rgba(0,0,0,.8)' }}
+          dragTransition={{ bounceStiffness: 320, bounceDamping: 16 }}
           onPointerDown={() => focusApp(w.id)}
           className="fixed left-3 right-3 sm:left-auto sm:right-auto top-[64px] rounded-[14px] bg-[var(--panel)]/92 backdrop-blur-[var(--blur)] border border-white/15 shadow-[0_36px_90px_rgba(0,0,0,.65)] overflow-hidden hypr-border"
-          style={{ zIndex: w.z, width: `min(92vw, ${APPS[w.id].w}px)`, left: undefined, marginLeft: `min(${w.x}px, 4vw)`, marginTop: w.y - 64 }}>
+          style={{ zIndex: w.z, width: `min(94vw, ${w.w || APPS[w.id].w}px)`, height: w.h ? `${w.h}px` : undefined, left: undefined, marginLeft: `min(${w.x}px, 3vw)`, marginTop: w.y - 64, transformOrigin: '50% 100%' }}>
           <div className="flex items-center gap-2 px-4 py-2.5 bg-white/[0.05] border-b border-white/[0.08] cursor-grab active:cursor-grabbing">
             <span className="font-mono2 text-[12.5px] text-white/80">{APPS[w.id].icon} {APPS[w.id].title}</span>
             <span className="ml-auto flex gap-1.5">
@@ -925,13 +958,18 @@ export default function App() {
                 className="w-6 h-6 rounded-md bg-white/[0.08] hover:bg-[#ff5d3a] text-[12px]">✕</button>
             </span>
           </div>
-          <div className="p-5 max-h-[70vh] overflow-y-auto">
+          <div className="p-5 overflow-y-auto" style={{ maxHeight: w.h ? `calc(${w.h}px - 41px)` : '70vh', height: w.h ? `calc(${w.h}px - 41px)` : undefined }}>
             {w.id === 'editor' && <EditorApp />}
             {w.id === 'calc' && <CalcApp />}
             {w.id === 'music' && <MusicApp />}
             {w.id === 'files' && <FilesApp openApp={openApp} />}
             {w.id === 'snake' && <Snake />}
           </div>
+          <button type="button" aria-label="Ubah ukuran jendela" title="tarik buat resize"
+            onPointerDown={(e) => startResize(e, w.id)}
+            className="absolute bottom-0 right-0 w-7 h-7 cursor-nwse-resize touch-none flex items-end justify-end p-1 text-white/50 hover:text-white">
+            <span className="block w-3.5 h-3.5 border-r-2 border-b-2 border-current rounded-br-[6px]" />
+          </button>
         </motion.section>
       ))}
 
