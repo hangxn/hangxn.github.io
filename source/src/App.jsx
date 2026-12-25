@@ -499,7 +499,7 @@ function BootScreen({ done }) {
       onClick={done}
       className="fixed inset-0 z-[300] bg-black flex items-center justify-center px-6 cursor-pointer">
       <div className="font-mono2 text-[13px] md:text-[14px] leading-[2] text-white/85 w-full max-w-[560px]">
-        <div className="flex items-center gap-3 mb-5"><img src="/assets/logo-moon.gif" alt="" className="w-12 h-12 rounded-full object-cover border border-white/25" /><p className="text-[26px] font-extrabold" style={{ color: 'var(--accent, #e8e8e8)' }}>arch</p></div>
+        <p className="text-[26px] font-extrabold mb-5" style={{ color: 'var(--accent, #e8e8e8)' }}>▲ arch</p>
         {lines.slice(0, n).map((l) => <p key={l}>{l}</p>)}
         <p className="text-white/35 mt-6 text-[12px]">klik buat skip</p>
       </div>
@@ -609,7 +609,7 @@ export default function App() {
       <MatrixRain on={matrix} />
       {/* WAYBAR — minimalis */}
       <header className="fixed top-0 left-0 right-0 z-[100] flex items-center gap-4 px-4 md:px-6 h-11 bg-black/25 backdrop-blur-[var(--blur)] border-b border-white/[0.06] font-mono2 text-[12.5px]">
-        <a href="#atas" aria-label="hangxn@arch" className="shrink-0"><img src="/assets/logo-moon.gif" alt="logo hangxn" className="w-7 h-7 rounded-full object-cover border border-white/25" /></a>
+        <a href="#atas" aria-label="hangxn@arch" className="text-[var(--accent)] text-[15px] leading-none shrink-0">▲</a>
         <nav className="flex items-center gap-3.5" aria-label="Workspace">
           {workspaces.map(([n, href], i) => (
             <button key={n} type="button" aria-label={`Workspace ${n}`}
@@ -656,7 +656,7 @@ export default function App() {
           <div className="grid gap-3">
             <Tile title="fastfetch" delay={0.1}>
               <div className="flex gap-5">
-                <pre aria-hidden="true" className="hidden md:block font-mono2 text-[9px] leading-[1.25] text-[var(--accent)] shrink-0">{ARCH_LOGO}</pre>
+                <img src="/assets/logo-eye.gif" alt="logo fastfetch hangxn" className="w-[132px] md:w-[168px] aspect-[9/5] object-cover rounded-[10px] border border-white/20 shrink-0 self-start" />
                 <div className="font-mono2 text-[13px] leading-[1.95] min-w-0">
                   <p className="font-bold text-white">hangxn<span className="text-white/50">@</span>arch</p>
                   <p className="text-white/40">-------------------</p>
