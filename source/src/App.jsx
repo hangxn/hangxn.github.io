@@ -1,25 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   motion, AnimatePresence, useScroll, useSpring, useTransform,
-  useMotionValue, useInView, animate,
+  useInView, animate,
 } from 'framer-motion';
 
 const EASE = [0.22, 0.61, 0.21, 1];
 const ROLES = ['Software Developer', 'Web Game Builder', 'Captain Housekeeping', 'Teknisi Servis HP', 'Android + AI Tools'];
-const PROJECTS = [
-  { no: '01', kind: 'Game web', title: 'GEBUKARA', shade: 'bg-[#101010]', img: '/assets/noir-ring.webp',
+const WORLDS = [
+  { no: '01', kind: 'Game web', title: 'GEBUKARA', img: '/assets/world-mountains.webp',
     desc: 'Metroidvania “24 Jam Menuju Hidup”: tujuh dunia bab, 38 monster, bos terakhir MARA. Main langsung di browser HP, tanpa install.',
     tags: ['Metroidvania', 'Canvas', '7 dunia'], cta: 'Main sekarang',
     href: 'https://hangxn.github.io/gebukara-pixel-open-world/?v=74', repo: 'https://github.com/hangxn/gebukara-pixel-open-world' },
-  { no: '02', kind: 'Aplikasi PWA', title: 'LINTARA', shade: 'bg-[#1b1b1b]', img: '/assets/hero-chrome.webp',
+  { no: '02', kind: 'Aplikasi PWA', title: 'LINTARA', img: '/assets/world-terrain.webp',
     desc: 'Satu aplikasi untuk Facebook, Instagram, Threads, dan X: feed gabungan, composer multi-platform, bisa di-install dan jalan offline.',
     tags: ['PWA', 'Feed gabungan', 'Offline'], cta: 'Buka aplikasi',
     href: 'https://hangxn.github.io/lintara/', repo: 'https://github.com/hangxn/lintara' },
-  { no: '03', kind: 'Website', title: 'INDXGAMS', shade: 'bg-[#101010]', img: '/assets/silk.webp', flip: true, preview: true,
+  { no: '03', kind: 'Website', title: 'INDXGAMS', img: '/assets/world-plain.webp', flip: true, preview: true,
     desc: 'Website download game Android Material 3 murni, cuma ~35 KB gzipped. Tema dinamis, pencarian cepat, komentar per game.',
     tags: ['Material 3', '35 KB', 'GitHub Pages'], cta: 'Kunjungi',
     href: 'https://hangxn.github.io/indxgams/', repo: 'https://github.com/hangxn/indxgams' },
-  { no: '04', kind: 'Dashboard data', title: 'TRENDARA', shade: 'bg-[#1b1b1b]', img: '/assets/hero-chrome.webp', flip: true,
+  { no: '04', kind: 'Dashboard data', title: 'TRENDARA', img: '/assets/world-particle.webp', flip: true,
     desc: 'Analisis forex & saham: skor sinyal, rencana entry/SL/TP berbasis ATR, kalkulator risiko, dan panel AI.',
     tags: ['Forex', 'Saham', 'Panel AI'], cta: 'Buka dashboard',
     href: 'https://hangxn.github.io/trendara-forex-saham/', repo: 'https://github.com/hangxn/trendara-forex-saham' },
@@ -70,20 +70,6 @@ function Counter({ to, suffix = '' }) {
   return <span ref={ref}>{val}{suffix}</span>;
 }
 
-function ParallaxImg({ src, alt = '', className = '', amount = 42, flip = false }) {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], [-amount, amount]);
-  const smoothY = useSpring(y, { stiffness: 90, damping: 24, mass: 0.4 });
-  return (
-    <div ref={ref} className="h-full w-full overflow-hidden">
-      <motion.img src={src} alt={alt} loading="lazy"
-        style={{ y: smoothY, scaleX: flip ? -1 : 1 }}
-        className={`h-[118%] w-full object-cover ${className}`} />
-    </div>
-  );
-}
-
 function Word({ children, progress, range }) {
   const opacity = useTransform(progress, range, [0.16, 1]);
   return <motion.span style={{ opacity }} className="inline">{children} </motion.span>;
@@ -103,43 +89,118 @@ function Statement() {
   );
 }
 
-function ProjectCard({ p, i, total, onPreview }) {
+/* Dunia project: satu layar penuh, menimpa dunia sebelumnya saat scroll */
+function World({ p, onPreview }) {
   const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const scale = useTransform(scrollYProgress, [0, 1], [1, i === total - 1 ? 1 : 0.94]);
-  const brightness = useTransform(scrollYProgress, [0, 1], [1, i === total - 1 ? 1 : 0.72]);
-  const filter = useTransform(brightness, (b) => `brightness(${b})`);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  const imgScale = useTransform(scrollYProgress, [0, 0.5, 1], [1.18, 1.02, 1.1]);
+  const imgY = useTransform(scrollYProgress, [0, 1], ['-4%', '4%']);
+  const titleX = useTransform(scrollYProgress, [0, 0.5], ['6%', '0%']);
   return (
-    <motion.article ref={ref} style={{ scale, filter, top: 92 + i * 14 }}
-      className={`sticky ${p.shade} border border-[#2b2b2b] rounded-[32px] overflow-hidden grid md:grid-cols-[1.05fr_.95fr] min-h-0 md:min-h-[min(72vh,640px)] shadow-[0_-18px_60px_rgba(0,0,0,.5)] origin-top`}>
-      <div className="relative p-[clamp(34px,4.6vw,64px)] flex flex-col justify-center overflow-hidden">
-        <span aria-hidden="true" className="absolute -right-2 -top-8 font-serif font-bold text-[190px] leading-none text-white/[0.045] select-none">{p.no}</span>
-        <p className="font-mono text-xs tracking-[3px] uppercase opacity-55">{p.no} — {p.kind}</p>
-        <h3 className="font-serif font-bold text-[clamp(44px,6vw,84px)] leading-[1.02] my-4">{p.title}</h3>
-        <p className="leading-[1.78] text-[16.5px] opacity-80 max-w-[470px]">{p.desc}</p>
-        <ul className="flex flex-wrap gap-[9px] my-7">
-          {p.tags.map((t) => (
-            <li key={t} className="font-mono text-[11px] tracking-[1.5px] uppercase border border-white/40 rounded-full px-[14px] py-[7px]">{t}</li>
-          ))}
-        </ul>
-        <div className="flex gap-6 items-center flex-wrap">
-          <motion.a whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} transition={{ type: 'spring', stiffness: 380, damping: 22 }}
-            className="bg-white text-black border border-white rounded-full px-[26px] py-[14px] text-sm font-bold"
-            href={p.href} target="_blank" rel="noopener">{p.cta}</motion.a>
-          {p.preview && (
-            <button type="button" onClick={onPreview}
-              className="text-sm font-bold underline underline-offset-[5px] decoration-1 hover:opacity-55 transition-opacity">
-              Preview live di sini
-            </button>
-          )}
-          <a className="text-sm font-bold underline underline-offset-[5px] decoration-1 hover:opacity-55 transition-opacity"
-            href={p.repo} target="_blank" rel="noopener">Lihat repo ↗</a>
+    <article ref={ref} className="sticky top-0 h-[100svh] overflow-hidden bg-black">
+      <motion.img src={p.img} alt="" loading="lazy"
+        style={{ scale: imgScale, y: imgY, scaleX: p.flip ? -1 : 1 }}
+        className="absolute inset-0 h-full w-full object-cover" />
+      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.55),transparent_34%,transparent_46%,rgba(0,0,0,.88))]" />
+      <div className="relative z-[2] h-full max-w-[1280px] mx-auto px-[clamp(22px,5vw,72px)] flex flex-col justify-end pb-[clamp(34px,6vh,64px)]">
+        <p className="font-mono text-xs tracking-[3px] uppercase text-white/70">Dunia {p.no} — {p.kind}</p>
+        <motion.h3 style={{ x: titleX }}
+          className="font-serif font-bold text-[clamp(52px,11vw,150px)] leading-[0.98] my-3 [text-shadow:0_10px_50px_rgba(0,0,0,.8)]">
+          {p.title}
+        </motion.h3>
+        <div className="grid md:grid-cols-[1fr_auto] gap-6 items-end">
+          <div>
+            <p className="leading-[1.75] text-[16.5px] text-white/85 max-w-[560px] [text-shadow:0_2px_18px_rgba(0,0,0,.9)]">{p.desc}</p>
+            <ul className="flex flex-wrap gap-[9px] mt-5">
+              {p.tags.map((t) => (
+                <li key={t} className="font-mono text-[11px] tracking-[1.5px] uppercase border border-white/50 rounded-full px-[14px] py-[7px] bg-black/40 backdrop-blur-md">{t}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="flex gap-3 items-center flex-wrap">
+            <motion.a whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} transition={{ type: 'spring', stiffness: 380, damping: 22 }}
+              className="bg-white text-black rounded-full px-[26px] py-[14px] text-sm font-bold"
+              href={p.href} target="_blank" rel="noopener">{p.cta}</motion.a>
+            {p.preview && (
+              <button type="button" onClick={onPreview}
+                className="border border-white/60 rounded-full px-[22px] py-[14px] text-sm font-bold bg-black/40 backdrop-blur-md hover:bg-white hover:text-black transition-colors duration-500">
+                Preview live
+              </button>
+            )}
+            <a className="text-sm font-bold underline underline-offset-[5px] hover:opacity-60 transition-opacity"
+              href={p.repo} target="_blank" rel="noopener">Repo ↗</a>
+          </div>
         </div>
       </div>
-      <figure className="relative min-h-[230px] md:min-h-[320px] order-first md:order-none overflow-hidden group">
-        <ParallaxImg src={p.img} flip={p.flip} amount={34} className="transition-transform duration-[1400ms] ease-out group-hover:scale-[1.05]" />
-      </figure>
-    </motion.article>
+    </article>
+  );
+}
+
+/* Tunnel partikel: kamera terbang masuk, kata-kata zoom melewati layar */
+function TunnelWord({ word, progress, range }) {
+  const opacity = useTransform(progress, [range[0], range[0] + 0.08, range[1] - 0.08, range[1]], [0, 1, 1, 0]);
+  const scale = useTransform(progress, range, [0.55, 2.4]);
+  const letterSpacing = useTransform(progress, range, ['0.08em', '0.3em']);
+  return (
+    <motion.div style={{ opacity, scale, letterSpacing }}
+      className="absolute inset-0 flex items-center justify-center pointer-events-none">
+      <span className="font-serif font-bold text-[clamp(44px,10vw,140px)] [text-shadow:0_0_60px_rgba(255,255,255,.45)]">{word}</span>
+    </motion.div>
+  );
+}
+
+function Tunnel() {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  const imgScale = useTransform(scrollYProgress, [0, 1], [1, 2.7]);
+  const imgOpacity = useTransform(scrollYProgress, [0, 0.85, 1], [1, 1, 0.25]);
+  const hintOpacity = useTransform(scrollYProgress, [0, 0.12], [1, 0]);
+  return (
+    <section ref={ref} className="relative h-[320vh] bg-black">
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <motion.img src="/assets/world-particle.webp" alt="Siluet partikel dalam tunnel cincin"
+          style={{ scale: imgScale, opacity: imgOpacity }}
+          className="absolute inset-0 h-full w-full object-cover" />
+        <TunnelWord word="DEVELOPER" progress={scrollYProgress} range={[0.04, 0.36]} />
+        <TunnelWord word="DESIGN" progress={scrollYProgress} range={[0.36, 0.68]} />
+        <TunnelWord word="BUILD" progress={scrollYProgress} range={[0.68, 0.99]} />
+        <motion.p style={{ opacity: hintOpacity }}
+          className="absolute bottom-10 left-1/2 -translate-x-1/2 font-mono text-[11px] tracking-[3px] uppercase text-white/60 whitespace-nowrap">
+          Terus scroll — masuk ke dalam
+        </motion.p>
+      </div>
+    </section>
+  );
+}
+
+/* Tunnel tipografi: bingkai-bingkai membesar melewati kamera */
+function TypeTunnel() {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  const frames = [0, 1, 2, 3, 4, 5];
+  return (
+    <section ref={ref} className="relative h-[260vh] bg-black">
+      <div className="sticky top-0 h-[100svh] overflow-hidden flex items-center justify-center">
+        {frames.map((i) => (
+          <TunnelFrame key={i} i={i} progress={scrollYProgress} />
+        ))}
+        <div className="relative z-[2] text-center px-6">
+          <p className="font-mono text-[11px] tracking-[4px] uppercase text-white/55 mb-4">Mantra hangxn</p>
+          <p className="font-serif font-bold text-[clamp(40px,8vw,104px)] leading-[1.05]">
+            CODE · BUILD<br /><em className="silver-text">SHIP.</em>
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function TunnelFrame({ i, progress }) {
+  const scale = useTransform(progress, [0, 1], [0.22 + i * 0.16, 1.5 + i * 0.55]);
+  const opacity = useTransform(progress, [0, 0.15, 0.9, 1], [0.25, 0.8 - i * 0.1, 0.8 - i * 0.1, 0.15]);
+  return (
+    <motion.div aria-hidden="true" style={{ scale, opacity }}
+      className="absolute w-[min(88vw,980px)] aspect-[16/10] border border-white/35 rounded-[6px] pointer-events-none" />
   );
 }
 
@@ -149,7 +210,6 @@ export default function App() {
   const [live, setLive] = useState(false);
   const [gh, setGh] = useState('Memuat data GitHub…');
   const [clock, setClock] = useState('--:--');
-  const [navHidden, setNavHidden] = useState(false);
   const toastTimer = useRef(null);
 
   const { scrollYProgress } = useScroll();
@@ -157,13 +217,9 @@ export default function App() {
 
   const heroRef = useRef(null);
   const { scrollYProgress: heroP } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
-  const watermarkX = useTransform(heroP, [0, 1], ['-50%', '-58%']);
-  const heroTextY = useTransform(heroP, [0, 1], [0, 90]);
-  const heroOpacity = useTransform(heroP, [0, 0.9], [1, 0.25]);
-
-  const spotX = useMotionValue(900); const spotY = useMotionValue(320);
-  const spotXS = useSpring(spotX, { stiffness: 55, damping: 18 });
-  const spotYS = useSpring(spotY, { stiffness: 55, damping: 18 });
+  const heroImgScale = useTransform(heroP, [0, 1], [1, 1.35]);
+  const heroTitleY = useTransform(heroP, [0, 1], [0, -120]);
+  const heroTitleOpacity = useTransform(heroP, [0, 0.75], [1, 0]);
 
   const footerRef = useRef(null);
   const { scrollYProgress: footP } = useScroll({ target: footerRef, offset: ['start end', 'end end'] });
@@ -179,15 +235,7 @@ export default function App() {
     }).catch(() => setGh('GitHub — @hangxn · github.com/hangxn'));
     const tick = () => setClock(new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).replace('.', ':'));
     tick(); const t = setInterval(tick, 30000);
-    let lastY = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      setNavHidden(y > 520 && y > lastY + 4);
-      if (y < lastY - 4 || y <= 520) setNavHidden(false);
-      lastY = y;
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => { clearInterval(t); window.removeEventListener('scroll', onScroll); };
+    return () => clearInterval(t);
   }, []);
 
   const showToast = (msg) => {
@@ -208,198 +256,141 @@ export default function App() {
   };
 
   const btnSolid = 'bg-white text-black border border-white rounded-full px-[26px] py-[14px] text-sm font-bold inline-block';
-  const btnGhost = 'border border-white/60 text-white rounded-full px-[26px] py-[14px] text-sm font-bold inline-block hover:bg-white hover:text-black transition-colors duration-500';
+  const btnGhost = 'border border-white/60 text-white rounded-full px-[26px] py-[14px] text-sm font-bold inline-block bg-black/35 backdrop-blur-md hover:bg-white hover:text-black transition-colors duration-500';
   const label = 'font-mono text-xs tracking-[3px] uppercase opacity-55 mb-[30px]';
   const wrap = 'max-w-[1280px] mx-auto';
   const sectionPad = 'px-[clamp(22px,5vw,72px)] py-[clamp(90px,12vw,160px)]';
+  const hud = 'font-mono text-[10.5px] tracking-[2.5px] uppercase text-white/65';
 
   return (
-    <div className="bg-[#050505] text-white font-sans overflow-x-hidden">
+    <div className="bg-black text-white font-sans overflow-x-clip">
       <motion.div style={{ scaleX: progress }} className="fixed top-0 left-0 right-0 h-[2px] bg-white origin-left z-[120]" />
-      <div aria-hidden="true" className="fixed left-[18px] top-1/2 -translate-y-1/2 rotate-180 [writing-mode:vertical-rl] font-mono text-[10.5px] tracking-[4px] text-[#5f5f5f] z-[60] pointer-events-none max-[1100px]:hidden">
-        HANGXN® — BOGOR, INDONESIA — EST. 2026
-      </div>
 
-      <motion.header
-        animate={{ y: navHidden ? -96 : 0, opacity: navHidden ? 0 : 1 }}
-        transition={{ duration: 0.55, ease: EASE }}
-        className="fixed top-[14px] left-[clamp(14px,5vw,72px)] right-[clamp(14px,5vw,72px)] z-[100] flex items-center gap-[22px] px-[18px] py-[10px] rounded-full border border-[#2b2b2b] bg-black/70 backdrop-blur-2xl shadow-[0_18px_44px_rgba(0,0,0,.5)]">
+      {/* HUD ala referensi */}
+      <header className="fixed top-0 left-0 right-0 z-[100] flex items-center gap-5 px-[clamp(18px,4vw,48px)] py-5 [text-shadow:0_2px_14px_rgba(0,0,0,.85)]">
         <a href="#atas" className="flex items-center gap-[10px] font-extrabold tracking-[2px] text-[15px]">
-          <img src="/assets/logo.svg" alt="" width="34" height="34" className="rounded-full" />
+          <img src="/assets/logo.svg" alt="" width="32" height="32" className="rounded-full" />
           <span>HANGXN<sup>®</sup></span>
         </a>
         <nav className="hidden md:flex gap-[26px] ml-auto text-[13px] font-semibold" aria-label="Navigasi utama">
-          {[['Tentang', '#tentang'], ['Project', '#project'], ['Pengalaman', '#kerja'], ['Kontak', '#kontak']].map(([t, h]) => (
-            <a key={h} href={h} className="opacity-60 hover:opacity-100 transition-opacity duration-300">{t}</a>
+          {[['Tentang', '#tentang'], ['Dunia', '#project'], ['Pengalaman', '#kerja'], ['Kontak', '#kontak']].map(([t, h]) => (
+            <a key={h} href={h} className="opacity-70 hover:opacity-100 transition-opacity duration-300">{t}</a>
           ))}
         </nav>
         <motion.a whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }}
-          className="ml-auto md:ml-0 whitespace-nowrap text-[13px] font-bold border-[1.5px] border-white rounded-full px-[18px] py-[9px] hover:bg-white hover:text-black transition-colors duration-500"
+          className="ml-auto md:ml-0 whitespace-nowrap text-[13px] font-bold border-[1.5px] border-white rounded-full px-[18px] py-[9px] bg-black/35 backdrop-blur-md hover:bg-white hover:text-black transition-colors duration-500"
           href="https://wa.me/62895803227792" target="_blank" rel="noopener">Hubungi saya</motion.a>
-      </motion.header>
+      </header>
+      <div aria-hidden="true" className={`fixed left-[18px] top-1/2 -translate-y-1/2 rotate-180 [writing-mode:vertical-rl] z-[90] pointer-events-none max-[1100px]:hidden ${hud}`}>
+        Bogor, Indonesia — {clock} WIB
+      </div>
+      <div aria-hidden="true" className={`fixed right-[18px] top-1/2 -translate-y-1/2 [writing-mode:vertical-rl] z-[90] pointer-events-none max-[1100px]:hidden ${hud}`}>
+        React · Tailwind · Framer Motion
+      </div>
 
       <main id="atas">
-        {/* HERO */}
-        <section ref={heroRef} className="relative max-w-[1400px] mx-auto px-[clamp(22px,5vw,72px)] pt-[150px] max-md:pt-[118px] pb-[34px]"
-          onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); spotX.set(e.clientX - r.left); spotY.set(e.clientY - r.top); }}>
-          <motion.div aria-hidden="true" style={{ x: watermarkX }}
-            className="absolute top-[96px] left-1/2 z-0 font-serif font-bold text-[clamp(120px,22vw,330px)] leading-none whitespace-nowrap outline-text select-none pointer-events-none">
-            HANGXN
+        {/* HERO — dunia dataran chrome */}
+        <section ref={heroRef} className="relative h-[100svh] min-h-[620px] overflow-hidden">
+          <motion.img src="/assets/world-plain.webp" alt="Dataran hitam-putih dengan bola chrome melayang dan siluet manusia"
+            style={{ scale: heroImgScale }}
+            className="absolute inset-0 h-full w-full object-cover" />
+          <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.5),transparent_30%,transparent_52%,rgba(0,0,0,.92))]" />
+          <motion.div style={{ y: heroTitleY, opacity: heroTitleOpacity }}
+            className="relative z-[2] h-full max-w-[1280px] mx-auto px-[clamp(22px,5vw,72px)] flex flex-col justify-end pb-[clamp(30px,5vh,56px)]">
+            <Reveal><p className="font-mono text-xs tracking-[3px] uppercase text-white/75 mb-5 [text-shadow:0_2px_14px_rgba(0,0,0,.9)]">
+              Muhamad Farhanudin — Bogor, Indonesia</p></Reveal>
+            <h1 className="font-serif font-bold text-[clamp(64px,14vw,208px)] leading-[0.94] [text-shadow:0_14px_60px_rgba(0,0,0,.75)]">
+              <Line>HANGXN<em className="silver-text">®</em></Line>
+            </h1>
+            <Reveal delay={0.25}>
+              <p className="mt-5 text-[17px] text-white/80 [text-shadow:0_2px_14px_rgba(0,0,0,.9)]">
+                <em className="font-serif silver-text text-[21px]">developer</em> &amp; pembuat produk — saat ini{' '}
+                <span className="relative inline-block align-bottom">
+                  <AnimatePresence mode="wait">
+                    <motion.span key={role} className="inline-block text-white font-extrabold"
+                      initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.45, ease: EASE }}>
+                      {ROLES[role]}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
+              </p>
+            </Reveal>
+            <Reveal delay={0.4}>
+              <div className="flex gap-3 flex-wrap mt-8">
+                <motion.a whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className={btnSolid} href="#project">Masuk ke dunia project</motion.a>
+                <motion.a whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className={btnGhost} href="/assets/cv-hangxn.pdf" download>Download CV</motion.a>
+                <motion.a whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className={btnGhost} href="https://github.com/hangxn" target="_blank" rel="noopener">GitHub ↗</motion.a>
+              </div>
+            </Reveal>
+            <Reveal delay={0.55}>
+              <div className="grid grid-cols-2 md:grid-cols-4 mt-[52px] border-t border-white/25">
+                {[['04', 'project live'], ['05+', 'tahun pengalaman'], ['324', 'AI skills'], ['35KB', 'indxgams gzipped']].map(([n, l]) => (
+                  <div key={l} className="pt-5 pr-[14px] pb-1">
+                    <strong className="block font-serif font-bold text-[clamp(28px,3.4vw,42px)]">{n}</strong>
+                    <span className="font-mono text-[10.5px] tracking-[2px] uppercase text-white/65">{l}</span>
+                  </div>
+                ))}
+              </div>
+            </Reveal>
           </motion.div>
-          <motion.div aria-hidden="true" style={{ left: spotXS, top: spotYS }}
-            className="absolute z-0 w-[640px] h-[640px] rounded-full pointer-events-none -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(circle,rgba(255,255,255,.13),transparent_62%)]" />
-          <div className="relative z-[1] grid md:grid-cols-[1.15fr_.85fr] gap-[clamp(30px,5vw,80px)] items-center">
-            <motion.div style={{ y: heroTextY, opacity: heroOpacity }}>
-              <Reveal><p className="font-mono text-xs tracking-[3px] uppercase text-[#a3a3a3] mb-7">Muhamad Farhanudin — Bogor, Indonesia</p></Reveal>
-              <h1 className="font-serif font-medium text-[clamp(52px,7.6vw,116px)] leading-[1.04]">
-                <Line>Hangxn,</Line>
-                <Line delay={0.16}><em className="silver-text">developer</em> &amp;</Line>
-                <Line delay={0.32}>pembuat produk.</Line>
-              </h1>
-              <Reveal delay={0.35}>
-                <p className="mt-[30px] text-[17px] text-[#a3a3a3]">Saat ini fokus sebagai{' '}
-                  <span className="relative inline-block sm:min-w-[190px] align-bottom">
-                    <AnimatePresence mode="wait">
-                      <motion.span key={role} className="inline-block text-white font-extrabold"
-                        initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
-                        transition={{ duration: 0.45, ease: EASE }}>
-                        {ROLES[role]}
-                      </motion.span>
-                    </AnimatePresence>
-                  </span>
-                </p>
-              </Reveal>
-              <Reveal delay={0.45}>
-                <p className="max-w-[540px] text-[#a3a3a3] text-[17px] leading-[1.75] mt-4">
-                  Adaptif, teknis, dan terbiasa memimpin tim. Dari servis handphone dan memimpin tim housekeeping resort,
-                  sampai membangun game, aplikasi, dan tools AI sendiri — bersih, ringan, elegan.
-                </p>
-              </Reveal>
-              <Reveal delay={0.55}>
-                <div className="flex gap-3 flex-wrap mt-9">
-                  <motion.a whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className={btnSolid} href="#project">Lihat project</motion.a>
-                  <motion.a whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className={btnGhost} href="/assets/cv-hangxn.pdf" download>Download CV</motion.a>
-                  <motion.a whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className={btnGhost} href="https://github.com/hangxn" target="_blank" rel="noopener">GitHub ↗</motion.a>
-                </div>
-              </Reveal>
-              <Reveal delay={0.65}>
-                <div className="grid grid-cols-2 md:grid-cols-4 mt-[58px] border-t border-[#2a2a2a]">
-                  {[['04', 'project live'], ['05+', 'tahun pengalaman'], ['324', 'AI skills'], ['35KB', 'indxgams gzipped']].map(([n, l]) => (
-                    <div key={l} className="pt-5 pr-[14px] pb-1">
-                      <strong className="block font-serif font-bold text-[clamp(28px,3.4vw,42px)]">{n}</strong>
-                      <span className="font-mono text-[10.5px] tracking-[2px] uppercase text-[#a3a3a3]">{l}</span>
-                    </div>
-                  ))}
-                </div>
-              </Reveal>
-            </motion.div>
-            <div className="relative">
-            <motion.figure className="relative m-0"
-              initial={{ clipPath: 'inset(100% 0 0 0)' }} animate={{ clipPath: 'inset(0 0 0 0)' }}
-              transition={{ duration: 1.35, delay: 0.2, ease: EASE }}>
-              <div className="rounded-t-full rounded-b-[26px] overflow-hidden aspect-[4/3.4] md:aspect-[4/5.1] bg-black border border-[#333] shadow-[0_40px_90px_rgba(0,0,0,.7)]">
-                <ParallaxImg src="/assets/noir-ring.webp" alt="Cincin chrome hitam-putih" amount={46} className="object-[68%_center]" />
-              </div>
-              <figcaption className="flex justify-between font-mono text-[11px] tracking-[2.5px] text-[#a3a3a3] px-[6px] pt-4">
-                <span>EST. BOGOR</span><span>REACT · TAILWIND · MOTION</span>
-              </figcaption>
-            </motion.figure>
-              <div aria-hidden="true" className="absolute -left-10 top-24 z-10 hidden md:block">
-                <svg viewBox="0 0 200 200" className="w-[118px] h-[118px] animate-spin-slow">
-                  <defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
-                  <text className="fill-white font-mono" fontSize="16.5" letterSpacing="5.2">
-                    <textPath href="#circ">CODE · BUILD · SHIP · HANGXN® · </textPath>
-                  </text>
-                </svg>
-              </div>
-            </div>
-          </div>
-          <Reveal delay={0.8}>
-            <div className="relative z-[1] flex items-center gap-[18px] mt-16 font-mono text-[11px] tracking-[2.5px] uppercase text-[#a3a3a3]">
-              <span>Scroll perlahan</span>
-              <i aria-hidden="true" className="flex-1 h-px bg-[#2a2a2a] relative overflow-hidden block">
-                <span className="absolute inset-0 bg-white animate-line-grow block" />
-              </i>
-              <span>Portofolio — 2026</span>
-            </div>
-          </Reveal>
         </section>
 
-        {/* MARQUEE */}
-        <div aria-hidden="true" className="border-y border-[#2a2a2a] overflow-hidden py-5 bg-[#050505]">
-          <div className="flex w-max animate-marquee">
-            {[0, 1].map((k) => (
-              <span key={k} className="whitespace-nowrap font-serif text-[clamp(22px,3vw,34px)] pr-[18px]">
-                {'GEBUKARA — LINTARA — INDXGAMS — TRENDARA — Bogor, Indonesia — '.repeat(2)}
-              </span>
-            ))}
-          </div>
-        </div>
+        {/* TUNNEL PARTIKEL */}
+        <Tunnel />
 
-        {/* STATEMENT */}
-        <section id="tentang" className={`bg-[#080808] ${sectionPad}`}>
+        {/* TENTANG */}
+        <section id="tentang" className={`bg-black ${sectionPad}`}>
           <div className={wrap}>
             <Reveal><p className={label}>01 — Tentang saya</p></Reveal>
             <Statement />
-            <div className="grid md:grid-cols-[.9fr_1.1fr] gap-[clamp(30px,5vw,76px)] mt-[76px] items-center">
-              <motion.figure className="m-0"
-                initial={{ clipPath: 'inset(100% 0 0 0)' }} whileInView={{ clipPath: 'inset(0 0 0 0)' }}
-                viewport={{ once: true, margin: '-8% 0px' }} transition={{ duration: 1.3, ease: EASE }}>
-                <div className="rounded-[26px] overflow-hidden aspect-[4/3] bg-[#161616]">
-                  <ParallaxImg src="/assets/silk.webp" alt="Kain sutra putih mengalir di latar hitam" amount={38} />
-                </div>
-              </motion.figure>
-              <div>
-                <Reveal><p className="font-mono text-[13px] tracking-[1px] text-[#a3a3a3]">{gh}</p></Reveal>
-                <Reveal delay={0.1}>
-                  <div className="grid grid-cols-2 mt-[34px] border-t border-[#2a2a2a]">
-                    {[[3, '', 'bidang kerja'], [5, '+', 'tahun pengalaman'], [2, '', 'sertifikat'], [4, '', 'project web live']].map(([n, s, l]) => (
-                      <div key={l} className="pt-[26px] pr-4 pb-2">
-                        <strong className="font-serif font-bold text-[clamp(42px,5vw,66px)] block leading-none">
-                          <Counter to={n} suffix={s} />
-                        </strong>
-                        <span className="font-mono text-[10.5px] tracking-[2px] uppercase text-[#a3a3a3]">{l}</span>
-                      </div>
-                    ))}
+            <Reveal delay={0.1}>
+              <p className="font-mono text-[13px] tracking-[1px] text-[#a3a3a3] mt-14">{gh}</p>
+            </Reveal>
+            <Reveal delay={0.18}>
+              <div className="grid grid-cols-2 md:grid-cols-4 mt-[34px] border-t border-[#2a2a2a]">
+                {[[3, '', 'bidang kerja'], [5, '+', 'tahun pengalaman'], [2, '', 'sertifikat'], [4, '', 'project web live']].map(([n, s, l]) => (
+                  <div key={l} className="pt-[26px] pr-4 pb-2">
+                    <strong className="font-serif font-bold text-[clamp(42px,5vw,66px)] block leading-none">
+                      <Counter to={n} suffix={s} />
+                    </strong>
+                    <span className="font-mono text-[10.5px] tracking-[2px] uppercase text-[#a3a3a3]">{l}</span>
                   </div>
-                </Reveal>
+                ))}
               </div>
-            </div>
+            </Reveal>
           </div>
         </section>
 
-        {/* PROJECTS */}
-        <section id="project" className={sectionPad}>
-          <div className={wrap}>
-            <div className="mb-16">
-              <Reveal><p className={label}>02 — Project pilihan</p></Reveal>
-              <h2 className="font-serif font-medium text-[clamp(46px,7vw,96px)] leading-[1.06]">
-                <Line>Empat karya,</Line>
-                <Line delay={0.14}><em className="silver-text">semuanya live.</em></Line>
-              </h2>
-            </div>
-            <div className="flex flex-col gap-[34px]">
-              {PROJECTS.map((p, i) => (
-                <ProjectCard key={p.title} p={p} i={i} total={PROJECTS.length}
-                  onPreview={() => setLive((v) => !v)} />
-              ))}
-            </div>
-            <AnimatePresence>
-              {live && (
-                <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.8, ease: EASE }} className="overflow-hidden">
-                  <div className="border border-[#2a2a2a] rounded-[26px] overflow-hidden mt-10">
+        {/* DUNIA PROJECT */}
+        <section id="project" className="bg-black">
+          <div className={`${wrap} px-[clamp(22px,5vw,72px)] pt-[clamp(90px,12vw,160px)] pb-16`}>
+            <Reveal><p className={label}>02 — Empat dunia</p></Reveal>
+            <h2 className="font-serif font-medium text-[clamp(46px,7vw,96px)] leading-[1.06]">
+              <Line>Scroll terus,</Line>
+              <Line delay={0.14}><em className="silver-text">masuk tiap dunia.</em></Line>
+            </h2>
+          </div>
+          {WORLDS.map((p) => (
+            <World key={p.title} p={p} onPreview={() => setLive((v) => !v)} />
+          ))}
+          <AnimatePresence>
+            {live && (
+              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.8, ease: EASE }} className="overflow-hidden bg-black">
+                <div className={`${wrap} px-[clamp(22px,5vw,72px)] py-10`}>
+                  <div className="border border-[#2a2a2a] rounded-[26px] overflow-hidden">
                     <iframe title="Preview live indxgams" loading="lazy" src="https://hangxn.github.io/indxgams/"
                       className="w-full h-[560px] md:h-[640px] border-0 block bg-white" />
                   </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </section>
 
-        {/* EXPERIENCE */}
-        <section id="kerja" className={`bg-[#080808] ${sectionPad}`}>
+        {/* PENGALAMAN */}
+        <section id="kerja" className={`bg-black ${sectionPad}`}>
           <div className={wrap}>
             <div className="mb-16">
               <Reveal><p className={label}>03 — Pengalaman</p></Reveal>
@@ -452,20 +443,22 @@ export default function App() {
           </div>
         </section>
 
-        {/* CONTACT */}
-        <section id="kontak" className={`relative overflow-hidden bg-black ${sectionPad}`}>
-          <div className="absolute inset-0" aria-hidden="true">
-            <ParallaxImg src="/assets/silk.webp" amount={30} className="object-[center_78%]" />
-          </div>
-          <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.92),rgba(0,0,0,.55)_55%,rgba(0,0,0,.78))]" />
-          <div className={`relative z-[2] ${wrap}`}>
+        {/* TUNNEL TIPOGRAFI */}
+        <TypeTunnel />
+
+        {/* KONTAK */}
+        <section id="kontak" className="relative overflow-hidden bg-black">
+          <img src="/assets/world-mountains.webp" alt="" loading="lazy"
+            className="absolute inset-0 h-full w-full object-cover" />
+          <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.94),rgba(0,0,0,.55)_55%,rgba(0,0,0,.85))]" />
+          <div className={`relative z-[2] ${wrap} ${sectionPad}`}>
             <Reveal><p className={label}>04 — Kontak</p></Reveal>
             <h2 className="font-serif font-medium text-[clamp(46px,7vw,96px)] leading-[1.06]">
               <Line>Mari bekerja</Line>
               <Line delay={0.14}><em className="silver-text">bersama.</em></Line>
             </h2>
             <Reveal delay={0.15}>
-              <p className="text-[#d6d6d6] mt-6 text-[17px] [text-shadow:0_2px_18px_rgba(0,0,0,.9)]">
+              <p className="text-[#e8e8e8] mt-6 text-[17px] [text-shadow:0_2px_18px_rgba(0,0,0,.9)]">
                 Terbuka untuk peluang kerja dan kolaborasi project.
               </p>
             </Reveal>
@@ -488,7 +481,7 @@ export default function App() {
         </section>
       </main>
 
-      <footer ref={footerRef} className="bg-[#050505] overflow-hidden border-t border-[#2a2a2a]">
+      <footer ref={footerRef} className="bg-black overflow-hidden border-t border-[#2a2a2a]">
         <motion.div aria-hidden="true" style={{ x: footerX }}
           className="font-serif font-medium text-[clamp(84px,18vw,258px)] leading-none text-center whitespace-nowrap outline-footer pt-[54px] pb-12">
           Hangxn<em>®</em>
