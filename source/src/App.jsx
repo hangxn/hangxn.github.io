@@ -11,30 +11,31 @@ const THEMES = {
   nord:    { label: 'nord',       accent: '#88c0d0', accent2: '#81a1c1', panel: '#2e3440', tint: 'rgba(46,52,64,.80)', gray: 0.3, blob1: 'rgba(136,192,208,.26)', blob2: 'rgba(129,161,193,.26)' },
   tokyo:   { label: 'tokyo-night', accent: '#7aa2f7', accent2: '#bb9af7', panel: '#1a1b26', tint: 'rgba(26,27,38,.78)', gray: 0.2, blob1: 'rgba(122,162,247,.28)', blob2: 'rgba(187,154,247,.28)' },
   dracula: { label: 'dracula',    accent: '#bd93f9', accent2: '#ff79c6', panel: '#282a36', tint: 'rgba(40,42,54,.80)', gray: 0.25, blob1: 'rgba(189,147,249,.28)', blob2: 'rgba(255,121,198,.24)' },
+  glass:   { label: 'glass',      accent: '#ffffff', accent2: '#c9d4ff', panel: 'rgba(16,18,26,.42)', tint: 'rgba(8,10,18,.30)', gray: 0, blob1: 'rgba(140,170,255,.34)', blob2: 'rgba(255,160,220,.26)', blur: '16px' },
   matrix:  { label: 'matrix',     accent: '#00ff41', accent2: '#008f11', panel: '#031207', tint: 'rgba(0,10,2,.85)', gray: 0.9, blob1: 'rgba(0,255,65,.16)', blob2: 'rgba(0,143,17,.16)' },
 };
 const THEME_KEYS = Object.keys(THEMES);
 const WALLPAPERS = [
-  ['particle', '/assets/aurora-particle.webp'],
-  ['plain', '/assets/aurora-plain.webp'],
-  ['sunset', '/assets/sunset-mountains.webp'],
-  ['terrain', '/assets/crimson-terrain.webp'],
+  ['particle', '/assets/aurora-particle-lite.webp'],
+  ['plain', '/assets/aurora-plain-lite.webp'],
+  ['sunset', '/assets/sunset-mountains-lite.webp'],
+  ['terrain', '/assets/crimson-terrain-lite.webp'],
 ];
 
 const PROJECTS = [
-  { name: 'gebukara', kind: 'game-web', color: '#ff5d3a', img: '/assets/sunset-mountains.webp',
+  { name: 'gebukara', kind: 'game-web', color: '#f2f2f2', img: '/assets/proj-gebukara-bw.webp',
     desc: 'Metroidvania “24 Jam Menuju Hidup”: 7 dunia, 38 monster, bos MARA. Main di browser, tanpa install.',
     tags: ['metroidvania', 'canvas'], href: 'https://hangxn.github.io/gebukara-pixel-open-world/?v=74',
     repo: 'https://github.com/hangxn/gebukara-pixel-open-world' },
-  { name: 'lintara', kind: 'pwa', color: '#4d7cff', img: '/assets/crimson-terrain.webp',
+  { name: 'lintara', kind: 'pwa', color: '#cfcfcf', img: '/assets/proj-lintara-bw.webp',
     desc: 'Facebook, Instagram, Threads, X dalam satu aplikasi. Feed gabungan, composer multi-platform, offline.',
     tags: ['pwa', 'offline'], href: 'https://hangxn.github.io/lintara/',
     repo: 'https://github.com/hangxn/lintara' },
-  { name: 'indxgams', kind: 'website', color: '#ffc93a', img: '/assets/aurora-plain.webp', preview: true,
+  { name: 'indxgams', kind: 'website', color: '#e8e8e8', img: '/assets/proj-indxgams-bw.webp', preview: true,
     desc: 'Download game Android Material 3, cuma ~35 KB gzipped. Tema dinamis, pencarian cepat.',
     tags: ['material-3', '35kb'], href: 'https://hangxn.github.io/indxgams/',
     repo: 'https://github.com/hangxn/indxgams' },
-  { name: 'trendara', kind: 'dashboard', color: '#2fd67a', img: '/assets/aurora-particle.webp',
+  { name: 'trendara', kind: 'dashboard', color: '#bdbdbd', img: '/assets/proj-trendara-bw.webp',
     desc: 'Analisis forex & saham: skor sinyal, entry/SL/TP ATR, kalkulator risiko, panel AI.',
     tags: ['forex', 'panel-ai'], href: 'https://hangxn.github.io/trendara-forex-saham/',
     repo: 'https://github.com/hangxn/trendara-forex-saham' },
@@ -74,10 +75,10 @@ const ARCH_LOGO = [
 function Tile({ title, children, className = '', delay = 0, id, active = false }) {
   return (
     <motion.section id={id}
-      initial={{ opacity: 0, y: 44, scale: 0.97, filter: 'blur(6px)' }} whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }} whileHover={{ y: -3 }}
+      initial={{ opacity: 0, y: 36, scale: 0.98 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} whileHover={{ y: -3 }}
       viewport={{ once: true, margin: '-4% 0px' }}
       transition={{ type: 'spring', stiffness: 82, damping: 18, mass: 0.9, delay }}
-      className={`relative rounded-[14px] bg-[var(--panel)]/85 backdrop-blur-xl border border-white/10 overflow-hidden scroll-mt-20 ${active ? 'hypr-border' : ''} ${className}`}>
+      className={`relative rounded-[14px] bg-[var(--panel)]/85 backdrop-blur-[var(--blur)] border border-white/10 overflow-hidden scroll-mt-20 ${active ? 'hypr-border' : ''} ${className}`}>
       <div className="flex items-center gap-2 px-4 py-2.5 bg-white/[0.04] border-b border-white/[0.07]">
         <span className="w-2.5 h-2.5 rounded-full" style={{ background: active ? ARCH : '#3a4152' }} />
         <span className="font-mono2 text-[12.5px] text-white/70">{title}</span>
@@ -221,7 +222,7 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
 
 function Btop() {
   const [tick, setTick] = useState(0);
-  useEffect(() => { const t = setInterval(() => setTick((v) => v + 1), 900); return () => clearInterval(t); }, []);
+  useEffect(() => { const t = setInterval(() => setTick((v) => v + 1), 1400); return () => clearInterval(t); }, []);
   const rows = [
     ['cpu', 34 + Math.round(26 * Math.abs(Math.sin(tick * 0.9)))],
     ['mem', 27 + Math.round(8 * Math.abs(Math.sin(tick * 0.4)))],
@@ -583,8 +584,8 @@ export default function App() {
   const go = (id) => document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' });
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 26, mass: 0.4 });
-  const wallY = useTransform(scrollYProgress, [0, 1], ['0%', '12%']);
-  const wallScale = useTransform(scrollYProgress, [0, 1], [1.06, 1.14]);
+  const wallY = useTransform(scrollYProgress, [0, 1], ['0%', '6%']);
+  const wallScale = useTransform(scrollYProgress, [0, 1], [1.04, 1.08]);
   const workspaces = [['1', '#atas'], ['2', '#tentang'], ['3', '#project'], ['4', '#kerja'], ['5', '#kontak']];
   const btn = 'inline-block rounded-lg px-5 py-[11px] font-mono2 font-semibold text-[13px] transition-all hover:-translate-y-[2px]';
 
@@ -605,7 +606,7 @@ export default function App() {
 
       <MatrixRain on={matrix} />
       {/* WAYBAR — minimalis */}
-      <header className="fixed top-0 left-0 right-0 z-[100] flex items-center gap-4 px-4 md:px-6 h-11 bg-black/25 backdrop-blur-xl border-b border-white/[0.06] font-mono2 text-[12.5px]">
+      <header className="fixed top-0 left-0 right-0 z-[100] flex items-center gap-4 px-4 md:px-6 h-11 bg-black/25 backdrop-blur-[var(--blur)] border-b border-white/[0.06] font-mono2 text-[12.5px]">
         <a href="#atas" aria-label="hangxn@arch" className="text-[var(--accent)] text-[15px] leading-none shrink-0">▲</a>
         <nav className="flex items-center gap-3.5" aria-label="Workspace">
           {workspaces.map(([n, href], i) => (
@@ -895,7 +896,7 @@ export default function App() {
         {locked && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             transition={{ duration: 0.6, ease: EASE }}
-            className="fixed inset-0 z-[290] bg-black/55 backdrop-blur-2xl flex flex-col items-center justify-center px-6 text-center">
+            className="fixed inset-0 z-[290] bg-black/55 backdrop-blur-[var(--blur)] flex flex-col items-center justify-center px-6 text-center">
             <p className="font-mono2 text-[56px] font-extrabold tabular-nums">{clock}</p>
             <p className="font-mono2 text-white/60 mt-1">hangxn@arch · terkunci</p>
             <button type="button" onClick={() => setLocked(false)}
@@ -911,7 +912,7 @@ export default function App() {
           initial={{ opacity: 0, scale: 0.92, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 260, damping: 24 }}
           onPointerDown={() => focusApp(w.id)}
-          className="fixed left-3 right-3 sm:left-auto sm:right-auto top-[64px] rounded-[14px] bg-[var(--panel)]/92 backdrop-blur-2xl border border-white/15 shadow-[0_36px_90px_rgba(0,0,0,.65)] overflow-hidden hypr-border"
+          className="fixed left-3 right-3 sm:left-auto sm:right-auto top-[64px] rounded-[14px] bg-[var(--panel)]/92 backdrop-blur-[var(--blur)] border border-white/15 shadow-[0_36px_90px_rgba(0,0,0,.65)] overflow-hidden hypr-border"
           style={{ zIndex: w.z, width: `min(92vw, ${APPS[w.id].w}px)`, left: undefined, marginLeft: `min(${w.x}px, 4vw)`, marginTop: w.y - 64 }}>
           <div className="flex items-center gap-2 px-4 py-2.5 bg-white/[0.05] border-b border-white/[0.08] cursor-grab active:cursor-grabbing">
             <span className="font-mono2 text-[12.5px] text-white/80">{APPS[w.id].icon} {APPS[w.id].title}</span>
@@ -934,7 +935,7 @@ export default function App() {
 
       {/* APP LAUNCHER DOCK (desktop) + running apps */}
       <nav aria-label="Launcher aplikasi"
-        className="hidden md:flex fixed bottom-4 left-1/2 -translate-x-1/2 z-[115] items-center gap-1.5 px-2.5 py-2 rounded-[18px] bg-[var(--panel)]/85 backdrop-blur-2xl border border-white/12 shadow-[0_24px_60px_rgba(0,0,0,.5)] font-mono2">
+        className="hidden md:flex fixed bottom-4 left-1/2 -translate-x-1/2 z-[115] items-center gap-1.5 px-2.5 py-2 rounded-[18px] bg-[var(--panel)]/85 backdrop-blur-[var(--blur)] border border-white/12 shadow-[0_24px_60px_rgba(0,0,0,.5)] font-mono2">
         {Object.entries(APPS).map(([id, a]) => (
           <motion.button key={id} type="button" onClick={() => openApp(id)} aria-label={`Buka ${a.title}`} title={a.title}
             whileHover={{ scale: 1.22, y: -6 }} whileTap={{ scale: 0.92 }}
@@ -954,7 +955,7 @@ export default function App() {
       </nav>
 
       {/* DOCK MOBILE */}
-      <nav aria-label="Navigasi bawah" className="md:hidden fixed bottom-3 left-3 right-3 z-[110] flex justify-around rounded-[16px] bg-[var(--panel)]/90 backdrop-blur-2xl border border-white/10 py-2 font-mono2">
+      <nav aria-label="Navigasi bawah" className="md:hidden fixed bottom-3 left-3 right-3 z-[110] flex justify-around rounded-[16px] bg-[var(--panel)]/90 backdrop-blur-[var(--blur)] border border-white/10 py-2 font-mono2">
         {[['⌂', 'home', '#atas', 1], ['◉', 'tentang', '#tentang', 2], ['▦', 'project', '#project', 3], ['▤', 'kerja', '#kerja', 4], ['✉', 'kontak', '#kontak', 5]].map(([icon, label, href, n]) => (
           <button key={label} type="button" onClick={() => { setWs(n); go(href); }}
             className={`flex flex-col items-center gap-[2px] px-3 py-1 rounded-[10px] transition-colors ${ws === n ? 'text-white' : 'text-white/45'}`}>
@@ -973,7 +974,7 @@ export default function App() {
             <motion.div initial={{ opacity: 0, y: -18, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -18, scale: 0.97 }}
               transition={{ type: 'spring', stiffness: 320, damping: 26 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[520px] rounded-[14px] bg-[var(--panel)]/95 backdrop-blur-2xl border border-white/15 shadow-[0_40px_100px_rgba(0,0,0,.7)] overflow-hidden font-mono2">
+              className="w-full max-w-[520px] rounded-[14px] bg-[var(--panel)]/95 backdrop-blur-[var(--blur)] border border-white/15 shadow-[0_40px_100px_rgba(0,0,0,.7)] overflow-hidden font-mono2">
               <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)}
                 placeholder="wofi — cari project, bagian, tema…"
                 aria-label="Cari project, bagian, atau tema"
@@ -1005,7 +1006,7 @@ export default function App() {
           <motion.div role="status" aria-live="polite"
             initial={{ opacity: 0, x: 80 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 80 }}
             transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-            className="fixed right-3 top-[68px] z-[160] font-mono2 text-[13px] bg-[var(--panel)]/95 backdrop-blur-2xl border border-[var(--accent)]/50 rounded-[10px] px-4 py-3 shadow-[0_20px_50px_rgba(0,0,0,.55)] max-w-[90vw]">
+            className="fixed right-3 top-[68px] z-[160] font-mono2 text-[13px] bg-[var(--panel)]/95 backdrop-blur-[var(--blur)] border border-[var(--accent)]/50 rounded-[10px] px-4 py-3 shadow-[0_20px_50px_rgba(0,0,0,.55)] max-w-[90vw]">
             <span className="text-[var(--accent)] font-bold">dunst</span> · {toast}
           </motion.div>
         )}
