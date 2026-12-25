@@ -1,241 +1,567 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  motion, AnimatePresence, useScroll, useSpring, useTransform,
-  useInView, animate,
-} from 'framer-motion';
+import { motion, AnimatePresence, useInView, animate, useScroll, useSpring, useTransform } from 'framer-motion';
 
 const EASE = [0.22, 0.61, 0.21, 1];
-const ROLES = ['Software Developer', 'Web Game Builder', 'Captain Housekeeping', 'Teknisi Servis HP', 'Android + AI Tools'];
-const WORLDS = [
-  { no: '01', kind: 'Game web', title: 'GEBUKARA', img: '/assets/world-mountains.webp',
-    desc: 'Metroidvania “24 Jam Menuju Hidup”: tujuh dunia bab, 38 monster, bos terakhir MARA. Main langsung di browser HP, tanpa install.',
-    tags: ['Metroidvania', 'Canvas', '7 dunia'], cta: 'Main sekarang',
-    href: 'https://hangxn.github.io/gebukara-pixel-open-world/?v=74', repo: 'https://github.com/hangxn/gebukara-pixel-open-world' },
-  { no: '02', kind: 'Aplikasi PWA', title: 'LINTARA', img: '/assets/world-terrain.webp',
-    desc: 'Satu aplikasi untuk Facebook, Instagram, Threads, dan X: feed gabungan, composer multi-platform, bisa di-install dan jalan offline.',
-    tags: ['PWA', 'Feed gabungan', 'Offline'], cta: 'Buka aplikasi',
-    href: 'https://hangxn.github.io/lintara/', repo: 'https://github.com/hangxn/lintara' },
-  { no: '03', kind: 'Website', title: 'INDXGAMS', img: '/assets/world-plain.webp', flip: true, preview: true,
-    desc: 'Website download game Android Material 3 murni, cuma ~35 KB gzipped. Tema dinamis, pencarian cepat, komentar per game.',
-    tags: ['Material 3', '35 KB', 'GitHub Pages'], cta: 'Kunjungi',
-    href: 'https://hangxn.github.io/indxgams/', repo: 'https://github.com/hangxn/indxgams' },
-  { no: '04', kind: 'Dashboard data', title: 'TRENDARA', img: '/assets/world-particle.webp', flip: true,
-    desc: 'Analisis forex & saham: skor sinyal, rencana entry/SL/TP berbasis ATR, kalkulator risiko, dan panel AI.',
-    tags: ['Forex', 'Saham', 'Panel AI'], cta: 'Buka dashboard',
-    href: 'https://hangxn.github.io/trendara-forex-saham/', repo: 'https://github.com/hangxn/trendara-forex-saham' },
+const ARCH = 'var(--accent)';
+const THEMES = {
+  rice:    { label: 'rice-mono',  accent: '#e8e8e8', accent2: '#9a9a9a', panel: '#0a0a0a', tint: 'rgba(0,0,0,.86)', gray: 1, blob1: 'rgba(255,255,255,.10)', blob2: 'rgba(255,255,255,.06)' },
+  arch:    { label: 'arch-blue',  accent: '#1793d1', accent2: '#8b5cf6', panel: '#0d1117', tint: 'rgba(5,7,13,.72)', gray: 0, blob1: 'rgba(23,147,209,.28)', blob2: 'rgba(139,92,246,.28)' },
+  catppuccin: { label: 'catppuccin', accent: '#cba6f7', accent2: '#89b4fa', panel: '#1e1e2e', tint: 'rgba(30,30,46,.78)', gray: 0.25, blob1: 'rgba(203,166,247,.28)', blob2: 'rgba(137,180,250,.28)' },
+  gruvbox: { label: 'gruvbox',    accent: '#fabd2f', accent2: '#fb4934', panel: '#282828', tint: 'rgba(40,40,40,.80)', gray: 0.35, blob1: 'rgba(250,189,47,.24)', blob2: 'rgba(251,73,52,.24)' },
+  nord:    { label: 'nord',       accent: '#88c0d0', accent2: '#81a1c1', panel: '#2e3440', tint: 'rgba(46,52,64,.80)', gray: 0.3, blob1: 'rgba(136,192,208,.26)', blob2: 'rgba(129,161,193,.26)' },
+  tokyo:   { label: 'tokyo-night', accent: '#7aa2f7', accent2: '#bb9af7', panel: '#1a1b26', tint: 'rgba(26,27,38,.78)', gray: 0.2, blob1: 'rgba(122,162,247,.28)', blob2: 'rgba(187,154,247,.28)' },
+  dracula: { label: 'dracula',    accent: '#bd93f9', accent2: '#ff79c6', panel: '#282a36', tint: 'rgba(40,42,54,.80)', gray: 0.25, blob1: 'rgba(189,147,249,.28)', blob2: 'rgba(255,121,198,.24)' },
+  matrix:  { label: 'matrix',     accent: '#00ff41', accent2: '#008f11', panel: '#031207', tint: 'rgba(0,10,2,.85)', gray: 0.9, blob1: 'rgba(0,255,65,.16)', blob2: 'rgba(0,143,17,.16)' },
+};
+const THEME_KEYS = Object.keys(THEMES);
+const WALLPAPERS = [
+  ['particle', '/assets/aurora-particle.webp'],
+  ['plain', '/assets/aurora-plain.webp'],
+  ['sunset', '/assets/sunset-mountains.webp'],
+  ['terrain', '/assets/crimson-terrain.webp'],
+];
+
+const PROJECTS = [
+  { name: 'gebukara', kind: 'game-web', color: '#ff5d3a', img: '/assets/sunset-mountains.webp',
+    desc: 'Metroidvania “24 Jam Menuju Hidup”: 7 dunia, 38 monster, bos MARA. Main di browser, tanpa install.',
+    tags: ['metroidvania', 'canvas'], href: 'https://hangxn.github.io/gebukara-pixel-open-world/?v=74',
+    repo: 'https://github.com/hangxn/gebukara-pixel-open-world' },
+  { name: 'lintara', kind: 'pwa', color: '#4d7cff', img: '/assets/crimson-terrain.webp',
+    desc: 'Facebook, Instagram, Threads, X dalam satu aplikasi. Feed gabungan, composer multi-platform, offline.',
+    tags: ['pwa', 'offline'], href: 'https://hangxn.github.io/lintara/',
+    repo: 'https://github.com/hangxn/lintara' },
+  { name: 'indxgams', kind: 'website', color: '#ffc93a', img: '/assets/aurora-plain.webp', preview: true,
+    desc: 'Download game Android Material 3, cuma ~35 KB gzipped. Tema dinamis, pencarian cepat.',
+    tags: ['material-3', '35kb'], href: 'https://hangxn.github.io/indxgams/',
+    repo: 'https://github.com/hangxn/indxgams' },
+  { name: 'trendara', kind: 'dashboard', color: '#2fd67a', img: '/assets/aurora-particle.webp',
+    desc: 'Analisis forex & saham: skor sinyal, entry/SL/TP ATR, kalkulator risiko, panel AI.',
+    tags: ['forex', 'panel-ai'], href: 'https://hangxn.github.io/trendara-forex-saham/',
+    repo: 'https://github.com/hangxn/trendara-forex-saham' },
 ];
 const JOBS = [
-  { years: '2023 — 2025', title: 'Captain Housekeeping', place: "D'Sawah Resto & Resort",
-    desc: 'Memimpin tim housekeeping menjaga kebersihan, kerapihan, dan kenyamanan area resort. Membagi tugas harian, memastikan standar operasional berjalan, dan mengawasi inventaris serta kebutuhan operasional.' },
-  { years: '2022 — 2023', title: 'Finishing Produk', place: 'Next Conveksi Sablon',
-    desc: 'Menyelesaikan proses finishing produk sablon sesuai standar kualitas perusahaan dan mengecek hasil akhir sebelum distribusi ke pelanggan.' },
-  { years: '2020 — 2022', title: 'Teknisi Servis Handphone', place: 'Mimik Cell',
-    desc: 'Perbaikan hardware dan software handphone, serta layanan konsultasi dan solusi teknis kepada pelanggan.' },
+  { years: '2023—2025', title: 'Captain Housekeeping', place: "D'Sawah Resto & Resort",
+    desc: 'Memimpin tim housekeeping, bagi tugas harian, jaga standar operasional, awasi inventaris resort.' },
+  { years: '2022—2023', title: 'Finishing Produk', place: 'Next Conveksi Sablon',
+    desc: 'Finishing produk sablon sesuai standar kualitas, cek hasil akhir sebelum distribusi.' },
+  { years: '2020—2022', title: 'Teknisi Servis Handphone', place: 'Mimik Cell',
+    desc: 'Perbaikan hardware & software handphone, konsultasi solusi teknis pelanggan.' },
 ];
-const SKILLS = ['Kepemimpinan tim', 'Kerja tim', 'Kemampuan analitis', 'Adaptif', 'Inventaris & operasional',
-  'Servis hardware & software HP', 'Microsoft Office', 'Canva', 'JavaScript', 'React', 'Tailwind CSS', 'Framer Motion', 'AI tools', 'Figma'];
+const SKILLS = ['javascript', 'react', 'tailwindcss', 'framer-motion', 'ai-tools', 'figma', 'canva',
+  'servis-hp', 'kepemimpinan-tim', 'ms-office', 'adaptif', 'analitis'];
+const ARCH_LOGO = [
+  '                   -`',
+  '                  .o+`',
+  '                 `ooo/',
+  '                `+oooo:',
+  '               `+oooooo:',
+  '               -+oooooo+:',
+  '             `/:-:++oooo+:',
+  '            `/++++/+++++++:',
+  '           `/++++++++++++++:',
+  '          `/+++ooooooooooooo/`',
+  '         ./ooosssso++osssssso+`',
+  '        .oossssso-````/ossssss+`',
+  '       -osssssso.      :ssssssso.',
+  '      :osssssss/        osssso+++.',
+  '     /ossssssss/        +ssssooo/-',
+  '   `/ossssso+/:-        -:/+osssso+-',
+  '  `+sso+:-`                 `.-/+oso:',
+  ' `++:.                           `-/+/',
+  ' .`                                 `/',
+].join('\n');
 
-function Reveal({ children, delay = 0, className = '' }) {
+function Tile({ title, children, className = '', delay = 0, id, active = false }) {
   return (
-    <motion.div className={className}
-      initial={{ opacity: 0, y: 38 }} whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-6% 0px' }}
-      transition={{ duration: 1.05, delay, ease: EASE }}>
-      {children}
-    </motion.div>
-  );
-}
-
-function Line({ children, delay = 0 }) {
-  return (
-    <motion.span className="block overflow-hidden pb-[0.08em] -mb-[0.08em]"
-      initial="hidden" whileInView="show" viewport={{ once: true, margin: '-6% 0px' }}>
-      <motion.span className="block"
-        variants={{ hidden: { y: '112%' }, show: { y: 0, transition: { duration: 1.15, delay, ease: EASE } } }}>
-        {children}
-      </motion.span>
-    </motion.span>
+    <motion.section id={id}
+      initial={{ opacity: 0, y: 44, scale: 0.97, filter: 'blur(6px)' }} whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }} whileHover={{ y: -3 }}
+      viewport={{ once: true, margin: '-4% 0px' }}
+      transition={{ type: 'spring', stiffness: 82, damping: 18, mass: 0.9, delay }}
+      className={`relative rounded-[14px] bg-[var(--panel)]/85 backdrop-blur-xl border border-white/10 overflow-hidden scroll-mt-20 ${active ? 'hypr-border' : ''} ${className}`}>
+      <div className="flex items-center gap-2 px-4 py-2.5 bg-white/[0.04] border-b border-white/[0.07]">
+        <span className="w-2.5 h-2.5 rounded-full" style={{ background: active ? ARCH : '#3a4152' }} />
+        <span className="font-mono2 text-[12.5px] text-white/70">{title}</span>
+        <span className="ml-auto font-mono2 text-[11px] text-white/30">hyprland</span>
+      </div>
+      <div className="p-6 md:p-7">{children}</div>
+    </motion.section>
   );
 }
 
 function Counter({ to, suffix = '' }) {
   const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '-10% 0px' });
+  const inView = useInView(ref, { once: true });
   const [val, setVal] = useState(0);
   useEffect(() => {
     if (!inView) return;
-    const controls = animate(0, to, { duration: 1.5, ease: EASE, onUpdate: (v) => setVal(Math.round(v)) });
-    return () => controls.stop();
+    const c = animate(0, to, { duration: 1.4, ease: EASE, onUpdate: (v) => setVal(Math.round(v)) });
+    return () => c.stop();
   }, [inView, to]);
   return <span ref={ref}>{val}{suffix}</span>;
 }
 
-function Word({ children, progress, range }) {
-  const opacity = useTransform(progress, range, [0.16, 1]);
-  return <motion.span style={{ opacity }} className="inline">{children} </motion.span>;
-}
+function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openApp, setLocked }) {
+  const [lines, setLines] = useState([
+    { t: 'out', s: 'hangxn@arch — kitty. Ketik "help" · ganti tema: theme gruvbox' },
+  ]);
+  const [input, setInput] = useState('');
+  const [hist, setHist] = useState([]);
+  const [hIdx, setHIdx] = useState(-1);
+  const boxRef = useRef(null);
+  const inputRef = useRef(null);
 
-function Statement() {
-  const ref = useRef(null);
-  const text = 'Individu adaptif dengan pengalaman di berbagai bidang, dari teknisi servis handphone hingga kepemimpinan tim di industri perhotelan. Sekarang membangun produk digital sendiri: bersih, ringan, dan benar-benar dipakai.';
-  const words = text.split(' ');
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.86', 'end 0.45'] });
-  return (
-    <p ref={ref} className="font-serif text-[clamp(29px,4.4vw,54px)] font-medium leading-[1.38] max-w-[1040px]">
-      {words.map((w, i) => (
-        <Word key={i} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]}>{w}</Word>
-      ))}
-    </p>
-  );
-}
+  useEffect(() => {
+    if (boxRef.current) boxRef.current.scrollTop = boxRef.current.scrollHeight;
+  }, [lines]);
 
-/* Dunia project: satu layar penuh, menimpa dunia sebelumnya saat scroll */
-function World({ p, onPreview }) {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const imgScale = useTransform(scrollYProgress, [0, 0.5, 1], [1.18, 1.02, 1.1]);
-  const imgY = useTransform(scrollYProgress, [0, 1], ['-4%', '4%']);
-  const titleX = useTransform(scrollYProgress, [0, 0.5], ['6%', '0%']);
+  const print = (arr) => setLines((l) => [...l, ...arr.map((s) => ({ t: 'out', s }))]);
+
+  const run = (raw) => {
+    const cmd = raw.trim();
+    setLines((l) => [...l, { t: 'in', s: cmd }]);
+    if (!cmd) return;
+    setHist((h) => [cmd, ...h]); setHIdx(-1);
+    const [c, ...args] = cmd.toLowerCase().split(/\s+/);
+    const arg = args.join(' ');
+    const proj = PROJECTS.find((p) => p.name === arg);
+    switch (c) {
+      case 'help':
+        print(['perintah: help · whoami · neofetch · ls · projects · skills · contact',
+          '          open <project> · goto <bagian> · theme <nama> · date · clear',
+          'contoh  : open gebukara   ·   goto kontak']); break;
+      case 'whoami':
+        print(['muhamad-farhanudin — developer & pembuat produk, Bogor, Indonesia.', 'status: open to work']); break;
+      case 'neofetch': case 'fastfetch':
+        print(['hangxn@arch', '-----------', 'OS: Arch Linux x86_64', 'WM: Hyprland (Wayland)',
+          'Shell: zsh', 'Terminal: kitty', 'Stack: react · tailwind · framer-motion',
+          'Projects: 4 live', 'AI skills: 324']); break;
+      case 'ls':
+        print(['gebukara/  lintara/  indxgams/  trendara/  cv-hangxn.pdf  tentang.md']); break;
+      case 'projects': case 'project':
+        print(PROJECTS.map((p) => `${p.name.padEnd(11)} ${p.kind} — ${p.href}`)); break;
+      case 'skills': case 'skill':
+        print([SKILLS.join('  ')]); break;
+      case 'contact': case 'kontak':
+        print(['email   : bisnis.farhanhgood@gmail.com', 'whatsapp: wa.me/62895803227792',
+          'github  : github.com/hangxn']); break;
+      case 'open': {
+        const extra = { github: 'https://github.com/hangxn', cv: '/assets/cv-hangxn.pdf', whatsapp: 'https://wa.me/62895803227792', wa: 'https://wa.me/62895803227792' };
+        if (APPS[arg]) { openApp(arg); print([`${arg} dibuka`]); break; }
+        if (proj) { print([`membuka ${proj.name}…`]); window.open(proj.href, '_blank', 'noopener'); }
+        else if (extra[arg]) { print([`membuka ${arg}…`]); window.open(extra[arg], '_blank', 'noopener'); }
+        else print([`open: "${arg || ''}" tidak ada. coba: open gebukara · open github · open cv`]); break;
+      }
+      case 'goto': case 'cd': {
+        const map = { tentang: '#tentang', project: '#project', kerja: '#kerja', pengalaman: '#kerja', kontak: '#kontak', home: '#atas' };
+        if (map[arg]) { print([`pindah workspace → ${arg}`]); go(map[arg]); }
+        else print(['goto: tujuan tidak dikenal. pilihan: tentang · project · kerja · kontak']); break;
+      }
+      case 'date':
+        print([new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB']); break;
+      case 'echo': print([args.join(' ') || '']); break;
+      case 'clear': setLines([]); break;
+      case 'sudo': print(['hangxn is not in the sudoers file. This incident will be reported. 😏']); break;
+      case 'pacman':
+        print(arg.includes('-syu') ? [':: Synchronizing package databases…', ':: Starting full system upgrade…', ' there is nothing to do — sistem sudah paling baru. btw i use arch.']
+          : ['usage: pacman -Syu']); break;
+      case 'btw': print(['btw, i use arch.']); break;
+      case 'theme': case 'tema':
+        if (!arg || arg === 'list') print([`tema sekarang: ${theme}`, 'pilihan: ' + THEME_KEYS.join(' · '), 'contoh: theme catppuccin · theme random']);
+        else if (arg === 'random') { const r = THEME_KEYS[Math.floor(Math.random() * THEME_KEYS.length)]; setTheme(r); print([`tema acak → ${THEMES[r].label} 🎲`]); }
+        else if (THEMES[arg]) { setTheme(arg); print([`tema diganti → ${THEMES[arg].label} ✓`]); }
+        else print([`theme: "${arg}" tidak ada. ketik "theme list"`]); break;
+      case 'matrix': setMatrix((v) => !v); print(['matrix rain: toggle 🟢 ketik lagi buat matikan']); break;
+      case 'wallpaper': case 'wall': cycleWall(); print(['wallpaper diganti 🖼']); break;
+      case 'game': case 'snake': openApp('snake'); print(['snake dibuka 🐍']); break;
+      case 'apps': print(['aplikasi: editor · calc · music · files · snake', 'contoh: open editor']); break;
+      case 'lock': setLocked(true); print(['layar dikunci 🔒']); break;
+      case 'uptime': print([`up ${Math.floor(performance.now() / 60000)}m ${Math.floor(performance.now() / 1000) % 60}s — sesi portofolio ini`]); break;
+      case 'email': print(['bisnis.farhanhgood@gmail.com']); break;
+      case 'exit': print(['nggak bisa keluar, ini portofolio. ketik "contact" aja.']); break;
+      default:
+        print([`zsh: command not found: ${c} — ketik "help"`]);
+    }
+  };
+
   return (
-    <article ref={ref} className="sticky top-0 h-[100svh] overflow-hidden bg-black">
-      <motion.img src={p.img} alt="" loading="lazy"
-        style={{ scale: imgScale, y: imgY, scaleX: p.flip ? -1 : 1 }}
-        className="absolute inset-0 h-full w-full object-cover" />
-      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.55),transparent_34%,transparent_46%,rgba(0,0,0,.88))]" />
-      <div className="relative z-[2] h-full max-w-[1280px] mx-auto px-[clamp(22px,5vw,72px)] flex flex-col justify-end pb-[clamp(34px,6vh,64px)]">
-        <p className="font-mono text-xs tracking-[3px] uppercase text-white/70">Dunia {p.no} — {p.kind}</p>
-        <motion.h3 style={{ x: titleX }}
-          className="font-serif font-bold text-[clamp(52px,11vw,150px)] leading-[0.98] my-3 [text-shadow:0_10px_50px_rgba(0,0,0,.8)]">
-          {p.title}
-        </motion.h3>
-        <div className="grid md:grid-cols-[1fr_auto] gap-6 items-end">
-          <div>
-            <p className="leading-[1.75] text-[16.5px] text-white/85 max-w-[560px] [text-shadow:0_2px_18px_rgba(0,0,0,.9)]">{p.desc}</p>
-            <ul className="flex flex-wrap gap-[9px] mt-5">
-              {p.tags.map((t) => (
-                <li key={t} className="font-mono text-[11px] tracking-[1.5px] uppercase border border-white/50 rounded-full px-[14px] py-[7px] bg-black/40 backdrop-blur-md">{t}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="flex gap-3 items-center flex-wrap">
-            <motion.a whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} transition={{ type: 'spring', stiffness: 380, damping: 22 }}
-              className="bg-white text-black rounded-full px-[26px] py-[14px] text-sm font-bold"
-              href={p.href} target="_blank" rel="noopener">{p.cta}</motion.a>
-            {p.preview && (
-              <button type="button" onClick={onPreview}
-                className="border border-white/60 rounded-full px-[22px] py-[14px] text-sm font-bold bg-black/40 backdrop-blur-md hover:bg-white hover:text-black transition-colors duration-500">
-                Preview live
-              </button>
-            )}
-            <a className="text-sm font-bold underline underline-offset-[5px] hover:opacity-60 transition-opacity"
-              href={p.repo} target="_blank" rel="noopener">Repo ↗</a>
-          </div>
-        </div>
+    <div onClick={() => inputRef.current?.focus()} className="cursor-text">
+      <div ref={boxRef} className="font-mono2 text-[13px] leading-[1.75] h-[300px] overflow-y-auto pr-1 [scrollbar-width:thin]">
+        {lines.map((l, i) => (
+          <p key={i} className="whitespace-pre-wrap break-words">
+            {l.t === 'in'
+              ? <><span className="text-[var(--accent)] font-semibold">hangxn@arch</span><span className="text-white/50"> ~ </span><span className="text-[#7ef0b2]">❯</span> <span className="text-white">{l.s}</span></>
+              : <span className="text-white/75">{l.s}</span>}
+          </p>
+        ))}
+        <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); run(input); setInput(''); }}>
+          <span className="shrink-0"><span className="text-[var(--accent)] font-semibold">hangxn@arch</span><span className="text-white/50"> ~ </span><span className="text-[#7ef0b2]">❯</span></span>
+          <input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowUp') { e.preventDefault(); const n = Math.min(hIdx + 1, hist.length - 1); if (hist[n]) { setHIdx(n); setInput(hist[n]); } }
+              if (e.key === 'ArrowDown') { e.preventDefault(); const n = hIdx - 1; setHIdx(n); setInput(n >= 0 ? hist[n] : ''); }
+            }}
+            aria-label="Terminal — ketik perintah, misalnya help"
+            placeholder='ketik "help" lalu Enter'
+            autoCapitalize="none" autoCorrect="off" spellCheck="false"
+            className="flex-1 min-w-0 bg-transparent outline-none text-white placeholder:text-white/30 caret-[#7ef0b2]" />
+        </form>
       </div>
-    </article>
+      <div className="flex flex-wrap gap-2 mt-4">
+        {['help', 'neofetch', 'projects', 'theme list', 'contact'].map((c) => (
+          <button key={c} type="button" onClick={() => run(c)}
+            className="font-mono2 text-[12px] bg-white/[0.07] hover:bg-[var(--accent)]/30 border border-white/12 rounded-md px-3 py-1.5 transition-colors">
+            $ {c}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
-/* Tunnel partikel: kamera terbang masuk, kata-kata zoom melewati layar */
-function TunnelWord({ word, progress, range }) {
-  const opacity = useTransform(progress, [range[0], range[0] + 0.08, range[1] - 0.08, range[1]], [0, 1, 1, 0]);
-  const scale = useTransform(progress, range, [0.55, 2.4]);
-  const letterSpacing = useTransform(progress, range, ['0.08em', '0.3em']);
+
+function Btop() {
+  const [tick, setTick] = useState(0);
+  useEffect(() => { const t = setInterval(() => setTick((v) => v + 1), 900); return () => clearInterval(t); }, []);
+  const rows = [
+    ['cpu', 34 + Math.round(26 * Math.abs(Math.sin(tick * 0.9)))],
+    ['mem', 27 + Math.round(8 * Math.abs(Math.sin(tick * 0.4)))],
+    ['gpu', 18 + Math.round(30 * Math.abs(Math.cos(tick * 0.7)))],
+    ['net', 12 + Math.round(38 * Math.abs(Math.sin(tick * 1.3)))],
+  ];
   return (
-    <motion.div style={{ opacity, scale, letterSpacing }}
-      className="absolute inset-0 flex items-center justify-center pointer-events-none">
-      <span className="font-serif font-bold text-[clamp(44px,10vw,140px)] [text-shadow:0_0_60px_rgba(255,255,255,.45)]">{word}</span>
+    <div className="font-mono2 text-[12.5px] space-y-2.5">
+      {rows.map(([name, v]) => (
+        <div key={name} className="flex items-center gap-3">
+          <span className="w-9 text-white/60">{name}</span>
+          <span className="flex-1 h-[10px] rounded-sm bg-white/[0.08] overflow-hidden">
+            <motion.span className="block h-full rounded-sm" style={{ background: 'var(--accent)' }}
+              animate={{ width: `${v}%` }} transition={{ duration: 0.8, ease: EASE }} />
+          </span>
+          <span className="w-11 text-right text-white/75">{v}%</span>
+        </div>
+      ))}
+      <p className="text-white/40 pt-1">uptime 1h 35m · load avg 1.00 0.73 0.63 · btw i use arch</p>
+    </div>
+  );
+}
+
+
+function Snake() {
+  const N = 18;
+  const [snake, setSnake] = useState([[9, 9], [8, 9], [7, 9]]);
+  const [food, setFood] = useState([13, 9]);
+  const [dir, setDir] = useState([1, 0]);
+  const [playing, setPlaying] = useState(false);
+  const [score, setScore] = useState(0);
+  const [best, setBest] = useState(() => { try { return +localStorage.getItem('hangxn-snake-best') || 0; } catch { return 0; } });
+  const dirRef = useRef(dir); dirRef.current = dir;
+  const reset = () => { setSnake([[9, 9], [8, 9], [7, 9]]); setDir([1, 0]); setScore(0); setFood([13, 9]); };
+  useEffect(() => {
+    if (!playing) return;
+    const t = setInterval(() => {
+      setSnake((sn) => {
+        const head = [(sn[0][0] + dirRef.current[0] + N) % N, (sn[0][1] + dirRef.current[1] + N) % N];
+        if (sn.some(([x, y]) => x === head[0] && y === head[1])) {
+          setPlaying(false);
+          setBest((b) => { const nb = Math.max(b, score); try { localStorage.setItem('hangxn-snake-best', nb); } catch {} return nb; });
+          return sn;
+        }
+        const eat = head[0] === food[0] && head[1] === food[1];
+        if (eat) {
+          setScore((v) => v + 10);
+          setFood([Math.floor(Math.random() * N), Math.floor(Math.random() * N)]);
+          return [head, ...sn];
+        }
+        return [head, ...sn.slice(0, -1)];
+      });
+    }, 130);
+    return () => clearInterval(t);
+  }, [playing, food, score]);
+  const turn = (d) => { if (dir[0] !== -d[0] || dir[1] !== -d[1]) setDir(d); };
+  return (
+    <div>
+      <div className="flex items-center gap-4 font-mono2 text-[13px]">
+        <span>skor <strong>{score}</strong></span>
+        <span className="text-white/50">terbaik {best}</span>
+        <button type="button" onClick={() => { reset(); setPlaying(true); }}
+          className="ml-auto rounded-lg px-4 py-2 font-semibold text-black" style={{ background: 'var(--accent)' }}>
+          {playing ? 'ulang' : '▶ main'}
+        </button>
+      </div>
+      <div tabIndex={0} aria-label="Game snake, gunakan tombol panah atau tombol di bawah"
+        onKeyDown={(e) => {
+          const m = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
+          if (m[e.key]) { e.preventDefault(); turn(m[e.key]); if (!playing) setPlaying(true); }
+        }}
+        className="mt-4 grid gap-[2px] outline-none focus:ring-2 rounded-lg p-1" style={{ gridTemplateColumns: `repeat(${N},1fr)`, '--tw-ring-color': 'var(--accent)' }}>
+        {Array.from({ length: N * N }, (_, i) => {
+          const x = i % N, y = Math.floor(i / N);
+          const isHead = snake[0][0] === x && snake[0][1] === y;
+          const isBody = snake.some(([sx, sy]) => sx === x && sy === y);
+          const isFood = food[0] === x && food[1] === y;
+          return <span key={i} className="aspect-square rounded-[2px]"
+            style={{ background: isFood ? '#ff5d3a' : isHead ? 'var(--accent)' : isBody ? 'var(--accent2)' : 'rgba(255,255,255,.05)' }} />;
+        })}
+      </div>
+      <div className="grid grid-cols-3 gap-2 mt-4 max-w-[190px] mx-auto md:hidden">
+        <span /><button type="button" aria-label="Atas" onClick={() => { turn([0, -1]); setPlaying(true); }} className="rounded-lg bg-white/[0.08] py-2.5">▲</button><span />
+        <button type="button" aria-label="Kiri" onClick={() => { turn([-1, 0]); setPlaying(true); }} className="rounded-lg bg-white/[0.08] py-2.5">◀</button>
+        <button type="button" aria-label="Bawah" onClick={() => { turn([0, 1]); setPlaying(true); }} className="rounded-lg bg-white/[0.08] py-2.5">▼</button>
+        <button type="button" aria-label="Kanan" onClick={() => { turn([1, 0]); setPlaying(true); }} className="rounded-lg bg-white/[0.08] py-2.5">▶</button>
+      </div>
+      <p className="font-mono2 text-[11.5px] text-white/40 mt-3 text-center hidden md:block">klik papan lalu WASD / panah</p>
+    </div>
+  );
+}
+
+function TypingTest() {
+  const target = 'btw i use arch linux and hyprland every day';
+  const [val, setVal] = useState('');
+  const [start, setStart] = useState(null);
+  const [wpm, setWpm] = useState(null);
+  const onChange = (e) => {
+    const v = e.target.value;
+    if (!start && v.length === 1) setStart(Date.now());
+    setVal(v);
+    if (v === target && start) setWpm(Math.round((target.split(' ').length / ((Date.now() - start) / 60000))));
+  };
+  return (
+    <div className="font-mono2">
+      <p className="text-[15px] leading-[1.9]">
+        {target.split('').map((ch, i) => (
+          <span key={i} style={{ color: val[i] == null ? 'rgba(255,255,255,.35)' : val[i] === ch ? '#7ef0b2' : '#ff5d3a' }}>{ch}</span>
+        ))}
+      </p>
+      <input value={val} onChange={onChange} aria-label="Tes mengetik, ketik kalimat di atas"
+        placeholder="ketik di sini…" autoCapitalize="none" autoCorrect="off" spellCheck="false"
+        className="mt-4 w-full bg-white/[0.06] border border-white/12 rounded-lg px-4 py-3 outline-none text-[14px] placeholder:text-white/30" />
+      <div className="flex items-center gap-4 mt-3 text-[13px]">
+        {wpm != null && <span>kecepatan <strong style={{ color: 'var(--accent)' }}>{wpm} WPM</strong> 🎉</span>}
+        <button type="button" onClick={() => { setVal(''); setStart(null); setWpm(null); }}
+          className="ml-auto text-white/60 underline underline-offset-4">ulang</button>
+      </div>
+    </div>
+  );
+}
+
+function MatrixRain({ on }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!on) return;
+    const cv = ref.current, ctx = cv.getContext('2d');
+    cv.width = innerWidth; cv.height = innerHeight;
+    const cols = Math.floor(cv.width / 16);
+    const drops = Array(cols).fill(0).map(() => Math.random() * -40);
+    const chars = 'アィウェオカキクケコサシスセソ01<>/\|arch';
+    const t = setInterval(() => {
+      ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = '#00ff41'; ctx.font = '15px monospace';
+      drops.forEach((y, i) => {
+        ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * 16, y * 16);
+        drops[i] = y * 16 > cv.height && Math.random() > 0.976 ? 0 : y + 1;
+      });
+    }, 50);
+    return () => clearInterval(t);
+  }, [on]);
+  if (!on) return null;
+  return <canvas ref={ref} aria-hidden="true" className="fixed inset-0 z-[5] pointer-events-none opacity-45" />;
+}
+
+
+function EditorApp() {
+  const [text, setText] = useState(() => {
+    try { return localStorage.getItem('hangxn-notes') || '# catatan.txt\n\ntulis apa aja di sini, otomatis kesimpan.\nbtw i use arch.'; } catch { return ''; }
+  });
+  return (
+    <div className="font-mono2">
+      <textarea value={text} aria-label="Editor catatan"
+        onChange={(e) => { setText(e.target.value); try { localStorage.setItem('hangxn-notes', e.target.value); } catch {} }}
+        className="w-full h-[240px] bg-transparent outline-none resize-none text-[13.5px] leading-[1.8] text-white/90" />
+      <p className="text-[11.5px] text-white/40 border-t border-white/10 pt-2">{text.length} karakter · tersimpan otomatis · :wq</p>
+    </div>
+  );
+}
+
+function CalcApp() {
+  const [expr, setExpr] = useState('');
+  const press = (k) => {
+    if (k === 'C') setExpr('');
+    else if (k === '=') {
+      try {
+        if (/^[0-9+\-*/.() ]+$/.test(expr)) setExpr(String(Math.round(Function(`return (${expr})`)() * 1e10) / 1e10));
+      } catch { setExpr('error'); }
+    } else setExpr((v) => (v === 'error' ? k : v + k));
+  };
+  return (
+    <div className="font-mono2">
+      <div className="text-right text-[30px] font-bold min-h-[44px] break-all">{expr || '0'}</div>
+      <div className="grid grid-cols-4 gap-2 mt-3">
+        {['C', '(', ')', '/', '7', '8', '9', '*', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '=', '⌫'].map((k) => (
+          <button key={k} type="button" onClick={() => (k === '⌫' ? setExpr((v) => v.slice(0, -1)) : press(k))}
+            className={`rounded-lg py-3 font-semibold hover:-translate-y-[1px] ${k === '=' ? 'text-black' : 'bg-white/[0.08]'}`}
+            style={k === '=' ? { background: 'var(--accent)' } : undefined}>{k}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function MusicApp() {
+  const [playing, setPlaying] = useState(false);
+  const ctxRef = useRef(null); const timerRef = useRef(null);
+  const notes = [262, 330, 392, 523, 392, 330, 294, 392, 440, 523, 659, 523, 440, 392, 330, 294];
+  const toggle = () => {
+    if (playing) {
+      clearInterval(timerRef.current); ctxRef.current?.close(); setPlaying(false); return;
+    }
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    ctxRef.current = ctx; let i = 0;
+    const play = () => {
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.type = 'square'; o.frequency.value = notes[i % notes.length]; i++;
+      g.gain.setValueAtTime(0.05, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.25);
+    };
+    play(); timerRef.current = setInterval(play, 260); setPlaying(true);
+  };
+  useEffect(() => () => { clearInterval(timerRef.current); ctxRef.current?.close(); }, []);
+  return (
+    <div className="font-mono2 text-center py-2">
+      <motion.div animate={playing ? { rotate: 360 } : { rotate: 0 }}
+        transition={playing ? { duration: 3, repeat: Infinity, ease: 'linear' } : { duration: 0.6 }}
+        className="mx-auto w-24 h-24 rounded-full border-[3px] flex items-center justify-center text-[30px]"
+        style={{ borderColor: 'var(--accent)' }}>♪</motion.div>
+      <p className="mt-4 font-semibold">chiptune-loop.mp3</p>
+      <p className="text-white/45 text-[12px]">mpd · hangxn radio</p>
+      <button type="button" onClick={toggle}
+        className="mt-5 rounded-lg px-6 py-2.5 font-semibold text-black hover:-translate-y-[2px]"
+        style={{ background: 'var(--accent)' }}>{playing ? '⏸ pause' : '▶ play'}</button>
+    </div>
+  );
+}
+
+function FilesApp({ openApp }) {
+  const files = [
+    ['📁', 'gebukara/', 'https://hangxn.github.io/gebukara-pixel-open-world/?v=74'],
+    ['📁', 'lintara/', 'https://hangxn.github.io/lintara/'],
+    ['📁', 'indxgams/', 'https://hangxn.github.io/indxgams/'],
+    ['📁', 'trendara/', 'https://hangxn.github.io/trendara-forex-saham/'],
+    ['📄', 'cv-hangxn.pdf', '/assets/cv-hangxn.pdf'],
+    ['📝', 'catatan.txt', null],
+    ['🐍', 'snake', null],
+  ];
+  return (
+    <ul className="font-mono2 text-[13.5px] space-y-1">
+      {files.map(([icon, name, href]) => (
+        <li key={name}>
+          <button type="button"
+            onClick={() => (href ? window.open(href, '_blank', 'noopener') : openApp(name === 'snake' ? 'snake' : 'editor'))}
+            className="w-full text-left rounded-lg px-3 py-2.5 hover:bg-white/[0.08] transition-colors">
+            {icon} {name}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const APPS = {
+  editor: { title: 'nvim — catatan.txt', icon: '📝', w: 460 },
+  calc: { title: 'kalkulator', icon: '🧮', w: 320 },
+  music: { title: 'mpd — musik', icon: '♪', w: 320 },
+  files: { title: 'thunar — ~/hangxn', icon: '📁', w: 360 },
+  snake: { title: '~/fun/snake', icon: '🐍', w: 440 },
+};
+
+function BootScreen({ done }) {
+  const lines = [
+    '[  OK  ] Reached target Graphical Interface.',
+    '[  OK  ] Started Hyprland compositor.',
+    '[  OK  ] Mounted /home/hangxn.',
+    'Arch Linux 6.12.1-arch1-1 (tty1)',
+    'hangxn login: hangxn',
+    'Welcome to hangxn@arch — btw i use arch.',
+  ];
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setN((v) => {
+      if (v >= lines.length) { clearInterval(t); setTimeout(done, 420); return v; }
+      return v + 1;
+    }), 190);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <motion.div exit={{ opacity: 0 }} transition={{ duration: 0.7, ease: EASE }}
+      onClick={done}
+      className="fixed inset-0 z-[300] bg-black flex items-center justify-center px-6 cursor-pointer">
+      <div className="font-mono2 text-[13px] md:text-[14px] leading-[2] text-white/85 w-full max-w-[560px]">
+        <p className="text-[26px] font-extrabold mb-5" style={{ color: 'var(--accent, #e8e8e8)' }}>▲ arch</p>
+        {lines.slice(0, n).map((l) => <p key={l}>{l}</p>)}
+        <p className="text-white/35 mt-6 text-[12px]">klik buat skip</p>
+      </div>
     </motion.div>
   );
 }
 
-function Tunnel() {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-  const imgScale = useTransform(scrollYProgress, [0, 1], [1, 2.7]);
-  const imgOpacity = useTransform(scrollYProgress, [0, 0.85, 1], [1, 1, 0.25]);
-  const hintOpacity = useTransform(scrollYProgress, [0, 0.12], [1, 0]);
-  return (
-    <section ref={ref} className="relative h-[320vh] bg-black">
-      <div className="sticky top-0 h-[100svh] overflow-hidden">
-        <motion.img src="/assets/world-particle.webp" alt="Siluet partikel dalam tunnel cincin"
-          style={{ scale: imgScale, opacity: imgOpacity }}
-          className="absolute inset-0 h-full w-full object-cover" />
-        <TunnelWord word="DEVELOPER" progress={scrollYProgress} range={[0.04, 0.36]} />
-        <TunnelWord word="DESIGN" progress={scrollYProgress} range={[0.36, 0.68]} />
-        <TunnelWord word="BUILD" progress={scrollYProgress} range={[0.68, 0.99]} />
-        <motion.p style={{ opacity: hintOpacity }}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 font-mono text-[11px] tracking-[3px] uppercase text-white/60 whitespace-nowrap">
-          Terus scroll — masuk ke dalam
-        </motion.p>
-      </div>
-    </section>
-  );
-}
-
-/* Tunnel tipografi: bingkai-bingkai membesar melewati kamera */
-function TypeTunnel() {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-  const frames = [0, 1, 2, 3, 4, 5];
-  return (
-    <section ref={ref} className="relative h-[260vh] bg-black">
-      <div className="sticky top-0 h-[100svh] overflow-hidden flex items-center justify-center">
-        {frames.map((i) => (
-          <TunnelFrame key={i} i={i} progress={scrollYProgress} />
-        ))}
-        <div className="relative z-[2] text-center px-6">
-          <p className="font-mono text-[11px] tracking-[4px] uppercase text-white/55 mb-4">Mantra hangxn</p>
-          <p className="font-serif font-bold text-[clamp(40px,8vw,104px)] leading-[1.05]">
-            CODE · BUILD<br /><em className="silver-text">SHIP.</em>
-          </p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function TunnelFrame({ i, progress }) {
-  const scale = useTransform(progress, [0, 1], [0.22 + i * 0.16, 1.5 + i * 0.55]);
-  const opacity = useTransform(progress, [0, 0.15, 0.9, 1], [0.25, 0.8 - i * 0.1, 0.8 - i * 0.1, 0.15]);
-  return (
-    <motion.div aria-hidden="true" style={{ scale, opacity }}
-      className="absolute w-[min(88vw,980px)] aspect-[16/10] border border-white/35 rounded-[6px] pointer-events-none" />
-  );
-}
-
 export default function App() {
-  const [role, setRole] = useState(0);
   const [toast, setToast] = useState('');
   const [live, setLive] = useState(false);
-  const [gh, setGh] = useState('Memuat data GitHub…');
+  const [gh, setGh] = useState('memuat…');
   const [clock, setClock] = useState('--:--');
+  const [ws, setWs] = useState(1);
+  const [theme, setThemeState] = useState(() => {
+    try { const t = localStorage.getItem('hangxn-theme'); return THEMES[t] ? t : 'rice'; } catch { return 'rice'; }
+  });
+  const setTheme = (t) => {
+    setThemeState(t);
+    try { localStorage.setItem('hangxn-theme', t); } catch { /* abaikan */ }
+  };
+  const th = THEMES[theme];
+  const [palette, setPalette] = useState(false);
+  const [matrix, setMatrix] = useState(false);
+  const [wall, setWall] = useState(0);
+  const [customAccent, setCustomAccent] = useState(null);
+  const [booted, setBooted] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const [wins, setWins] = useState([]);
+  const zRef = useRef(130);
+  const openApp = (id) => setWins((w) => {
+    const ex = w.find((x) => x.id === id);
+    if (ex) return w.map((x) => (x.id === id ? { ...x, min: false, z: ++zRef.current } : x));
+    return [...w, { id, z: ++zRef.current, min: false, x: 40 + w.length * 34, y: 70 + w.length * 30 }];
+  });
+  const closeApp = (id) => setWins((w) => w.filter((x) => x.id !== id));
+  const minApp = (id) => setWins((w) => w.map((x) => (x.id === id ? { ...x, min: true } : x)));
+  const focusApp = (id) => setWins((w) => w.map((x) => (x.id === id ? { ...x, z: ++zRef.current } : x)));
+  const [query, setQuery] = useState('');
+  const cycleWall = () => setWall((w) => (w + 1) % WALLPAPERS.length);
+  const cycleTheme = () => {
+    const next = THEME_KEYS[(THEME_KEYS.indexOf(theme) + 1) % THEME_KEYS.length];
+    setTheme(next); showToast(`tema → ${THEMES[next].label}`);
+  };
   const toastTimer = useRef(null);
 
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 26, mass: 0.3 });
-
-  const heroRef = useRef(null);
-  const { scrollYProgress: heroP } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
-  const heroImgScale = useTransform(heroP, [0, 1], [1, 1.35]);
-  const heroTitleY = useTransform(heroP, [0, 1], [0, -120]);
-  const heroTitleOpacity = useTransform(heroP, [0, 0.75], [1, 0]);
-
-  const footerRef = useRef(null);
-  const { scrollYProgress: footP } = useScroll({ target: footerRef, offset: ['start end', 'end end'] });
-  const footerX = useTransform(footP, [0, 1], [28, -28]);
-
-  useEffect(() => {
-    const t = setInterval(() => setRole((r) => (r + 1) % ROLES.length), 3200);
-    return () => clearInterval(t);
-  }, []);
   useEffect(() => {
     fetch('https://api.github.com/users/hangxn').then((r) => r.json()).then((u) => {
-      if (u && u.public_repos != null) setGh(`GitHub — @hangxn · ${u.public_repos} repo publik · ${u.followers} followers`);
-    }).catch(() => setGh('GitHub — @hangxn · github.com/hangxn'));
+      if (u && u.public_repos != null) setGh(`${u.public_repos} repo · ${u.followers} followers`);
+    }).catch(() => setGh('github.com/hangxn'));
     const tick = () => setClock(new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).replace('.', ':'));
     tick(); const t = setInterval(tick, 30000);
     return () => clearInterval(t);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPalette((v) => !v); return; }
+      if (e.key === 'Escape') { setPalette(false); return; }
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      const idx = ['1', '2', '3', '4', '5'].indexOf(e.key);
+      if (idx >= 0) { setWs(idx + 1); go(workspaces[idx][1]); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, []);
 
   const showToast = (msg) => {
@@ -244,265 +570,443 @@ export default function App() {
     toastTimer.current = setTimeout(() => setToast(''), 3200);
   };
   const copyEmail = async () => {
-    try { await navigator.clipboard.writeText('bisnis.farhanhgood@gmail.com'); showToast('Email tersalin.'); }
+    try { await navigator.clipboard.writeText('bisnis.farhanhgood@gmail.com'); showToast('email tersalin ke clipboard'); }
     catch { showToast('bisnis.farhanhgood@gmail.com'); }
   };
   const share = async () => {
-    const data = { title: 'HANGXN® — Muhamad Farhanudin', text: 'Portofolio hangxn: GEBUKARA, LINTARA, indxgams, TRENDARA.', url: 'https://hangxn.github.io/' };
+    const data = { title: 'hangxn@arch — Muhamad Farhanudin', text: 'Portofolio hangxn: GEBUKARA, LINTARA, indxgams, TRENDARA.', url: 'https://hangxn.github.io/' };
     try {
       if (navigator.share) await navigator.share(data);
-      else { await navigator.clipboard.writeText(data.url); showToast('Link portofolio tersalin.'); }
-    } catch { /* dibatalkan pengguna */ }
+      else { await navigator.clipboard.writeText(data.url); showToast('link tersalin ke clipboard'); }
+    } catch { /* dibatalkan */ }
   };
-
-  const btnSolid = 'bg-white text-black border border-white rounded-full px-[26px] py-[14px] text-sm font-bold inline-block';
-  const btnGhost = 'border border-white/60 text-white rounded-full px-[26px] py-[14px] text-sm font-bold inline-block bg-black/35 backdrop-blur-md hover:bg-white hover:text-black transition-colors duration-500';
-  const label = 'font-mono text-xs tracking-[3px] uppercase opacity-55 mb-[30px]';
-  const wrap = 'max-w-[1280px] mx-auto';
-  const sectionPad = 'px-[clamp(22px,5vw,72px)] py-[clamp(90px,12vw,160px)]';
-  const hud = 'font-mono text-[10.5px] tracking-[2.5px] uppercase text-white/65';
+  const go = (id) => document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' });
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 26, mass: 0.4 });
+  const wallY = useTransform(scrollYProgress, [0, 1], ['0%', '12%']);
+  const wallScale = useTransform(scrollYProgress, [0, 1], [1.06, 1.14]);
+  const workspaces = [['1', '#atas'], ['2', '#tentang'], ['3', '#project'], ['4', '#kerja'], ['5', '#kontak']];
+  const btn = 'inline-block rounded-lg px-5 py-[11px] font-mono2 font-semibold text-[13px] transition-all hover:-translate-y-[2px]';
 
   return (
-    <div className="bg-black text-white font-sans overflow-x-clip">
-      <motion.div style={{ scaleX: progress }} className="fixed top-0 left-0 right-0 h-[2px] bg-white origin-left z-[120]" />
+    <div className="relative min-h-screen text-white font-body overflow-x-clip selection:bg-[var(--accent)] transition-colors duration-700"
+      style={{ '--accent': customAccent || th.accent, '--accent2': th.accent2, '--panel': th.panel, '--tint': th.tint, '--gray': th.gray }}>
+      {/* WALLPAPER */}
+      <div className="fixed inset-0 -z-10">
+        <motion.img key={wall} src={WALLPAPERS[wall][1]} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.1, ease: EASE }} alt="" className="h-full w-full object-cover will-change-transform" style={{ filter: 'grayscale(var(--gray))', y: wallY, scale: wallScale }} />
+        <div className="absolute inset-0" style={{ background: 'var(--tint)' }} />
+        <motion.div aria-hidden="true"
+          animate={{ x: [0, 80, 0], y: [0, -50, 0] }} transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ background: th.blob1 }} className="absolute top-[10%] left-[6%] w-[420px] h-[420px] rounded-full blur-[120px]" />
+        <motion.div aria-hidden="true"
+          animate={{ x: [0, -70, 0], y: [0, 60, 0] }} transition={{ duration: 24, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ background: th.blob2 }} className="absolute bottom-[6%] right-[5%] w-[460px] h-[460px] rounded-full blur-[130px]" />
+      </div>
 
-      {/* HUD ala referensi */}
-      <header className="fixed top-0 left-0 right-0 z-[100] flex items-center gap-5 px-[clamp(18px,4vw,48px)] py-5 [text-shadow:0_2px_14px_rgba(0,0,0,.85)]">
-        <a href="#atas" className="flex items-center gap-[10px] font-extrabold tracking-[2px] text-[15px]">
-          <img src="/assets/logo.svg" alt="" width="32" height="32" className="rounded-full" />
-          <span>HANGXN<sup>®</sup></span>
-        </a>
-        <nav className="hidden md:flex gap-[26px] ml-auto text-[13px] font-semibold" aria-label="Navigasi utama">
-          {[['Tentang', '#tentang'], ['Dunia', '#project'], ['Pengalaman', '#kerja'], ['Kontak', '#kontak']].map(([t, h]) => (
-            <a key={h} href={h} className="opacity-70 hover:opacity-100 transition-opacity duration-300">{t}</a>
+      <MatrixRain on={matrix} />
+      {/* WAYBAR — minimalis */}
+      <header className="fixed top-0 left-0 right-0 z-[100] flex items-center gap-4 px-4 md:px-6 h-11 bg-black/25 backdrop-blur-xl border-b border-white/[0.06] font-mono2 text-[12.5px]">
+        <a href="#atas" aria-label="hangxn@arch" className="text-[var(--accent)] text-[15px] leading-none shrink-0">▲</a>
+        <nav className="flex items-center gap-3.5" aria-label="Workspace">
+          {workspaces.map(([n, href], i) => (
+            <button key={n} type="button" aria-label={`Workspace ${n}`}
+              onClick={() => { setWs(i + 1); go(href); }}
+              className={`relative py-1 font-semibold transition-colors ${ws === i + 1 ? 'text-white' : 'text-white/40 hover:text-white/80'}`}>
+              {n}
+              {ws === i + 1 && <motion.span layoutId="ws-dot" className="absolute left-1/2 -translate-x-1/2 -bottom-[3px] w-1 h-1 rounded-full" style={{ background: 'var(--accent)' }} />}
+            </button>
           ))}
         </nav>
-        <motion.a whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }}
-          className="ml-auto md:ml-0 whitespace-nowrap text-[13px] font-bold border-[1.5px] border-white rounded-full px-[18px] py-[9px] bg-black/35 backdrop-blur-md hover:bg-white hover:text-black transition-colors duration-500"
-          href="https://wa.me/62895803227792" target="_blank" rel="noopener">Hubungi saya</motion.a>
+        <span className="ml-auto flex items-center gap-4 shrink-0">
+          <button type="button" onClick={() => setPalette(true)} aria-label="Cari / command palette"
+            className="flex items-center gap-2 text-white/50 hover:text-white transition-colors">
+            <span aria-hidden="true">⌕</span>
+            <kbd className="hidden md:inline text-[10.5px] border border-white/15 rounded px-1.5 py-[1px] text-white/40">ctrl K</kbd>
+          </button>
+          <button type="button" onClick={cycleTheme} aria-label={`Tema ${th.label}, klik ganti tema`} title={`tema: ${th.label}`}
+            className="w-3.5 h-3.5 rounded-full border border-white/30 hover:scale-125 transition-transform"
+            style={{ background: th.accent }} />
+          <span className="text-white/80 font-medium tabular-nums">{clock}</span>
+        </span>
       </header>
-      <div aria-hidden="true" className={`fixed left-[18px] top-1/2 -translate-y-1/2 rotate-180 [writing-mode:vertical-rl] z-[90] pointer-events-none max-[1100px]:hidden ${hud}`}>
-        Bogor, Indonesia — {clock} WIB
-      </div>
-      <div aria-hidden="true" className={`fixed right-[18px] top-1/2 -translate-y-1/2 [writing-mode:vertical-rl] z-[90] pointer-events-none max-[1100px]:hidden ${hud}`}>
-        React · Tailwind · Framer Motion
-      </div>
+      <motion.div aria-hidden="true" style={{ scaleX: progress, background: 'var(--accent)' }}
+        className="fixed top-11 left-0 right-0 h-[2px] origin-left z-[99] opacity-80" />
 
-      <main id="atas">
-        {/* HERO — dunia dataran chrome */}
-        <section ref={heroRef} className="relative h-[100svh] min-h-[620px] overflow-hidden">
-          <motion.img src="/assets/world-plain.webp" alt="Dataran hitam-putih dengan bola chrome melayang dan siluet manusia"
-            style={{ scale: heroImgScale }}
-            className="absolute inset-0 h-full w-full object-cover" />
-          <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.5),transparent_30%,transparent_52%,rgba(0,0,0,.92))]" />
-          <motion.div style={{ y: heroTitleY, opacity: heroTitleOpacity }}
-            className="relative z-[2] h-full max-w-[1280px] mx-auto px-[clamp(22px,5vw,72px)] flex flex-col justify-end pb-[clamp(30px,5vh,56px)]">
-            <Reveal><p className="font-mono text-xs tracking-[3px] uppercase text-white/75 mb-5 [text-shadow:0_2px_14px_rgba(0,0,0,.9)]">
-              Muhamad Farhanudin — Bogor, Indonesia</p></Reveal>
-            <h1 className="font-serif font-bold text-[clamp(64px,14vw,208px)] leading-[0.94] [text-shadow:0_14px_60px_rgba(0,0,0,.75)]">
-              <Line>HANGXN<em className="silver-text">®</em></Line>
-            </h1>
-            <Reveal delay={0.25}>
-              <p className="mt-5 text-[17px] text-white/80 [text-shadow:0_2px_14px_rgba(0,0,0,.9)]">
-                <em className="font-serif silver-text text-[21px]">developer</em> &amp; pembuat produk — saat ini{' '}
-                <span className="relative inline-block align-bottom">
-                  <AnimatePresence mode="wait">
-                    <motion.span key={role} className="inline-block text-white font-extrabold"
-                      initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.45, ease: EASE }}>
-                      {ROLES[role]}
-                    </motion.span>
-                  </AnimatePresence>
-                </span>
+      <main id="atas" className="relative max-w-[1240px] mx-auto px-3 md:px-5 pt-[60px] md:pt-[68px] pb-28 md:pb-16">
+        {/* THEME PICKER (mobile) */}
+        <div className="md:hidden flex items-center gap-2 mb-3 px-1 font-mono2 text-[12px] text-white/60">
+          <span>tema:</span>
+          <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
+            {THEME_KEYS.map((k) => (
+              <button key={k} type="button" onClick={() => setTheme(k)}
+                className={`shrink-0 rounded-md px-2.5 py-1 border font-semibold ${theme === k ? 'bg-white text-black border-white' : 'border-white/20 text-white/70'}`}>
+                {THEMES[k].label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {/* WORKSPACE 1 — tiling hero */}
+        <div className="grid lg:grid-cols-[1.25fr_.75fr] gap-3 items-stretch">
+          <Tile title="kitty — terminal" active>
+            <Terminal go={go} showToast={showToast} setTheme={setTheme} theme={theme} setMatrix={setMatrix} cycleWall={cycleWall} openApp={openApp} setLocked={setLocked} />
+          </Tile>
+          <div className="grid gap-3">
+            <Tile title="fastfetch" delay={0.1}>
+              <div className="flex gap-5">
+                <pre aria-hidden="true" className="hidden md:block font-mono2 text-[9px] leading-[1.25] text-[var(--accent)] shrink-0">{ARCH_LOGO}</pre>
+                <div className="font-mono2 text-[13px] leading-[1.95] min-w-0">
+                  <p className="font-bold text-white">hangxn<span className="text-white/50">@</span>arch</p>
+                  <p className="text-white/40">-------------------</p>
+                  <p><span className="text-[var(--accent)] font-semibold">OS</span> Arch Linux x86_64</p>
+                  <p><span className="text-[var(--accent)] font-semibold">WM</span> Hyprland</p>
+                  <p><span className="text-[var(--accent)] font-semibold">Nama</span> Muhamad Farhanudin</p>
+                  <p><span className="text-[var(--accent)] font-semibold">Kota</span> Bogor, Indonesia</p>
+                  <p><span className="text-[var(--accent)] font-semibold">Stack</span> react · tailwind · motion</p>
+                  <p><span className="text-[var(--accent)] font-semibold">Tema</span> {th.label}</p>
+                  <p><span className="text-[var(--accent)] font-semibold">GitHub</span> {gh}</p>
+                  <p className="flex gap-1.5 mt-2" aria-hidden="true">
+                    {['#0d1117', '#ff5d3a', '#2fd67a', '#ffc93a', 'var(--accent)', 'var(--accent2)', '#06b6d4', '#ffffff'].map((c) => (
+                      <span key={c} className="w-4 h-4 rounded-[4px] border border-white/20" style={{ background: c }} />
+                    ))}
+                  </p>
+                </div>
+              </div>
+            </Tile>
+            <Tile title="halo.txt" delay={0.18}>
+              <h1 className="font-mono2 font-extrabold text-[clamp(38px,6vw,68px)] leading-[1.02]">
+                hangxn<span className="text-[var(--accent)]">.</span>
+              </h1>
+              <p className="mt-2 font-semibold text-[17px]">Developer &amp; pembuat produk.</p>
+              <p className="mt-3 text-white/70 leading-[1.7] text-[15px]">
+                Adaptif, teknis, terbiasa memimpin tim. Dari servis handphone dan memimpin tim
+                housekeeping resort, sampai membangun game, aplikasi, dan tools AI sendiri.
               </p>
-            </Reveal>
-            <Reveal delay={0.4}>
-              <div className="flex gap-3 flex-wrap mt-8">
-                <motion.a whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className={btnSolid} href="#project">Masuk ke dunia project</motion.a>
-                <motion.a whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className={btnGhost} href="/assets/cv-hangxn.pdf" download>Download CV</motion.a>
-                <motion.a whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className={btnGhost} href="https://github.com/hangxn" target="_blank" rel="noopener">GitHub ↗</motion.a>
+              <div className="flex flex-wrap gap-2.5 mt-6">
+                <button type="button" onClick={() => go('#project')} className={`${btn} bg-[var(--accent)] text-white`}>./buka-project</button>
+                <a className={`${btn} bg-white/[0.08] border border-white/15`} href="/assets/cv-hangxn.pdf" download>cv-hangxn.pdf</a>
+                <a className={`${btn} bg-white/[0.08] border border-white/15`} href="https://github.com/hangxn" target="_blank" rel="noopener">github ↗</a>
               </div>
-            </Reveal>
-            <Reveal delay={0.55}>
-              <div className="grid grid-cols-2 md:grid-cols-4 mt-[52px] border-t border-white/25">
-                {[['04', 'project live'], ['05+', 'tahun pengalaman'], ['324', 'AI skills'], ['35KB', 'indxgams gzipped']].map(([n, l]) => (
-                  <div key={l} className="pt-5 pr-[14px] pb-1">
-                    <strong className="block font-serif font-bold text-[clamp(28px,3.4vw,42px)]">{n}</strong>
-                    <span className="font-mono text-[10.5px] tracking-[2px] uppercase text-white/65">{l}</span>
-                  </div>
-                ))}
-              </div>
-            </Reveal>
-          </motion.div>
-        </section>
+            </Tile>
+          </div>
+        </div>
 
-        {/* TUNNEL PARTIKEL */}
-        <Tunnel />
+        {/* STATS tiling */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3">
+          {[[4, '', 'project live'], [5, '+', 'tahun pengalaman'], [324, '', 'ai skills'], [35, 'KB', 'indxgams gzipped']].map(([n, s, l], i) => (
+            <Tile key={l} title={`stat-${i + 1}`} delay={i * 0.07} className="[&>div:last-child]:p-5">
+              <strong className="font-mono2 font-extrabold text-[38px] leading-none block">
+                <Counter to={n} suffix={s} />
+              </strong>
+              <span className="font-mono2 text-[12px] text-white/55">{l}</span>
+            </Tile>
+          ))}
+        </div>
+
+        {/* BTOP ala referensi */}
+        <Tile title="btop — system monitor" className="mt-3" delay={0.05}>
+          <Btop />
+        </Tile>
 
         {/* TENTANG */}
-        <section id="tentang" className={`bg-black ${sectionPad}`}>
-          <div className={wrap}>
-            <Reveal><p className={label}>01 — Tentang saya</p></Reveal>
-            <Statement />
-            <Reveal delay={0.1}>
-              <p className="font-mono text-[13px] tracking-[1px] text-[#a3a3a3] mt-14">{gh}</p>
-            </Reveal>
-            <Reveal delay={0.18}>
-              <div className="grid grid-cols-2 md:grid-cols-4 mt-[34px] border-t border-[#2a2a2a]">
-                {[[3, '', 'bidang kerja'], [5, '+', 'tahun pengalaman'], [2, '', 'sertifikat'], [4, '', 'project web live']].map(([n, s, l]) => (
-                  <div key={l} className="pt-[26px] pr-4 pb-2">
-                    <strong className="font-serif font-bold text-[clamp(42px,5vw,66px)] block leading-none">
-                      <Counter to={n} suffix={s} />
-                    </strong>
-                    <span className="font-mono text-[10.5px] tracking-[2px] uppercase text-[#a3a3a3]">{l}</span>
-                  </div>
-                ))}
+        <Tile id="tentang" title="nvim — tentang.md" className="mt-3">
+          <p className="font-mono2 text-[12px] text-white/40 mb-4">1  # tentang saya</p>
+          <p className="text-[clamp(21px,3.4vw,36px)] font-bold leading-[1.45] max-w-[940px]">
+            Individu adaptif dari <span className="text-[var(--accent)]">teknisi servis handphone</span> hingga{' '}
+            <span className="text-[var(--accent2)]">kepemimpinan tim perhotelan</span>. Sekarang membangun produk
+            digital sendiri: bersih, ringan, dan benar-benar dipakai.
+          </p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8">
+            {[[3, '', 'bidang kerja'], [5, '+', 'tahun pengalaman'], [2, '', 'sertifikat'], [4, '', 'project web live']].map(([n, s, l]) => (
+              <div key={l} className="rounded-[10px] bg-white/[0.05] border border-white/[0.08] p-5">
+                <strong className="font-mono2 font-extrabold text-[36px] leading-none block"><Counter to={n} suffix={s} /></strong>
+                <span className="font-mono2 text-[12px] text-white/55">{l}</span>
               </div>
-            </Reveal>
+            ))}
           </div>
-        </section>
+        </Tile>
 
-        {/* DUNIA PROJECT */}
-        <section id="project" className="bg-black">
-          <div className={`${wrap} px-[clamp(22px,5vw,72px)] pt-[clamp(90px,12vw,160px)] pb-16`}>
-            <Reveal><p className={label}>02 — Empat dunia</p></Reveal>
-            <h2 className="font-serif font-medium text-[clamp(46px,7vw,96px)] leading-[1.06]">
-              <Line>Scroll terus,</Line>
-              <Line delay={0.14}><em className="silver-text">masuk tiap dunia.</em></Line>
-            </h2>
+        {/* PROJECT */}
+        <div id="project" className="mt-12 scroll-mt-20">
+          <motion.h2 initial={{ opacity: 0, y: 32 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            transition={{ type: 'spring', stiffness: 95, damping: 16 }}
+            className="font-mono2 font-extrabold text-[clamp(34px,6vw,72px)] leading-[1.05]">
+            <span className="text-[var(--accent)]">~/</span>projects
+          </motion.h2>
+          <p className="font-mono2 text-[13px] text-white/55 mt-2">$ ls ~/projects — 4 aplikasi, semuanya live. Atau ketik "open gebukara" di terminal.</p>
+          <div className="grid md:grid-cols-2 gap-3 mt-7">
+            {PROJECTS.map((p, i) => (
+              <Tile key={p.name} title={`~/projects/${p.name}`} delay={i * 0.07}>
+                <div className="relative h-[180px] -mx-6 md:-mx-7 -mt-6 md:-mt-7 mb-6 overflow-hidden">
+                  <motion.img src={p.img} alt="" loading="lazy" whileHover={{ scale: 1.07 }}
+                    transition={{ duration: 0.9, ease: EASE }} className="h-full w-full object-cover" />
+                  <span className="absolute top-3.5 left-3.5 font-mono2 text-[11.5px] font-bold rounded-md px-2.5 py-1 text-black" style={{ background: p.color }}>
+                    {p.kind}
+                  </span>
+                </div>
+                <h3 className="font-mono2 font-extrabold text-[30px] leading-none">./{p.name}</h3>
+                <p className="mt-3 leading-[1.7] text-white/72 text-[15px]">{p.desc}</p>
+                <ul className="flex flex-wrap gap-2 mt-4">
+                  {p.tags.map((t) => (
+                    <li key={t} className="font-mono2 text-[11.5px] font-semibold bg-white/[0.07] border border-white/12 rounded-md px-2.5 py-1">{t}</li>
+                  ))}
+                </ul>
+                <div className="flex flex-wrap items-center gap-4 mt-6">
+                  <a className={`${btn} text-black`} style={{ background: p.color }} href={p.href} target="_blank" rel="noopener">▶ jalankan</a>
+                  {p.preview && (
+                    <button type="button" onClick={() => setLive((v) => !v)} className="font-mono2 font-semibold text-[13px] underline underline-offset-4">preview-live</button>
+                  )}
+                  <a className="font-mono2 font-semibold text-[13px] underline underline-offset-4 text-white/75" href={p.repo} target="_blank" rel="noopener">repo ↗</a>
+                </div>
+              </Tile>
+            ))}
           </div>
-          {WORLDS.map((p) => (
-            <World key={p.title} p={p} onPreview={() => setLive((v) => !v)} />
-          ))}
           <AnimatePresence>
             {live && (
               <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.8, ease: EASE }} className="overflow-hidden bg-black">
-                <div className={`${wrap} px-[clamp(22px,5vw,72px)] py-10`}>
-                  <div className="border border-[#2a2a2a] rounded-[26px] overflow-hidden">
-                    <iframe title="Preview live indxgams" loading="lazy" src="https://hangxn.github.io/indxgams/"
-                      className="w-full h-[560px] md:h-[640px] border-0 block bg-white" />
-                  </div>
+                transition={{ duration: 0.7, ease: EASE }} className="overflow-hidden">
+                <div className="mt-3 rounded-[14px] overflow-hidden border border-white/12">
+                  <iframe title="Preview live indxgams" loading="lazy" src="https://hangxn.github.io/indxgams/"
+                    className="w-full h-[560px] md:h-[640px] border-0 block bg-white" />
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
-        </section>
+        </div>
 
-        {/* PENGALAMAN */}
-        <section id="kerja" className={`bg-black ${sectionPad}`}>
-          <div className={wrap}>
-            <div className="mb-16">
-              <Reveal><p className={label}>03 — Pengalaman</p></Reveal>
-              <h2 className="font-serif font-medium text-[clamp(46px,7vw,96px)] leading-[1.06]">
-                <Line>Perjalanan</Line>
-                <Line delay={0.14}><em className="silver-text">kerja saya.</em></Line>
-              </h2>
-              <Reveal delay={0.2}><p className="font-mono text-[#a3a3a3] mt-[22px] text-[13px] tracking-[1.5px]">2020 — 2025 · Bogor, Indonesia</p></Reveal>
-            </div>
-            <div className="border-t border-[#2a2a2a]">
+        {/* KERJA + SKILL */}
+        <div className="grid lg:grid-cols-[1.15fr_.85fr] gap-3 mt-3 items-start">
+          <Tile id="kerja" title="cat pengalaman.log">
+            <div className="space-y-7">
               {JOBS.map((j, i) => (
-                <Reveal key={j.title} delay={i * 0.08}>
-                  <article className="group grid md:grid-cols-[190px_1fr] gap-2 md:gap-[30px] px-4 md:px-[22px] py-[30px] md:py-10 border-b border-[#2a2a2a] rounded-[18px] transition-all duration-500 hover:bg-white hover:text-black hover:pl-6 md:hover:pl-[38px]">
-                    <span className="font-mono text-[13px] tracking-[2px] text-[#a3a3a3] group-hover:text-[#555] pt-3 transition-colors duration-500">{j.years}</span>
-                    <div>
-                      <h3 className="font-serif font-bold text-[clamp(28px,3.8vw,44px)] leading-[1.12]">{j.title}</h3>
-                      <p className="font-mono text-[13px] tracking-[1px] text-[#a3a3a3] group-hover:text-[#555] mt-[10px] mb-[14px] transition-colors duration-500">{j.place}</p>
-                      <p className="text-[#a3a3a3] group-hover:text-[#555] leading-[1.75] max-w-[680px] transition-colors duration-500">{j.desc}</p>
-                    </div>
-                  </article>
-                </Reveal>
+                <motion.article key={j.title}
+                  initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
+                  transition={{ type: 'spring', stiffness: 100, damping: 16, delay: i * 0.1 }}
+                  className="border-l-2 border-[var(--accent)] pl-5">
+                  <p className="font-mono2 text-[12px] tracking-[2px] text-white/45">{j.years}</p>
+                  <h3 className="font-bold text-[23px] mt-1">{j.title}</h3>
+                  <p className="font-semibold text-white/70">{j.place}</p>
+                  <p className="text-white/62 leading-[1.7] mt-1 text-[15px]">{j.desc}</p>
+                </motion.article>
               ))}
             </div>
-            <div className="grid md:grid-cols-[1.2fr_.8fr] gap-14 mt-20">
-              <Reveal>
-                <p className={label}>Keahlian</p>
-                <ul className="flex flex-wrap gap-[10px]">
-                  {SKILLS.map((s, i) => (
-                    <motion.li key={s}
-                      initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }} transition={{ duration: 0.6, delay: i * 0.045, ease: EASE }}
-                      whileHover={{ y: -3 }}
-                      className="border border-white/40 rounded-full px-[19px] py-[11px] font-semibold text-[14.5px] hover:bg-white hover:text-black transition-colors duration-500 cursor-default">
-                      {s}
-                    </motion.li>
-                  ))}
-                </ul>
-              </Reveal>
-              <Reveal delay={0.12}>
-                <p className={label}>Pendidikan &amp; sertifikat</p>
-                <ul>
-                  {[['SMA Negeri 1 Cipanas — IPS', '2017 — 2019'], ['K3 Keselamatan Kerja', ''], ['Microsoft Office', '']].map(([t, y]) => (
-                    <li key={t} className="py-[15px] px-[2px] border-b border-[#2a2a2a] text-[16.5px] font-semibold flex justify-between gap-4">
-                      {t}{y && <span className="font-mono text-[12.5px] text-[#a3a3a3] font-normal">{y}</span>}
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
-            </div>
+          </Tile>
+          <div className="grid gap-3">
+            <Tile title="pacman -Qe | keahlian" delay={0.08}>
+              <ul className="flex flex-wrap gap-2">
+                {SKILLS.map((s, i) => (
+                  <motion.li key={s}
+                    initial={{ opacity: 0, scale: 0.6 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 15, delay: i * 0.035 }}
+                    whileHover={{ scale: 1.12, rotate: -3 }}
+                    className="font-mono2 text-[12.5px] font-semibold bg-white/[0.07] border border-white/12 rounded-md px-3 py-[7px] cursor-default">
+                    {s}
+                  </motion.li>
+                ))}
+              </ul>
+            </Tile>
+            <Tile title="cat pendidikan.txt" delay={0.16}>
+              <ul className="font-mono2 text-[13.5px] leading-[2.1] text-white/82">
+                <li><span className="text-[var(--accent)]">▸</span> SMA Negeri 1 Cipanas — IPS <span className="text-white/45">2017—2019</span></li>
+                <li><span className="text-[var(--accent)]">▸</span> sertifikat K3 Keselamatan Kerja</li>
+                <li><span className="text-[var(--accent)]">▸</span> sertifikat Microsoft Office</li>
+              </ul>
+            </Tile>
           </div>
-        </section>
+        </div>
 
-        {/* TUNNEL TIPOGRAFI */}
-        <TypeTunnel />
+        {/* FUN */}
+        <div id="fun" className="grid lg:grid-cols-2 gap-3 mt-3 items-start scroll-mt-20">
+          <Tile title="~/fun/snake" active>
+            <Snake />
+          </Tile>
+          <div className="grid gap-3">
+            <Tile title="~/fun/typing-test" delay={0.08}>
+              <TypingTest />
+            </Tile>
+            <Tile title="~/fun/rice-control" delay={0.16}>
+              <div className="flex flex-wrap gap-2.5 font-mono2 text-[13px]">
+                <button type="button" onClick={() => setMatrix((v) => !v)}
+                  className="rounded-lg px-4 py-2.5 font-semibold bg-white/[0.08] border border-white/15 hover:-translate-y-[2px]">
+                  {matrix ? 'matikan' : 'nyalakan'} matrix rain
+                </button>
+                <button type="button" onClick={cycleWall}
+                  className="rounded-lg px-4 py-2.5 font-semibold bg-white/[0.08] border border-white/15 hover:-translate-y-[2px]">
+                  ganti wallpaper ({WALLPAPERS[wall][0]})
+                </button>
+                <label className="flex items-center gap-2.5 rounded-lg px-4 py-2.5 font-semibold bg-white/[0.08] border border-white/15 cursor-pointer hover:-translate-y-[2px]">
+                  aksen custom
+                  <input type="color" aria-label="Pilih warna aksen custom" defaultValue="#1793d1"
+                    onChange={(e) => setCustomAccent(e.target.value)}
+                    className="w-7 h-7 rounded cursor-pointer bg-transparent border-0 p-0" />
+                </label>
+                {customAccent && (
+                  <button type="button" onClick={() => setCustomAccent(null)}
+                    className="rounded-lg px-4 py-2.5 font-semibold bg-white/[0.08] border border-white/15 hover:-translate-y-[2px]">
+                    reset aksen
+                  </button>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2.5 mt-4 font-mono2 text-[13px]">
+                {Object.entries(APPS).map(([id, a]) => (
+                  <button key={id} type="button" onClick={() => openApp(id)}
+                    className="rounded-lg px-4 py-2.5 font-semibold bg-white/[0.08] border border-white/15 hover:-translate-y-[2px]">
+                    {a.icon} {id}
+                  </button>
+                ))}
+                <button type="button" onClick={() => setLocked(true)}
+                  className="rounded-lg px-4 py-2.5 font-semibold bg-white/[0.08] border border-white/15 hover:-translate-y-[2px]">
+                  🔒 lock
+                </button>
+              </div>
+              <p className="font-mono2 text-[12px] text-white/45 mt-4 leading-[1.8]">
+                perintah terminal: apps · open editor/calc/music/files/snake · lock · matrix · wallpaper
+              </p>
+            </Tile>
+          </div>
+        </div>
 
         {/* KONTAK */}
-        <section id="kontak" className="relative overflow-hidden bg-black">
-          <img src="/assets/world-mountains.webp" alt="" loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover" />
-          <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.94),rgba(0,0,0,.55)_55%,rgba(0,0,0,.85))]" />
-          <div className={`relative z-[2] ${wrap} ${sectionPad}`}>
-            <Reveal><p className={label}>04 — Kontak</p></Reveal>
-            <h2 className="font-serif font-medium text-[clamp(46px,7vw,96px)] leading-[1.06]">
-              <Line>Mari bekerja</Line>
-              <Line delay={0.14}><em className="silver-text">bersama.</em></Line>
-            </h2>
-            <Reveal delay={0.15}>
-              <p className="text-[#e8e8e8] mt-6 text-[17px] [text-shadow:0_2px_18px_rgba(0,0,0,.9)]">
-                Terbuka untuk peluang kerja dan kolaborasi project.
-              </p>
-            </Reveal>
-            <Reveal delay={0.25}>
-              <a href="mailto:bisnis.farhanhgood@gmail.com"
-                className="inline-block font-serif italic font-bold text-[clamp(22px,4.4vw,48px)] mt-[34px] border-b-[1.5px] border-white/65 pb-[6px] break-all hover:opacity-65 transition-opacity duration-500">
-                bisnis.farhanhgood@gmail.com
-              </a>
-            </Reveal>
-            <Reveal delay={0.35}>
-              <div className="flex gap-3 flex-wrap mt-11">
-                <motion.a whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className={btnSolid} href="https://wa.me/62895803227792" target="_blank" rel="noopener">WhatsApp ↗</motion.a>
-                <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} type="button" onClick={copyEmail} className={btnGhost}>Salin email</motion.button>
-                <motion.a whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className={btnGhost} href="https://github.com/hangxn" target="_blank" rel="noopener">GitHub — @hangxn ↗</motion.a>
-                <motion.a whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className={btnGhost} href="/assets/cv-hangxn.pdf" download>Download CV (PDF)</motion.a>
-                <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} type="button" onClick={share} className={btnGhost}>Bagikan portofolio</motion.button>
-              </div>
-            </Reveal>
+        <Tile id="kontak" title="mutt — pesan baru" active className="mt-3">
+          <h2 className="font-mono2 font-extrabold text-[clamp(32px,5.6vw,66px)] leading-[1.05]">
+            mari bekerja <span className="text-[var(--accent)]">bersama.</span>
+          </h2>
+          <p className="mt-3 text-white/68 font-medium">Terbuka untuk peluang kerja dan kolaborasi project.</p>
+          <a href="mailto:bisnis.farhanhgood@gmail.com"
+            className="inline-block font-mono2 font-bold text-[clamp(15px,3.2vw,30px)] mt-7 bg-white text-black rounded-[10px] px-5 py-3 break-all hover:-rotate-1 transition-transform">
+            bisnis.farhanhgood@gmail.com
+          </a>
+          <div className="flex flex-wrap gap-2.5 mt-8">
+            <a className={`${btn} bg-[#2fd67a] text-black`} href="https://wa.me/62895803227792" target="_blank" rel="noopener">whatsapp ↗</a>
+            <button type="button" onClick={copyEmail} className={`${btn} bg-white text-black`}>salin-email</button>
+            <a className={`${btn} bg-white/[0.08] border border-white/15`} href="https://github.com/hangxn" target="_blank" rel="noopener">github/@hangxn ↗</a>
+            <a className={`${btn} bg-white/[0.08] border border-white/15`} href="/assets/cv-hangxn.pdf" download>download-cv.pdf</a>
+            <button type="button" onClick={share} className={`${btn} bg-[#ffc93a] text-black`}>bagikan</button>
           </div>
-        </section>
+          <p className="font-mono2 text-[12px] text-white/40 mt-10">
+            © {new Date().getFullYear()} muhamad-farhanudin · arch linux + hyprland · btw i use arch
+          </p>
+        </Tile>
       </main>
 
-      <footer ref={footerRef} className="bg-black overflow-hidden border-t border-[#2a2a2a]">
-        <motion.div aria-hidden="true" style={{ x: footerX }}
-          className="font-serif font-medium text-[clamp(84px,18vw,258px)] leading-none text-center whitespace-nowrap outline-footer pt-[54px] pb-12">
-          Hangxn<em>®</em>
-        </motion.div>
-        <div className="flex justify-between items-center gap-[18px] flex-wrap px-[clamp(22px,5vw,72px)] pt-[26px] pb-[38px] font-mono text-xs tracking-[1px] text-[#a3a3a3] max-w-[1280px] mx-auto">
-          <span>© {new Date().getFullYear()} Muhamad Farhanudin · Bogor {clock} WIB</span>
-          <span className="flex items-center gap-[9px] text-white font-bold">
-            <img src="/assets/logo.svg" alt="" width="24" height="24" className="rounded-full" />
-            Hitam, putih, elegan.
-          </span>
-          <a href="#atas" className="hover:underline underline-offset-4">Kembali ke atas ↑</a>
-        </div>
-      </footer>
+
+
+      <AnimatePresence>{!booted && <BootScreen done={() => setBooted(true)} />}</AnimatePresence>
+      <AnimatePresence>
+        {locked && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            transition={{ duration: 0.6, ease: EASE }}
+            className="fixed inset-0 z-[290] bg-black/55 backdrop-blur-2xl flex flex-col items-center justify-center px-6 text-center">
+            <p className="font-mono2 text-[56px] font-extrabold tabular-nums">{clock}</p>
+            <p className="font-mono2 text-white/60 mt-1">hangxn@arch · terkunci</p>
+            <button type="button" onClick={() => setLocked(false)}
+              className="mt-8 rounded-full px-7 py-3 font-mono2 font-semibold text-black hover:-translate-y-[2px]"
+              style={{ background: 'var(--accent)' }}>🔓 buka kunci</button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* FLOATING WINDOWS */}
+      {wins.filter((w) => !w.min).map((w) => (
+        <motion.section key={w.id} drag dragMomentum={false} dragElastic={0.06}
+          initial={{ opacity: 0, scale: 0.92, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+          onPointerDown={() => focusApp(w.id)}
+          className="fixed left-3 right-3 sm:left-auto sm:right-auto top-[64px] rounded-[14px] bg-[var(--panel)]/92 backdrop-blur-2xl border border-white/15 shadow-[0_36px_90px_rgba(0,0,0,.65)] overflow-hidden hypr-border"
+          style={{ zIndex: w.z, width: `min(92vw, ${APPS[w.id].w}px)`, left: undefined, marginLeft: `min(${w.x}px, 4vw)`, marginTop: w.y - 64 }}>
+          <div className="flex items-center gap-2 px-4 py-2.5 bg-white/[0.05] border-b border-white/[0.08] cursor-grab active:cursor-grabbing">
+            <span className="font-mono2 text-[12.5px] text-white/80">{APPS[w.id].icon} {APPS[w.id].title}</span>
+            <span className="ml-auto flex gap-1.5">
+              <button type="button" aria-label="Minimize" onClick={() => minApp(w.id)}
+                className="w-6 h-6 rounded-md bg-white/[0.08] hover:bg-white/20 text-[12px]">–</button>
+              <button type="button" aria-label="Tutup" onClick={() => closeApp(w.id)}
+                className="w-6 h-6 rounded-md bg-white/[0.08] hover:bg-[#ff5d3a] text-[12px]">✕</button>
+            </span>
+          </div>
+          <div className="p-5 max-h-[70vh] overflow-y-auto">
+            {w.id === 'editor' && <EditorApp />}
+            {w.id === 'calc' && <CalcApp />}
+            {w.id === 'music' && <MusicApp />}
+            {w.id === 'files' && <FilesApp openApp={openApp} />}
+            {w.id === 'snake' && <Snake />}
+          </div>
+        </motion.section>
+      ))}
+
+      {/* APP LAUNCHER DOCK (desktop) + running apps */}
+      <nav aria-label="Launcher aplikasi"
+        className="hidden md:flex fixed bottom-4 left-1/2 -translate-x-1/2 z-[115] items-center gap-1.5 px-2.5 py-2 rounded-[18px] bg-[var(--panel)]/85 backdrop-blur-2xl border border-white/12 shadow-[0_24px_60px_rgba(0,0,0,.5)] font-mono2">
+        {Object.entries(APPS).map(([id, a]) => (
+          <motion.button key={id} type="button" onClick={() => openApp(id)} aria-label={`Buka ${a.title}`} title={a.title}
+            whileHover={{ scale: 1.22, y: -6 }} whileTap={{ scale: 0.92 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 16 }}
+            className="relative w-11 h-11 rounded-[12px] bg-white/[0.07] text-[19px] flex items-center justify-center">
+            {a.icon}
+            {wins.some((w) => w.id === id) && (
+              <span className="absolute -bottom-[5px] left-1/2 -translate-x-1/2 w-1 h-1 rounded-full" style={{ background: 'var(--accent)' }} />
+            )}
+          </motion.button>
+        ))}
+        <span className="w-px self-stretch bg-white/15 mx-1" />
+        <motion.button type="button" onClick={() => setLocked(true)} aria-label="Kunci layar" title="lock"
+          whileHover={{ scale: 1.22, y: -6 }} whileTap={{ scale: 0.92 }}
+          transition={{ type: 'spring', stiffness: 380, damping: 16 }}
+          className="w-11 h-11 rounded-[12px] bg-white/[0.07] text-[17px] flex items-center justify-center">🔒</motion.button>
+      </nav>
+
+      {/* DOCK MOBILE */}
+      <nav aria-label="Navigasi bawah" className="md:hidden fixed bottom-3 left-3 right-3 z-[110] flex justify-around rounded-[16px] bg-[var(--panel)]/90 backdrop-blur-2xl border border-white/10 py-2 font-mono2">
+        {[['⌂', 'home', '#atas', 1], ['◉', 'tentang', '#tentang', 2], ['▦', 'project', '#project', 3], ['▤', 'kerja', '#kerja', 4], ['✉', 'kontak', '#kontak', 5]].map(([icon, label, href, n]) => (
+          <button key={label} type="button" onClick={() => { setWs(n); go(href); }}
+            className={`flex flex-col items-center gap-[2px] px-3 py-1 rounded-[10px] transition-colors ${ws === n ? 'text-white' : 'text-white/45'}`}>
+            <span className="text-[19px] leading-none" style={ws === n ? { color: 'var(--accent)' } : undefined}>{icon}</span>
+            <span className="text-[10px] font-semibold">{label}</span>
+          </button>
+        ))}
+      </nav>
+
+      {/* COMMAND PALETTE (wofi) */}
+      <AnimatePresence>
+        {palette && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-sm flex items-start justify-center px-4 pt-[14vh]"
+            onClick={() => setPalette(false)}>
+            <motion.div initial={{ opacity: 0, y: -18, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -18, scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-[520px] rounded-[14px] bg-[var(--panel)]/95 backdrop-blur-2xl border border-white/15 shadow-[0_40px_100px_rgba(0,0,0,.7)] overflow-hidden font-mono2">
+              <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)}
+                placeholder="wofi — cari project, bagian, tema…"
+                aria-label="Cari project, bagian, atau tema"
+                className="w-full bg-transparent outline-none px-5 py-4 text-[15px] placeholder:text-white/35 border-b border-white/10" />
+              <div className="max-h-[46vh] overflow-y-auto p-2">
+                {[
+                  ...PROJECTS.map((p) => ({ label: `▶ ${p.name}`, hint: p.kind, run: () => window.open(p.href, '_blank', 'noopener') })),
+                  ...[['⌂ home', '#atas'], ['◉ tentang', '#tentang'], ['▦ project', '#project'], ['▤ pengalaman', '#kerja'], ['✉ kontak', '#kontak']]
+                    .map(([label, href]) => ({ label, hint: 'workspace', run: () => go(href) })),
+                  ...THEME_KEYS.map((k) => ({ label: `◐ tema ${THEMES[k].label}`, hint: theme === k ? 'aktif' : 'tema', run: () => setTheme(k) })),
+                  { label: '⧉ salin email', hint: 'aksi', run: copyEmail },
+                  { label: '⬇ download cv', hint: 'aksi', run: () => window.open('/assets/cv-hangxn.pdf', '_blank', 'noopener') },
+                ].filter((a) => a.label.toLowerCase().includes(query.toLowerCase())).map((a) => (
+                  <button key={a.label} type="button"
+                    onClick={() => { a.run(); setPalette(false); setQuery(''); }}
+                    className="w-full flex items-center justify-between gap-4 text-left px-3.5 py-2.5 rounded-[9px] text-[13.5px] text-white/85 hover:bg-white/[0.08] transition-colors">
+                    <span>{a.label}</span>
+                    <span className="text-[11px] text-white/40">{a.hint}</span>
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {toast && (
           <motion.div role="status" aria-live="polite"
-            initial={{ opacity: 0, y: 60, x: '-50%' }} animate={{ opacity: 1, y: 0, x: '-50%' }} exit={{ opacity: 0, y: 60, x: '-50%' }}
-            transition={{ type: 'spring', stiffness: 320, damping: 26 }}
-            className="fixed left-1/2 bottom-7 z-[160] bg-white text-black text-[13.5px] font-semibold rounded-full px-6 py-[14px] max-w-[90vw] text-center shadow-[0_18px_44px_rgba(0,0,0,.5)]">
-            {toast}
+            initial={{ opacity: 0, x: 80 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 80 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+            className="fixed right-3 top-[68px] z-[160] font-mono2 text-[13px] bg-[var(--panel)]/95 backdrop-blur-2xl border border-[var(--accent)]/50 rounded-[10px] px-4 py-3 shadow-[0_20px_50px_rgba(0,0,0,.55)] max-w-[90vw]">
+            <span className="text-[var(--accent)] font-bold">dunst</span> · {toast}
           </motion.div>
         )}
       </AnimatePresence>

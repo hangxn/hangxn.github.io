@@ -5,9 +5,9 @@
   --font-mono: ui-monospace, "SF Mono", Consolas, monospace;
 }
 html { scroll-behavior: smooth; }
-body { background:#050505; color:#fff; font-family:var(--font-sans); overflow-x:clip; -webkit-font-smoothing:antialiased; }
+body { background:#07040f; color:#fff; font-family:var(--font-sans); overflow-x:clip; -webkit-font-smoothing:antialiased; }
 ::selection { background:#fff; color:#000; }
-img { filter:grayscale(1); }
+
 .silver-text { background:linear-gradient(105deg,#fff 15%,#8f8f8f 48%,#fff 82%); -webkit-background-clip:text; background-clip:text; color:transparent; }
 .outline-text { color:transparent; -webkit-text-stroke:1px rgba(255,255,255,.14); }
 .outline-footer { color:transparent; -webkit-text-stroke:1.5px #3d3d3d; }
@@ -20,4 +20,33 @@ img { filter:grayscale(1); }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { animation-duration:.001s !important; transition-duration:.001s !important; }
   html { scroll-behavior:auto; }
+}
+
+.aurora-text { background:linear-gradient(100deg,#fff 0%,#d8a7ff 28%,#8be9ff 52%,#ffb37a 78%,#fff 100%); background-size:220% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:aurora-shift 7s ease-in-out infinite alternate; }
+@keyframes aurora-shift { from { background-position:0% 50%; } to { background-position:100% 50%; } }
+.font-display { font-family:"Archivo Black", Arial, sans-serif; }
+.font-body { font-family:"Space Grotesk", Arial, sans-serif; }
+.font-mono2 { font-family:"JetBrains Mono", ui-monospace, monospace; }
+
+.hypr-border::before { content:""; position:absolute; inset:0; border-radius:14px; padding:2px;
+  background:var(--accent,#e8e8e8); -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none;
+  transition:background .7s ease; }
+@keyframes hyprShift { from{background-position:0% 50%} to{background-position:100% 50%} }
+
+/* v20 — transisi sehalus mungkin */
+html { scroll-behavior:smooth; }
+body { -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+*, *::before, *::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow, opacity;
+  transition-duration:.55s;
+  transition-timing-function:cubic-bezier(.22,.61,.21,1);
+}
+img { transition:filter .8s cubic-bezier(.22,.61,.21,1), transform .9s cubic-bezier(.22,.61,.21,1); }
+a, button { transition:transform .35s cubic-bezier(.22,.61,.21,1), background-color .45s ease, color .45s ease, border-color .45s ease, opacity .35s ease; }
+a:active, button:active { transform:scale(.97); }
+::selection { transition:none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior:auto; }
+  *, *::before, *::after { transition-duration:.01ms !important; animation-duration:.01ms !important; }
 }
