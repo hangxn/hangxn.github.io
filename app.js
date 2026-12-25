@@ -1,8 +1,30 @@
-/* HANGXN® v8 — monochrome portfolio */
+/* HANGXN® v9 — NOIR SIGNAL cinematic engine (vanilla, no robot) */
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = matchMedia('(pointer: fine)').matches;
 const $ = (s) => document.querySelector(s);
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
-/* INVERT: flip black <-> white, persisted */
+/* PRELOADER counter -> curtain */
+document.body.classList.add('loading');
+(function preload() {
+  const count = $('#preCount'), bar = $('#preBar'), pre = $('#preloader');
+  if (reduced) { pre.remove(); document.body.classList.remove('loading'); document.body.classList.add('loaded'); return; }
+  let n = 0; const t0 = performance.now();
+  (function tick(now) {
+    const p = clamp01((now - t0) / 1350);
+    n = Math.round((1 - Math.pow(1 - p, 3)) * 100);
+    count.textContent = n; bar.style.width = n + '%';
+    if (p < 1) requestAnimationFrame(tick);
+    else setTimeout(() => {
+      pre.classList.add('done');
+      document.body.classList.remove('loading');
+      document.body.classList.add('loaded');
+      setTimeout(() => pre.remove(), 1000);
+    }, 140);
+  })(t0);
+})();
+
+/* INVERT */
 const invertBtn = $('#invertBtn');
 function setInvert(on, save = true) {
   document.body.classList.toggle('inverted', on);
@@ -11,40 +33,56 @@ function setInvert(on, save = true) {
   if (save) try { localStorage.setItem('hangxn-invert', on ? '1' : '0'); } catch (e) {}
 }
 try { if (localStorage.getItem('hangxn-invert') === '1') setInvert(true, false); } catch (e) {}
-function toggleInvert() {
+invertBtn.addEventListener('click', () => {
   const on = !document.body.classList.contains('inverted');
   setInvert(on);
-  toast(on ? 'Mode putih. Hitam jadi putih, putih jadi hitam.' : 'Mode hitam. Klasik.');
-  say(on ? 'Wah, dunia kebalik! Keren kan?' : 'Balik ke hitam. Rumahku.');
-}
-invertBtn.addEventListener('click', toggleInvert);
+  toast(on ? 'Mode putih. Dunia kebalik.' : 'Mode hitam. NOIR SIGNAL.');
+});
 
-/* Marquees */
-const words = 'HANGXN® × GEBUKARA × LINTARA × INDXGAMS × TRENDARA × BOGOR, INDONESIA × CODE — BUILD — SHIP × ';
-$('#marqueeTrack').innerHTML = `<span>${words.repeat(2)}</span><span>${words.repeat(2)}</span>`;
-const foot = 'CODE — BUILD — SHIP — REPEAT — MONOCHROME BY DESIGN — NO COLOR WAS HARMED — ';
-$('#marqueeFoot').innerHTML = `<span>${foot.repeat(2)}</span><span>${foot.repeat(2)}</span>`;
+/* Marquees (velocity-reactive in main loop) */
+const words = 'HANGXN® × GEBUKARA × LINTARA × INDXGAMS × TRENDARA × BOGOR, INDONESIA × ';
+$('#marqueeTrack').innerHTML = `<span>${words.repeat(3)}</span><span>${words.repeat(3)}</span>`;
+const foot = 'CODE — BUILD — SHIP — REPEAT — NOIR SIGNAL — MONOCHROME BY DESIGN — ';
+$('#marqueeFoot').innerHTML = `<span>${foot.repeat(3)}</span><span>${foot.repeat(3)}</span>`;
 
-/* Role rotator */
+/* Role rotator with scramble */
 const roles = ['Software Developer', 'Web Game Builder', 'Captain Housekeeping', 'Teknisi Servis HP', 'Android + AI Tools'];
 let ri = 0;
-setInterval(() => { ri = (ri + 1) % roles.length; $('#roleRotator').textContent = roles[ri]; }, 2600);
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#×/\\';
+function scramble(el, text) {
+  if (reduced) { el.textContent = text; return; }
+  let frame = 0; const total = 18;
+  (function step() {
+    frame++;
+    el.textContent = text.split('').map((c, i) =>
+      c === ' ' || i < (frame / total) * text.length ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
+    ).join('');
+    if (frame < total) requestAnimationFrame(step); else el.textContent = text;
+  })();
+}
+setInterval(() => { ri = (ri + 1) % roles.length; scramble($('#roleRotator'), roles[ri]); }, 2800);
 
-/* Scroll progress + reveal + counters */
-addEventListener('scroll', () => {
-  const h = document.documentElement;
-  $('#progressBar').style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%';
-}, { passive: true });
+/* Statement word scrub setup */
+const statement = $('#statement');
+statement.innerHTML = statement.textContent.trim().split(/\s+/)
+  .map((w) => `<span class="w">${w}</span>`).join(' ');
+const wordsEls = statement.querySelectorAll('.w');
+
+/* Reveal + counters + heading scramble */
 const io = new IntersectionObserver((es) => es.forEach((e) => {
   if (!e.isIntersecting) return;
   e.target.classList.add('in');
   e.target.querySelectorAll('.count').forEach((c) => {
     const end = +c.dataset.count; let n = 0;
-    const t = setInterval(() => { c.textContent = ++n; if (n >= end) clearInterval(t); }, 160);
+    const t = setInterval(() => { c.textContent = ++n; if (n >= end) clearInterval(t); }, 150);
   });
   io.unobserve(e.target);
 }), { threshold: 0.12 });
 document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+const ioScr = new IntersectionObserver((es) => es.forEach((e) => {
+  if (e.isIntersecting) { scramble(e.target, e.target.textContent.trim()); ioScr.unobserve(e.target); }
+}), { threshold: 0.4 });
+document.querySelectorAll('[data-scramble]').forEach((el) => ioScr.observe(el));
 
 /* Live GitHub line */
 fetch('https://api.github.com/users/hangxn').then((r) => r.json()).then((u) => {
@@ -52,20 +90,18 @@ fetch('https://api.github.com/users/hangxn').then((r) => r.json()).then((u) => {
     $('#liveLine').textContent = `GITHUB LIVE → @hangxn · ${u.public_repos} repo publik · ${u.followers} followers · Bogor, Indonesia`;
 }).catch(() => { $('#liveLine').textContent = 'GITHUB → @hangxn · github.com/hangxn'; });
 
-/* Toast */
+/* Toast / copy / share */
 let toastT;
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200);
 }
-
-/* Copy email + share */
 async function copyEmail() {
   try { await navigator.clipboard.writeText('bisnis.farhanhgood@gmail.com'); toast('Email tersalin: bisnis.farhanhgood@gmail.com'); }
   catch (e) { toast('bisnis.farhanhgood@gmail.com'); }
 }
 async function share() {
-  const data = { title: 'HANGXN® — Monochrome Portfolio', text: 'Portofolio hitam-putih hangxn: GEBUKARA, LINTARA, indxgams, TRENDARA.', url: 'https://hangxn.github.io/' };
+  const data = { title: 'HANGXN® — NOIR SIGNAL', text: 'Portofolio sinematik hitam-putih hangxn: GEBUKARA, LINTARA, indxgams, TRENDARA.', url: 'https://hangxn.github.io/' };
   try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); toast('Link portofolio tersalin.'); } }
   catch (e) {}
 }
@@ -77,7 +113,8 @@ $('#liveToggle').addEventListener('click', () => {
   const f = $('#liveFrame'); const open = f.hidden;
   if (open && !f.querySelector('iframe').src) f.querySelector('iframe').src = 'https://hangxn.github.io/indxgams/';
   f.hidden = !open;
-  $('#liveToggle').textContent = open ? '✕ Tutup preview live' : '▶ Coba indxgams live di sini';
+  $('#liveToggle').textContent = open ? 'Tutup preview live' : 'Preview live di sini';
+  if (open) f.scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
 
 /* Clock + year */
@@ -87,70 +124,91 @@ function clock() {
 clock(); setInterval(clock, 30000);
 $('#year').textContent = new Date().getFullYear();
 
-/* HANGI — small, roaming, monochrome */
-const hangi = $('#hangi'), bubble = $('#hangiBubble'), menu = $('#hangiMenu');
-let hx = innerWidth - 110, hy = innerHeight - 130, tx = hx, ty = hy, menuOpen = false, bubbleT;
-function say(msg, ms = 3600) {
-  bubble.textContent = msg; bubble.classList.add('show');
-  clearTimeout(bubbleT); bubbleT = setTimeout(() => bubble.classList.remove('show'), ms);
-}
-function newTarget() {
-  const s = hangi.offsetWidth;
-  tx = 14 + Math.random() * Math.max(60, innerWidth - s - 28);
-  ty = 96 + Math.random() * Math.max(60, innerHeight - s - 150);
-}
-function roam() {
-  if (!menuOpen && !reduced) {
-    hx += (tx - hx) * 0.016; hy += (ty - hy) * 0.016;
-    if (Math.hypot(tx - hx, ty - hy) < 8) newTarget();
-  }
-  hangi.style.transform = `translate(${hx}px,${hy}px)`;
-  requestAnimationFrame(roam);
-}
-hangi.style.transform = `translate(${hx}px,${hy}px)`;
-roam(); setInterval(() => { if (!menuOpen) newTarget(); }, 3400);
-setTimeout(() => say('Halo! Aku Hangi, sekarang hitam-putih. Ketuk aku buat menu!'), 1400);
-const lines = ['Sudah coba tombol INVERT di atas?', 'GEBUKARA bisa dimainkan langsung, lho.', 'Hitam-putih itu bukan kurang warna. Itu pilihan.', 'Download CV-nya ada di menu aku.', '4 project live, semuanya dari Bogor.'];
-setInterval(() => { if (!menuOpen && Math.random() < 0.55) say(lines[Math.floor(Math.random() * lines.length)]); }, 16000);
-
-function toggleMenu(force) {
-  menuOpen = force != null ? force : !menuOpen;
-  menu.hidden = !menuOpen;
-  if (menuOpen) bubble.classList.remove('show');
-}
-$('#hangiImg').addEventListener('click', () => toggleMenu());
-$('#hangiImg').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleMenu(); } });
-document.addEventListener('click', (e) => { if (menuOpen && !hangi.contains(e.target)) toggleMenu(false); });
-$('#menuCopy').addEventListener('click', () => { toggleMenu(false); copyEmail(); });
-$('#menuShare').addEventListener('click', () => { toggleMenu(false); share(); });
-$('#menuTop').addEventListener('click', () => { toggleMenu(false); scrollTo({ top: 0, behavior: 'smooth' }); });
-$('#menuInvert').addEventListener('click', () => { toggleMenu(false); toggleInvert(); });
-menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => toggleMenu(false)));
-
-/* Catch-the-star mini game */
-let score = 0, gameOn = false;
-$('#menuGame').addEventListener('click', () => {
-  toggleMenu(false);
-  if (gameOn) return;
-  gameOn = true; score = 0;
-  $('#hangiScore').hidden = false; $('#scoreVal').textContent = '0';
-  say('Tangkap bintangnya! 20 detik, sebanyak-banyaknya.', 3000);
-  const end = Date.now() + 20000;
-  (function spawn() {
-    if (Date.now() > end) {
-      gameOn = false; $('#hangiScore').hidden = true;
-      say(`Selesai! Skor kamu ${score} bintang. ${score >= 10 ? 'Hebat!' : 'Coba lagi yuk.'}`, 4200);
-      return;
-    }
-    const star = document.createElement('div');
-    star.className = 'star'; star.textContent = '★';
-    star.style.left = (20 + Math.random() * (innerWidth - 80)) + 'px';
-    star.style.top = (100 + Math.random() * (innerHeight - 200)) + 'px';
-    document.body.appendChild(star);
-    const kill = setTimeout(() => { star.remove(); spawn(); }, 1500);
-    star.addEventListener('click', () => {
-      clearTimeout(kill); star.remove();
-      $('#scoreVal').textContent = ++score; spawn();
+/* Custom cursor + magnetic + tilt (desktop) */
+let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
+if (fine && !reduced) {
+  addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
+  document.querySelectorAll('a,button,.chips li').forEach((el) => {
+    el.addEventListener('pointerenter', () => {
+      $('#cursorRing').classList.add('grow');
+      $('#cursorLabel').textContent = el.closest('.hcard') ? 'OPEN' : '';
     });
-  })();
-});
+    el.addEventListener('pointerleave', () => $('#cursorRing').classList.remove('grow'));
+  });
+  document.querySelectorAll('.magnetic').forEach((el) => {
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.28}px,${(e.clientY - r.top - r.height / 2) * 0.28}px)`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+  });
+  document.querySelectorAll('.tilt').forEach((el) => {
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+      el.style.transform = `perspective(900px) rotateY(${px * 7}deg) rotateX(${-py * 7}deg)`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+  });
+  /* Hero mouse parallax */
+  $('#hero').addEventListener('pointermove', (e) => {
+    const px = e.clientX / innerWidth - 0.5, py = e.clientY / innerHeight - 0.5;
+    $('#heroArt').style.translate = `${px * -26}px ${py * -18}px`;
+    document.querySelector('.hero-title').style.translate = `${px * 14}px ${py * 10}px`;
+  }, { passive: true });
+}
+
+/* MAIN SCROLL ENGINE: parallax, statement scrub, horizontal gallery,
+   timeline fill, velocity marquee, footer giant, progress, cursor lerp */
+const heroBg = document.querySelector('.hero-bg');
+const hwrap = $('#project'), htrack = $('#htrack'), hBar = $('#hProgressBar');
+const tl = $('#timeline'), tlFill = $('#tlFill');
+const tracks = document.querySelectorAll('.marquee-track');
+let lastY = scrollY, vel = 0, mPos = [0, 0];
+function loop() {
+  const y = scrollY, vh = innerHeight;
+  vel += ((y - lastY) - vel) * 0.12; lastY = y;
+  const doc = document.documentElement;
+  $('#progressBar').style.width = (y / (doc.scrollHeight - vh) * 100) + '%';
+  if (!reduced) {
+    /* hero parallax scrub */
+    if (y < vh * 1.2) {
+      heroBg.style.transform = `translateY(${y * 0.32}px) scale(${1 + y / vh * 0.14})`;
+      document.querySelector('.hero-content').style.opacity = String(1 - clamp01(y / (vh * 0.85)) * 0.9);
+    }
+    /* statement word scrub */
+    const sr = statement.getBoundingClientRect();
+    const sp = clamp01((vh * 0.88 - sr.top) / (sr.height + vh * 0.35));
+    const on = Math.floor(sp * wordsEls.length);
+    wordsEls.forEach((w, i) => w.classList.toggle('on', i < on));
+    /* horizontal gallery */
+    const hr = hwrap.getBoundingClientRect();
+    const hp = clamp01(-hr.top / (hwrap.offsetHeight - vh));
+    const maxX = Math.max(0, htrack.scrollWidth - innerWidth);
+    htrack.style.transform = `translateX(${-hp * maxX}px)`;
+    hBar.style.width = (hp * 100) + '%';
+    /* timeline fill */
+    const tr = tl.getBoundingClientRect();
+    tlFill.style.height = (clamp01((vh * 0.75 - tr.top) / tr.height) * 100) + '%';
+    /* velocity marquee */
+    tracks.forEach((t, i) => {
+      const dir = i === 0 ? -1 : 1;
+      mPos[i] += dir * (1.1 + Math.min(Math.abs(vel) * 0.55, 14));
+      const half = t.scrollWidth / 2;
+      if (mPos[i] <= -half) mPos[i] += half;
+      if (mPos[i] > 0) mPos[i] -= half;
+      t.style.transform = `translateX(${mPos[i]}px) skewX(${Math.max(-9, Math.min(9, vel * -0.35))}deg)`;
+    });
+    /* footer giant drift */
+    const fg = $('#footerGiant'), fr = fg.getBoundingClientRect();
+    if (fr.top < vh) fg.style.transform = `translateX(${(clamp01((vh - fr.top) / vh) - 0.5) * -70}px)`;
+    /* cursor lerp */
+    if (fine) {
+      rx += (mx - rx) * 0.16; ry += (my - ry) * 0.16;
+      $('#cursorDot').style.translate = `${mx}px ${my}px`;
+      $('#cursorRing').style.translate = `${rx}px ${ry}px`;
+    }
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
