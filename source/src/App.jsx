@@ -293,24 +293,26 @@ export default function App() {
                 </div>
               </Reveal>
             </motion.div>
+            <div className="relative">
             <motion.figure className="relative m-0"
               initial={{ clipPath: 'inset(100% 0 0 0)' }} animate={{ clipPath: 'inset(0 0 0 0)' }}
               transition={{ duration: 1.35, delay: 0.2, ease: EASE }}>
               <div className="rounded-t-full rounded-b-[26px] overflow-hidden aspect-[4/3.4] md:aspect-[4/5.1] bg-black border border-[#333] shadow-[0_40px_90px_rgba(0,0,0,.7)]">
                 <ParallaxImg src="/assets/noir-ring.webp" alt="Cincin chrome hitam-putih" amount={46} className="object-[68%_center]" />
               </div>
-              <div aria-hidden="true" className="absolute -left-9 bottom-16 hidden md:block">
-                <svg viewBox="0 0 200 200" className="w-[118px] h-[118px] animate-spin-slow">
-                  <defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
-                  <text className="fill-white font-mono" fontSize="15" letterSpacing="3.5">
-                    <textPath href="#circ">CODE · BUILD · SHIP · HANGXN® · </textPath>
-                  </text>
-                </svg>
-              </div>
               <figcaption className="flex justify-between font-mono text-[11px] tracking-[2.5px] text-[#a3a3a3] px-[6px] pt-4">
                 <span>EST. BOGOR</span><span>REACT · TAILWIND · MOTION</span>
               </figcaption>
             </motion.figure>
+              <div aria-hidden="true" className="absolute -left-10 top-24 z-10 hidden md:block">
+                <svg viewBox="0 0 200 200" className="w-[118px] h-[118px] animate-spin-slow">
+                  <defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
+                  <text className="fill-white font-mono" fontSize="16.5" letterSpacing="5.2">
+                    <textPath href="#circ">CODE · BUILD · SHIP · HANGXN® · </textPath>
+                  </text>
+                </svg>
+              </div>
+            </div>
           </div>
           <Reveal delay={0.8}>
             <div className="relative z-[1] flex items-center gap-[18px] mt-16 font-mono text-[11px] tracking-[2.5px] uppercase text-[#a3a3a3]">
@@ -488,7 +490,7 @@ export default function App() {
 
       <footer ref={footerRef} className="bg-[#050505] overflow-hidden border-t border-[#2a2a2a]">
         <motion.div aria-hidden="true" style={{ x: footerX }}
-          className="font-serif font-medium text-[clamp(84px,18vw,258px)] leading-none text-center whitespace-nowrap outline-footer pt-[54px] pb-2">
+          className="font-serif font-medium text-[clamp(84px,18vw,258px)] leading-none text-center whitespace-nowrap outline-footer pt-[54px] pb-12">
           Hangxn<em>®</em>
         </motion.div>
         <div className="flex justify-between items-center gap-[18px] flex-wrap px-[clamp(22px,5vw,72px)] pt-[26px] pb-[38px] font-mono text-xs tracking-[1px] text-[#a3a3a3] max-w-[1280px] mx-auto">
