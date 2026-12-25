@@ -300,7 +300,7 @@ function Snake() {
           const m = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
           if (m[e.key]) { e.preventDefault(); turn(m[e.key]); if (!playing) setPlaying(true); }
         }}
-        className="mt-4 grid gap-[2px] outline-none focus:ring-2 rounded-lg p-1" style={{ gridTemplateColumns: `repeat(${N},1fr)`, '--tw-ring-color': 'var(--accent)' }}>
+        className="mt-4 grid gap-[2px] outline-none focus:ring-2 rounded-lg p-1 w-full max-w-[430px] md:max-w-[300px] mx-auto" style={{ gridTemplateColumns: `repeat(${N},1fr)`, '--tw-ring-color': 'var(--accent)' }}>
         {Array.from({ length: N * N }, (_, i) => {
           const x = i % N, y = Math.floor(i / N);
           const isHead = snake[0][0] === x && snake[0][1] === y;
@@ -938,14 +938,26 @@ export default function App() {
         )}
       </AnimatePresence>
 
+      {/* FIREFLIES */}
+      <div aria-hidden="true" className="fixed inset-0 z-[5] pointer-events-none overflow-hidden">
+        {Array.from({ length: 22 }, (_, i) => (
+          <motion.span key={i} className="absolute rounded-full bg-white"
+            style={{ left: `${(i * 41) % 100}%`, top: `${(i * 29) % 100}%`, width: 2 + (i % 3), height: 2 + (i % 3), opacity: 0.25 }}
+            animate={{ y: [0, -26 - (i % 5) * 8, 0], x: [0, (i % 2 ? 18 : -18), 0], opacity: [0.08, 0.75, 0.08] }}
+            transition={{ duration: 5 + (i % 6), repeat: Infinity, ease: 'easeInOut', delay: i * 0.37 }} />
+        ))}
+      </div>
+
       {/* FLOATING WINDOWS */}
+      <AnimatePresence>
       {wins.filter((w) => !w.min).map((w) => (
-        <motion.section key={w.id} drag dragMomentum={false} dragElastic={0.08}
+        <motion.section key={w.id} drag dragMomentum dragElastic={0.32}
           initial={{ opacity: 0, scaleX: 0.68, scaleY: 1.28, y: 34 }}
           animate={{ opacity: 1, scaleX: [0.68, 1.13, 0.94, 1.03, 1], scaleY: [1.28, 0.87, 1.07, 0.98, 1], y: 0 }}
           transition={{ duration: 0.68, ease: [0.22, 1.2, 0.36, 1], times: [0, 0.42, 0.66, 0.85, 1] }}
-          whileDrag={{ scale: 1.03, rotate: 0.9, boxShadow: '0 50px 110px rgba(0,0,0,.8)' }}
-          dragTransition={{ bounceStiffness: 320, bounceDamping: 16 }}
+          exit={{ opacity: 0, scaleX: [1, 1.1, 0.55], scaleY: [1, 0.82, 1.35], y: 46, rotate: -2, transition: { duration: 0.42, ease: [0.5, 0, 0.8, 0.4], times: [0, 0.45, 1] } }}
+          whileDrag={{ scaleX: 1.045, scaleY: 0.955, rotate: 1.1, boxShadow: '0 55px 120px rgba(0,0,0,.85)' }}
+          dragTransition={{ power: 0.28, timeConstant: 260, bounceStiffness: 170, bounceDamping: 10 }}
           onPointerDown={() => focusApp(w.id)}
           className="fixed left-3 right-3 sm:left-auto sm:right-auto top-[64px] rounded-[14px] bg-[var(--panel)]/92 backdrop-blur-[var(--blur)] border border-white/15 shadow-[0_36px_90px_rgba(0,0,0,.65)] overflow-hidden hypr-border"
           style={{ zIndex: w.z, width: `min(94vw, ${w.w || APPS[w.id].w}px)`, height: w.h ? `${w.h}px` : undefined, left: undefined, marginLeft: `min(${w.x}px, 3vw)`, marginTop: w.y - 64, transformOrigin: '50% 100%' }}>
@@ -972,6 +984,7 @@ export default function App() {
           </button>
         </motion.section>
       ))}
+      </AnimatePresence>
 
       {/* APP LAUNCHER DOCK (desktop) + running apps */}
       <nav aria-label="Launcher aplikasi"
