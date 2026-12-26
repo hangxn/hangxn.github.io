@@ -75,8 +75,30 @@ const ARCH_LOGO = [
   ' .`                                 `/',
 ].join('\n');
 
-function Tile({ title, children, className = '', delay = 0, id, active = false, style, onSwap, dragGroup, dragKey, onDrop }) {
+const TILE_SPAN = { S: 'col-span-1 lg:col-span-1', M: 'col-span-1 lg:col-span-2', L: 'col-span-2 lg:col-span-4' };
+function Tile({ title, children, className = '', delay = 0, id, active = false, style, onSwap, dragGroup, dragKey, onDrop, sizeKey, defaultSize = 'M' }) {
   const [win, setWin] = useState('normal');
+  const sKey = sizeKey || dragKey || title;
+  const [size, setSize] = useState(() => { try { return JSON.parse(localStorage.getItem('hangxn-tile-sizes') || '{}')[sKey] || defaultSize; } catch { return defaultSize; } });
+  const [tileH, setTileH] = useState(() => { try { return JSON.parse(localStorage.getItem('hangxn-tile-heights') || '{}')[sKey] || null; } catch { return null; } });
+  const cycleSize = () => {
+    const next = size === 'S' ? 'M' : size === 'M' ? 'L' : 'S';
+    setSize(next);
+    try { const all = JSON.parse(localStorage.getItem('hangxn-tile-sizes') || '{}'); all[sKey] = next; localStorage.setItem('hangxn-tile-sizes', JSON.stringify(all)); } catch {}
+  };
+  const startTileResize = (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const startY = e.clientY;
+    const el = e.currentTarget.closest('section');
+    const startH = tileH || el?.offsetHeight || 240;
+    const move = (ev) => setTileH(Math.max(120, Math.min(900, startH + ev.clientY - startY)));
+    const up = (ev) => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
+      const h = Math.max(120, Math.min(900, startH + ev.clientY - startY));
+      try { const all = JSON.parse(localStorage.getItem('hangxn-tile-heights') || '{}'); all[sKey] = h; localStorage.setItem('hangxn-tile-heights', JSON.stringify(all)); } catch {}
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  };
   const controls = useDragControls();
   const onDragEnd = (e) => {
     if (!onDrop) return;
@@ -86,21 +108,23 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
     if (el && el.dataset.dragGroup === dragGroup && el.dataset.dragKey !== dragKey) onDrop(dragGroup, dragKey, el.dataset.dragKey);
   };
   return (
-    <motion.section id={id} layout style={style} data-drag-group={dragGroup} data-drag-key={dragKey}
+    <motion.section id={id} layout style={{ ...style, ...(win === 'normal' && tileH ? { minHeight: tileH } : {}) }} data-drag-group={dragGroup} data-drag-key={dragKey} data-tile-size={size}
       drag={!!onDrop && win === 'normal'} dragListener={false} dragControls={controls}
       dragMomentum={false} dragElastic={0.12} dragSnapToOrigin onDragEnd={onDragEnd}
       whileDrag={{ scale: 1.02, zIndex: 60, boxShadow: '0 34px 80px rgba(0,0,0,.7)' }}
       initial={{ opacity: 0, y: 36, scale: 0.98 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} whileHover={{ y: -3 }}
       viewport={{ once: true, margin: '-4% 0px' }}
       transition={{ type: 'spring', stiffness: 82, damping: 18, mass: 0.9, delay }}
-      className={`${win === 'max' ? 'fixed inset-x-2 bottom-2 top-14 md:inset-x-4 md:bottom-4 z-[180] overflow-y-auto' : 'relative overflow-hidden'} rounded-[8px] bg-[var(--panel)]/95 backdrop-blur-[var(--blur)] border border-white/10 scroll-mt-20 ${active || win === 'max' ? 'hypr-border' : ''} ${className}`}>
-      <div data-nodrag={onDrop ? true : undefined} className={`flex items-center gap-2 px-4 py-2.5 bg-white/[0.04] border-b border-white/[0.07] ${onDrop ? 'cursor-grab active:cursor-grabbing touch-none select-none' : ''}`}
+      className={`${win === 'max' ? 'fixed inset-x-2 bottom-2 top-14 md:inset-x-4 md:bottom-4 z-[180] overflow-y-auto' : `relative overflow-hidden ${TILE_SPAN[size] || TILE_SPAN.M}`} rounded-[8px] bg-[var(--panel)]/95 backdrop-blur-[var(--blur)] border border-white/10 scroll-mt-20 min-w-0 ${active || win === 'max' ? 'hypr-border' : ''} ${className}`}>
+      <div data-nodrag={onDrop ? true : undefined} className={`flex items-center gap-1.5 px-3 py-2 bg-white/[0.04] border-b border-white/[0.07] ${onDrop ? 'cursor-grab active:cursor-grabbing touch-none select-none' : ''}`}
         onPointerDown={(e) => { if (onDrop) { e.stopPropagation(); if (!e.target.closest('button')) controls.start(e); } }}>
-        <span className="w-2.5 h-2.5 rounded-full" style={{ background: active ? ARCH : '#3a4152' }} />
-        <span className="font-mono2 text-[12.5px] text-white/70">{title}</span>
-        <span className="ml-auto flex items-center gap-2">
+        <span className="hidden sm:block w-2.5 h-2.5 rounded-full shrink-0" style={{ background: active ? ARCH : '#3a4152' }} />
+        <span className="font-mono2 text-[11.5px] md:text-[12.5px] text-white/70 truncate min-w-0">{title}</span>
+        <span className="ml-auto flex items-center gap-1.5 shrink-0">
           {onSwap && <button type="button" onClick={onSwap} aria-label={`Pindah posisi ${title}`} title="tukar posisi tile"
-            className="font-mono2 text-[12px] text-white/45 hover:text-white bg-white/[0.06] hover:bg-white/[0.14] rounded-md px-2 py-[2px] transition-colors">⇅ pindah</button>}
+            className="font-mono2 text-[12px] text-white/45 hover:text-white bg-white/[0.06] hover:bg-white/[0.14] rounded-md px-1.5 md:px-2 py-[2px] transition-colors">⇅<span className="hidden md:inline"> pindah</span></button>}
+          <button type="button" onClick={cycleSize} aria-label={`Ukuran jendela ${title}: ${size}, klik ganti S M L`} title="ukuran jendela: S kecil · M sedang · L lebar"
+            className="font-mono2 text-[11px] font-bold text-white/55 hover:text-white bg-white/[0.06] hover:bg-white/[0.14] rounded-md px-1.5 py-[2px] transition-colors">⤢{size}</button>
           <button type="button" aria-label={`Minimize ${title}`} title="minimize"
             onClick={() => setWin(win === 'min' ? 'normal' : 'min')}
             className="w-6 h-6 rounded-md bg-white/[0.06] hover:bg-white/[0.16] text-white/70 text-[13px] leading-none transition-colors">–</button>
@@ -110,7 +134,14 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
           <span className="font-mono2 text-[11px] text-white/30 hidden sm:inline">hyprland</span>
         </span>
       </div>
-      {win !== 'min' && <div className="p-6 md:p-7">{children}</div>}
+      {win !== 'min' && <div className={size === 'S' ? 'p-3' : 'p-4 md:p-6'}>{children}</div>}
+      {win === 'normal' && (
+        <span data-nodrag role="separator" aria-label={`Tarik untuk atur tinggi jendela ${title}`} title="tarik: atur tinggi jendela"
+          onPointerDown={startTileResize}
+          className="absolute bottom-0 right-0 w-7 h-7 cursor-nwse-resize touch-none z-10 opacity-50 hover:opacity-100">
+          <span className="absolute bottom-[5px] right-[5px] block w-3.5 h-3.5 border-r-2 border-b-2 border-white/60 rounded-br-[5px]" />
+        </span>
+      )}
     </motion.section>
   );
 }
@@ -138,12 +169,12 @@ function CavaClock() {
     return () => clearInterval(t);
   }, []);
   return (
-    <div className="flex flex-wrap items-end gap-6">
-      <div className="flex items-end gap-[3px] h-[72px]" aria-hidden="true">
-        {bars.map((h, i) => <span key={i} className="w-[7px] rounded-sm transition-all duration-150" style={{ height: `${Math.min(100, h)}%`, background: 'var(--accent)', opacity: 0.35 + (h / 140) }} />)}
+    <div className="flex flex-col items-start gap-3">
+      <div className="flex items-end gap-[2px] h-[56px] max-w-full overflow-hidden" aria-hidden="true">
+        {bars.map((h, i) => <span key={i} className="w-[4px] md:w-[6px] rounded-sm shrink-0 transition-all duration-150" style={{ height: `${Math.min(100, h)}%`, background: 'var(--accent)', opacity: 0.35 + (h / 140) }} />)}
       </div>
       <div>
-        <p className="font-mono2 font-extrabold text-[56px] leading-none tabular-nums">{now}</p>
+        <p className="font-mono2 font-extrabold text-[24px] md:text-[30px] md:text-[52px] leading-none tabular-nums">{now}</p>
         <p className="font-mono2 text-[12px] text-white/45 mt-1">bogor · wib · cava</p>
       </div>
     </div>
@@ -239,7 +270,7 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
 
   return (
     <div onClick={() => inputRef.current?.focus()} className="cursor-text">
-      <div ref={boxRef} className="font-mono2 text-[13px] leading-[1.75] h-[300px] overflow-y-auto pr-1 [scrollbar-width:thin]">
+      <div ref={boxRef} className="font-mono2 text-[11.5px] md:text-[13px] leading-[1.7] h-[175px] md:h-[300px] overflow-y-auto pr-1 [scrollbar-width:thin]">
         {lines.map((l, i) => (
           <p key={i} className="whitespace-pre-wrap break-words">
             {l.t === 'in'
@@ -248,14 +279,14 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
           </p>
         ))}
         <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); run(input); setInput(''); }}>
-          <span className="shrink-0 flex items-center gap-1.5 bg-white/[0.08] rounded-full px-2.5 py-[3px] text-[12px]"><span className="text-[var(--accent)] font-semibold">hangxn</span><span className="text-white/40">~</span><span className="text-white/50">◷ {new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })}</span></span><span className="text-[#7ef0b2] shrink-0">❯</span>
+          <span className="shrink-0 flex items-center gap-1.5 bg-white/[0.08] rounded-full px-2.5 py-[3px] text-[12px]"><span className="text-[var(--accent)] font-semibold">hangxn</span><span className="text-white/40">~</span><span className="text-white/50 hidden sm:inline">◷ {new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })}</span></span><span className="text-[#7ef0b2] shrink-0">❯</span>
           <input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'ArrowUp') { e.preventDefault(); const n = Math.min(hIdx + 1, hist.length - 1); if (hist[n]) { setHIdx(n); setInput(hist[n]); } }
               if (e.key === 'ArrowDown') { e.preventDefault(); const n = hIdx - 1; setHIdx(n); setInput(n >= 0 ? hist[n] : ''); }
             }}
             aria-label="Terminal — ketik perintah, misalnya help"
-            placeholder='ketik "help" lalu Enter'
+            placeholder='ketik "help"'
             autoCapitalize="none" autoCorrect="off" spellCheck="false"
             className="flex-1 min-w-0 bg-transparent outline-none text-white placeholder:text-white/30 caret-[#7ef0b2]" />
         </form>
@@ -263,7 +294,7 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
       <div className="flex flex-wrap gap-2 mt-4">
         {['help', 'neofetch', 'projects', 'theme list', 'contact'].map((c) => (
           <button key={c} type="button" onClick={() => run(c)}
-            className="font-mono2 text-[12px] bg-white/[0.07] hover:bg-[var(--accent)]/30 border border-white/12 rounded-md px-3 py-1.5 transition-colors">
+            className="font-mono2 text-[11px] md:text-[12px] bg-white/[0.07] hover:bg-[var(--accent)]/30 border border-white/12 rounded-md px-2 md:px-3 py-1.5 transition-colors">
             $ {c}
           </button>
         ))}
@@ -334,11 +365,11 @@ function Snake() {
   const turn = (d) => { if (dir[0] !== -d[0] || dir[1] !== -d[1]) setDir(d); };
   return (
     <div>
-      <div className="flex items-center gap-4 font-mono2 text-[13px]">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono2 text-[12px] md:text-[13px]">
         <span>skor <strong>{score}</strong></span>
         <span className="text-white/50">terbaik {best}</span>
         <button type="button" onClick={() => { reset(); setPlaying(true); }}
-          className="ml-auto rounded-lg px-4 py-2 font-semibold text-black" style={{ background: 'var(--accent)' }}>
+          className="ml-auto rounded-lg px-3 py-2 font-semibold text-black shrink-0" style={{ background: 'var(--accent)' }}>
           {playing ? 'ulang' : '▶ main'}
         </button>
       </div>
@@ -347,7 +378,7 @@ function Snake() {
           const m = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
           if (m[e.key]) { e.preventDefault(); turn(m[e.key]); if (!playing) setPlaying(true); }
         }}
-        className="mt-4 grid gap-[2px] outline-none focus:ring-2 rounded-lg p-1 w-full max-w-[430px] md:max-w-[300px] mx-auto" style={{ gridTemplateColumns: `repeat(${N},1fr)`, '--tw-ring-color': 'var(--accent)' }}>
+        className="mt-4 grid gap-[2px] outline-none focus:ring-2 rounded-lg p-1 w-full max-w-[250px] mx-auto" style={{ gridTemplateColumns: `repeat(${N},1fr)`, '--tw-ring-color': 'var(--accent)' }}>
         {Array.from({ length: N * N }, (_, i) => {
           const x = i % N, y = Math.floor(i / N);
           const isHead = snake[0][0] === x && snake[0][1] === y;
@@ -381,7 +412,7 @@ function TypingTest() {
   };
   return (
     <div className="font-mono2">
-      <p className="text-[15px] leading-[1.9]">
+      <p className="text-[13px] md:text-[15px] leading-[1.85] break-words">
         {target.split('').map((ch, i) => (
           <span key={i} style={{ color: val[i] == null ? 'rgba(255,255,255,.35)' : val[i] === ch ? '#7ef0b2' : '#ff5d3a' }}>{ch}</span>
         ))}
@@ -744,7 +775,7 @@ export default function App() {
   const wallY = useTransform(scrollYProgress, [0, 1], ['0%', '6%']);
   const wallScale = useTransform(scrollYProgress, [0, 1], [1.04, 1.08]);
   const workspaces = [['1', '#atas'], ['2', '#project'], ['3', '#kerja'], ['4', '#fun'], ['5', '#kontak']];
-  const btn = 'inline-block rounded-lg px-5 py-[11px] font-mono2 font-semibold text-[13px] transition-all hover:-translate-y-[2px]';
+  const btn = 'inline-block rounded-lg px-3.5 md:px-5 py-[9px] md:py-[11px] font-mono2 font-semibold text-[13px] transition-all hover:-translate-y-[2px]';
 
   return (
     <div className="relative min-h-screen text-white font-body overflow-x-clip selection:bg-[var(--accent)] transition-colors duration-700"
@@ -814,14 +845,14 @@ export default function App() {
           </div>
         </div>
         {/* WORKSPACE 1 — tiling hero */}
-        <div className="grid lg:grid-cols-[1.25fr_.75fr] gap-3 items-stretch">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 items-start">
           <Tile title="kitty — terminal" active style={{ order: heroOrder.indexOf('terminal') }} onSwap={() => swapHero('terminal')} dragGroup="hero" dragKey="terminal" onDrop={dropSwap}>
             <Terminal go={go} showToast={showToast} setTheme={setTheme} theme={theme} setMatrix={setMatrix} cycleWall={cycleWall} openApp={openApp} setLocked={setLocked} setLayout={setLayout} />
           </Tile>
           <Tile title="fastfetch" delay={0.1} style={{ order: heroOrder.indexOf('fastfetch') }} onSwap={() => swapHero('fastfetch')} dragGroup="hero" dragKey="fastfetch" onDrop={dropSwap}>
-              <div className="flex gap-5">
-                <img src="/assets/logo-eye.gif" alt="logo fastfetch hangxn" className="w-[132px] md:w-[168px] aspect-[9/5] object-cover rounded-[10px] border border-white/20 shrink-0 self-start" />
-                <div className="font-mono2 text-[13px] leading-[1.95] min-w-0">
+              <div className="flex flex-col gap-3">
+                <img src="/assets/logo-eye.gif" alt="logo fastfetch hangxn" className="w-full aspect-[16/6] object-cover rounded-[10px] border border-white/20 shrink-0 self-start" />
+                <div className="font-mono2 text-[11px] md:text-[12.5px] leading-[1.85] min-w-0 break-words">
                   <p className="font-bold text-white">hangxn<span className="text-white/50">@</span>arch</p>
                   <p className="text-white/40">-------------------</p>
                   <p><span className="text-[var(--accent)] font-semibold">OS</span> Arch Linux x86_64</p>
@@ -840,11 +871,11 @@ export default function App() {
               </div>
             </Tile>
             <Tile title="halo.txt" delay={0.18} style={{ order: heroOrder.indexOf('halo') }} onSwap={() => swapHero('halo')} dragGroup="hero" dragKey="halo" onDrop={dropSwap}>
-              <h1 className="font-mono2 font-extrabold text-[clamp(38px,6vw,68px)] leading-[1.02]">
+              <h1 className="font-mono2 font-extrabold text-[clamp(30px,6vw,60px)] leading-[1.02]">
                 hangxn<span className="text-[var(--accent)]">.</span>
               </h1>
               <p className="mt-2 font-semibold text-[17px]">Developer &amp; pembuat produk.</p>
-              <p className="mt-3 text-white/70 leading-[1.7] text-[15px]">
+              <p className="mt-3 text-white/70 leading-[1.65] text-[13.5px] md:text-[15px]">
                 Adaptif, teknis, terbiasa memimpin tim. Dari servis handphone dan memimpin tim
                 housekeeping resort, sampai membangun game, aplikasi, dan tools AI sendiri.
               </p>
@@ -854,13 +885,13 @@ export default function App() {
                 <a className={`${btn} bg-white/[0.08] border border-white/15`} href="https://github.com/hangxn" target="_blank" rel="noopener">github ↗</a>
               </div>
           </Tile>
-        </div>
-
+        <Tile title="btop — system monitor" sizeKey="btop" delay={0.05} style={{ order: 3 }}>
+          <Btop />
+        </Tile>
         {/* STATS tiling */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3">
           {[[4, '', 'project live'], [5, '+', 'tahun pengalaman'], [324, '', 'ai skills'], [35, 'KB', 'indxgams gzipped']].map(([n, s, l], i) => (
-            <Tile key={l} title={`stat-${i + 1}`} delay={i * 0.07} className="[&>div:last-child]:p-5">
-              <strong className="font-mono2 font-extrabold text-[38px] leading-none block">
+            <Tile key={l} title={`stat-${i + 1}`} sizeKey={`stat-${i + 1}`} defaultSize="S" delay={i * 0.07} style={{ order: 4 + i }}>
+              <strong className="font-mono2 font-extrabold text-[24px] md:text-[34px] leading-none block">
                 <Counter to={n} suffix={s} />
               </strong>
               <span className="font-mono2 text-[12px] text-white/55">{l}</span>
@@ -868,28 +899,38 @@ export default function App() {
           ))}
         </div>
 
-        {/* BTOP ala referensi */}
-        <Tile title="btop — system monitor" className="mt-3" delay={0.05}>
-          <Btop />
-        </Tile>
-
         {/* TENTANG */}
-        <Tile id="tentang" title="nvim — tentang.md" className="mt-3">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3 items-start">
+        <Tile id="tentang" title="nvim — tentang.md" sizeKey="tentang">
           <p className="font-mono2 text-[12px] text-white/40 mb-4">1  # tentang saya</p>
-          <p className="text-[clamp(21px,3.4vw,36px)] font-bold leading-[1.45] max-w-[940px]">
+          <p className="text-[16px] md:text-[23px] font-bold leading-[1.5]">
             Individu adaptif dari <span className="text-[var(--accent)]">teknisi servis handphone</span> hingga{' '}
             <span className="text-[var(--accent2)]">kepemimpinan tim perhotelan</span>. Sekarang membangun produk
             digital sendiri: bersih, ringan, dan benar-benar dipakai.
           </p>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8">
+          <div className="grid grid-cols-2 gap-2 mt-5">
             {[[3, '', 'bidang kerja'], [5, '+', 'tahun pengalaman'], [2, '', 'sertifikat'], [4, '', 'project web live']].map(([n, s, l]) => (
-              <div key={l} className="rounded-[10px] bg-white/[0.05] border border-white/[0.08] p-5">
+              <div key={l} className="rounded-[10px] bg-white/[0.05] border border-white/[0.08] p-3">
                 <strong className="font-mono2 font-extrabold text-[36px] leading-none block"><Counter to={n} suffix={s} /></strong>
                 <span className="font-mono2 text-[12px] text-white/55">{l}</span>
               </div>
             ))}
           </div>
         </Tile>
+        <Tile title="whoami — ringkas" sizeKey="whoami" delay={0.08}>
+          <p className="font-mono2 text-[12px] md:text-[13px] leading-[2] text-white/80 break-words">
+            <span className="text-[var(--accent)] font-semibold">nama</span> Muhamad Farhanudin<br />
+            <span className="text-[var(--accent)] font-semibold">kota</span> Bogor, Indonesia<br />
+            <span className="text-[var(--accent)] font-semibold">status</span> open to work<br />
+            <span className="text-[var(--accent)] font-semibold">fokus</span> web · android · ai tools
+          </p>
+          <div className="flex flex-wrap gap-2 mt-4">
+            <button type="button" onClick={() => go('#project')} className={`${btn} bg-[var(--accent)] text-white`}>./project</button>
+            <button type="button" onClick={() => go('#kontak')} className={`${btn} bg-white/[0.08] border border-white/15`}>./kontak</button>
+          </div>
+          <p className="font-mono2 text-[11.5px] text-white/40 mt-4 leading-[1.8]">tips: tombol ⤢S/M/L di tiap jendela buat atur lebar, tarik pojok kanan bawah buat atur tinggi. tersimpan otomatis.</p>
+        </Tile>
+        </div>
 
           </div>
         </section>
@@ -903,24 +944,24 @@ export default function App() {
             <span className="text-[var(--accent)]">~/</span>projects
           </motion.h2>
           <p className="font-mono2 text-[13px] text-white/55 mt-2">$ ls ~/projects — 4 aplikasi, semuanya live. Atau ketik "open gebukara" di terminal.</p>
-          <div className="grid md:grid-cols-2 gap-3 mt-7">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-7 items-start">
             {PROJECTS.map((p, i) => (
               <Tile key={p.name} title={`~/projects/${p.name}`} delay={i * 0.07} style={{ order: orders.project.indexOf(p.name) }} onSwap={() => swapIn('project', p.name)} dragGroup="project" dragKey={p.name} onDrop={dropSwap}>
-                <div className="relative h-[180px] -mx-6 md:-mx-7 -mt-6 md:-mt-7 mb-6 overflow-hidden">
+                <div className="relative h-[92px] md:h-[170px] -mx-4 md:-mx-6 -mt-4 md:-mt-6 mb-4 overflow-hidden">
                   <motion.img src={p.img} alt="" loading="lazy" whileHover={{ scale: 1.07 }}
                     transition={{ duration: 0.9, ease: EASE }} className="h-full w-full object-cover" />
                   <span className="absolute top-3.5 left-3.5 font-mono2 text-[11.5px] font-bold rounded-md px-2.5 py-1 text-black" style={{ background: p.color }}>
                     {p.kind}
                   </span>
                 </div>
-                <h3 className="font-mono2 font-extrabold text-[30px] leading-none">./{p.name}</h3>
-                <p className="mt-3 leading-[1.7] text-white/72 text-[15px]">{p.desc}</p>
-                <ul className="flex flex-wrap gap-2 mt-4">
+                <h3 className="font-mono2 font-extrabold text-[18px] md:text-[28px] leading-none break-words">./{p.name}</h3>
+                <p className="mt-2.5 leading-[1.6] text-white/72 text-[12.5px] md:text-[15px]">{p.desc}</p>
+                <ul className="flex flex-wrap gap-1.5 mt-3">
                   {p.tags.map((t) => (
                     <li key={t} className="font-mono2 text-[11.5px] font-semibold bg-white/[0.07] border border-white/12 rounded-md px-2.5 py-1">{t}</li>
                   ))}
                 </ul>
-                <div className="flex flex-wrap items-center gap-4 mt-6">
+                <div className="flex flex-wrap items-center gap-2.5 md:gap-4 mt-4">
                   <a className={`${btn} text-black`} style={{ background: p.color }} href={p.href} target="_blank" rel="noopener">▶ jalankan</a>
                   {p.preview && (
                     <button type="button" onClick={() => setLive((v) => !v)} className="font-mono2 font-semibold text-[13px] underline underline-offset-4">preview-live</button>
@@ -948,18 +989,18 @@ export default function App() {
         <section data-ws="3" aria-label="Workspace 3 kerja" className="ws-page">
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
         {/* KERJA + SKILL */}
-        <div className="grid lg:grid-cols-[1.15fr_.85fr] gap-3 mt-3 items-start">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3 items-start">
           <Tile id="kerja" title="cat pengalaman.log" style={{ order: orders.kerja.indexOf('pengalaman') }} onSwap={() => swapIn('kerja', 'pengalaman')} dragGroup="kerja" dragKey="pengalaman" onDrop={dropSwap}>
             <div className="space-y-7">
               {JOBS.map((j, i) => (
                 <motion.article key={j.title}
                   initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
                   transition={{ type: 'spring', stiffness: 100, damping: 16, delay: i * 0.1 }}
-                  className="border-l-2 border-[var(--accent)] pl-5">
+                  className="border-l-2 border-[var(--accent)] pl-3 md:pl-5">
                   <p className="font-mono2 text-[12px] tracking-[2px] text-white/45">{j.years}</p>
-                  <h3 className="font-bold text-[23px] mt-1">{j.title}</h3>
+                  <h3 className="font-bold text-[17px] md:text-[22px] mt-1">{j.title}</h3>
                   <p className="font-semibold text-white/70">{j.place}</p>
-                  <p className="text-white/62 leading-[1.7] mt-1 text-[15px]">{j.desc}</p>
+                  <p className="text-white/62 leading-[1.65] mt-1 text-[13px] md:text-[15px]">{j.desc}</p>
                 </motion.article>
               ))}
             </div>
@@ -978,11 +1019,19 @@ export default function App() {
               </ul>
             </Tile>
             <Tile title="cat pendidikan.txt" delay={0.16} style={{ order: orders.kerja.indexOf('pendidikan') }} onSwap={() => swapIn('kerja', 'pendidikan')} dragGroup="kerja" dragKey="pendidikan" onDrop={dropSwap}>
-              <ul className="font-mono2 text-[13.5px] leading-[2.1] text-white/82">
+              <ul className="font-mono2 text-[12px] md:text-[13.5px] leading-[2] text-white/82 break-words">
                 <li><span className="text-[var(--accent)]">▸</span> SMA Negeri 1 Cipanas — IPS <span className="text-white/45">2017—2019</span></li>
                 <li><span className="text-[var(--accent)]">▸</span> sertifikat K3 Keselamatan Kerja</li>
                 <li><span className="text-[var(--accent)]">▸</span> sertifikat Microsoft Office</li>
               </ul>
+          </Tile>
+          <Tile title="pacman -Q | tools" sizeKey="tools" delay={0.2} style={{ order: 3 }}>
+            <ul className="font-mono2 text-[12px] md:text-[13px] leading-[2] text-white/82 break-words">
+              <li><span className="text-[var(--accent)]">▸</span> vscode · github</li>
+              <li><span className="text-[var(--accent)]">▸</span> figma · canva</li>
+              <li><span className="text-[var(--accent)]">▸</span> ai tools · 324 skills</li>
+              <li><span className="text-[var(--accent)]">▸</span> arch linux · hyprland</li>
+            </ul>
           </Tile>
         </div>
 
@@ -991,7 +1040,7 @@ export default function App() {
         <section data-ws="4" aria-label="Workspace 4 fun" className="ws-page">
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
         {/* FUN */}
-        <div id="fun" className="grid lg:grid-cols-2 gap-3 mt-3 items-start scroll-mt-20">
+        <div id="fun" className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3 items-start scroll-mt-20">
           <Tile title="~/fun/snake" active style={{ order: orders.fun.indexOf('snake') }} onSwap={() => swapIn('fun', 'snake')} dragGroup="fun" dragKey="snake" onDrop={dropSwap}>
             <Snake />
           </Tile>
@@ -1067,13 +1116,14 @@ export default function App() {
         <section data-ws="5" aria-label="Workspace 5 kontak" className="ws-page">
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
         {/* KONTAK */}
-        <Tile id="kontak" title="mutt — pesan baru" active className="mt-3">
-          <h2 className="font-mono2 font-extrabold text-[clamp(32px,5.6vw,66px)] leading-[1.05]">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3 items-start">
+        <Tile id="kontak" title="mutt — pesan baru" active sizeKey="kontak">
+          <h2 className="font-mono2 font-extrabold text-[clamp(24px,5.6vw,52px)] leading-[1.05]">
             mari bekerja <span className="text-[var(--accent)]">bersama.</span>
           </h2>
           <p className="mt-3 text-white/68 font-medium">Terbuka untuk peluang kerja dan kolaborasi project.</p>
           <a href="mailto:bisnis.farhanhgood@gmail.com"
-            className="inline-block font-mono2 font-bold text-[clamp(15px,3.2vw,30px)] mt-7 bg-white text-black rounded-[10px] px-5 py-3 break-all hover:-rotate-1 transition-transform">
+            className="inline-block font-mono2 font-bold text-[clamp(12px,3.2vw,24px)] mt-5 bg-white text-black rounded-[10px] px-5 py-3 break-all hover:-rotate-1 transition-transform">
             bisnis.farhanhgood@gmail.com
           </a>
           <div className="flex flex-wrap gap-2.5 mt-8">
@@ -1083,10 +1133,23 @@ export default function App() {
             <a className={`${btn} bg-white/[0.08] border border-white/15`} href="/assets/cv-hangxn.pdf" download>download-cv.pdf</a>
             <button type="button" onClick={share} className={`${btn} bg-[#ffc93a] text-black`}>bagikan</button>
           </div>
-          <p className="font-mono2 text-[12px] text-white/40 mt-10">
+          <p className="font-mono2 text-[11.5px] text-white/40 mt-8 break-words">
             © {new Date().getFullYear()} muhamad-farhanudin · arch linux + hyprland · btw i use arch
           </p>
         </Tile>
+        <Tile title="status.txt" sizeKey="status" delay={0.08}>
+          <p className="font-mono2 text-[12px] md:text-[13px] leading-[2] text-white/80 break-words">
+            <span className="text-[#2fd67a]">●</span> open to work<br />
+            <span className="text-[var(--accent)] font-semibold">basis</span> Bogor, Indonesia<br />
+            <span className="text-[var(--accent)] font-semibold">respon</span> whatsapp paling cepat<br />
+            <span className="text-[var(--accent)] font-semibold">project</span> 4 aplikasi live
+          </p>
+          <div className="flex flex-wrap gap-2 mt-4">
+            <a className={`${btn} bg-[#2fd67a] text-black`} href="https://wa.me/62895803227792" target="_blank" rel="noopener">whatsapp ↗</a>
+            <a className={`${btn} bg-white/[0.08] border border-white/15`} href="https://github.com/hangxn" target="_blank" rel="noopener">github ↗</a>
+          </div>
+        </Tile>
+        </div>
           </div>
         </section>
         </div>
