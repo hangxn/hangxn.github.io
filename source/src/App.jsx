@@ -270,7 +270,7 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
       case 'matrix': setMatrix((v) => !v); print(['matrix rain: toggle 🟢 ketik lagi buat matikan']); break;
       case 'wallpaper': case 'wall': cycleWall(); print(['background polos ikut tema, tanpa gambar — lebih ringan']); break;
       case 'game': case 'snake': openApp('snake'); print(['snake dibuka 🐍']); break;
-      case 'catur': case 'chess': print(['catur ada di workspace 4 (fun) — musuhnya sulit banget ♞']); go('#fun'); break;
+      case 'catur': case 'chess': print(['catur ada di workspace 4 (fun) ♞']); go('#fun'); break;
       case 'apps': print(['aplikasi: editor · calc · music · files · snake', 'contoh: open editor']); break;
       case 'lock': setLocked(true); print(['layar dikunci 🔒']); break;
       case 'layout':
@@ -580,7 +580,7 @@ function ChessGame() {
   return (
     <div className="font-mono2" data-nodrag>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
-        <span className="font-bold" style={{ color: 'var(--accent)' }}>♞ catur vs musuh sulit banget</span>
+        <span className="font-bold" style={{ color: 'var(--accent)' }}>♞ catur</span>
         <span className="text-white/45">depth 4 · alpha-beta</span>
         <span className="ml-auto text-white/55">{matDiff > 0 ? `lu +${matDiff}` : matDiff < 0 ? `musuh +${-matDiff}` : 'materi imbang'}</span>
       </div>
