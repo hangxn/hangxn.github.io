@@ -88,3 +88,26 @@ a:active, button:active { transform:scale(.97); }
 /* v39: border jendela fokus ala Hyprland */
 .tile-item { transition: border-color .18s ease, box-shadow .22s ease; }
 .tile-item[data-focused] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 10px 34px rgba(0,0,0,.45); }
+
+/* v40: rice monochrome video — tile transparan, border 1px, gap kecil, dwindle, parallax */
+.tile-masonry { gap: 8px; }
+.tile-glass { background: color-mix(in srgb, var(--panel) 76%, transparent); backdrop-filter: blur(var(--blur,7px)); -webkit-backdrop-filter: blur(var(--blur,7px)); }
+@media (max-width:767px){ .tile-glass { background: color-mix(in srgb, var(--panel) 86%, transparent); } }
+.hypr-border::before { border-radius: 5px; padding: 1px; }
+.wall-parallax { transition: transform .34s cubic-bezier(.16,.84,.24,1), opacity .3s ease; }
+.sddm-avatar { width: 92px !important; aspect-ratio: 1 !important; border-radius: 9999px !important; border: 2px solid rgba(255,255,255,.75) !important; box-shadow: 0 14px 44px rgba(0,0,0,.65); }
+@media (min-width:768px){
+  .tile-dwindle { grid-template-columns: 1.28fr 1fr; grid-auto-flow: dense; }
+  .tile-dwindle > section:nth-child(1) { grid-row: span 2; }
+}
+
+/* v40 fix: border cuma tile fokus/klik, tile lain tanpa border */
+.tile-item { border-color: transparent !important; box-shadow: none; }
+.tile-item[data-focused] { border-color: var(--accent) !important; box-shadow: 0 0 0 1px var(--accent), 0 10px 34px rgba(0,0,0,.45); }
+.resize-handle { touch-action: none !important; }
+.sddm-avatar { align-self: center !important; margin-inline: auto; }
+
+/* v40: font hacker beda tiap tema */
+.font-mono2 { font-family: var(--font-theme, "JetBrains Mono", monospace) !important; }
+h1, h2, h3 { font-family: var(--font-theme, "JetBrains Mono", monospace); letter-spacing: -0.01em; }
+[data-theme="matrix"] .font-mono2 { font-size: 1.18em; letter-spacing: .02em; }

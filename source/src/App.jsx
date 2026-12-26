@@ -5,15 +5,15 @@ import farhanImg from './farhan-pixel.webp?inline';
 const EASE = [0.22, 0.61, 0.21, 1];
 const ARCH = 'var(--accent)';
 const THEMES = {
-  rice:    { label: 'rice-mono',  accent: '#e8e8e8', accent2: '#9a9a9a', panel: '#0a0a0a', tint: 'rgba(0,0,0,.86)', gray: 1, blob1: 'rgba(255,255,255,.10)', blob2: 'rgba(255,255,255,.06)' },
-  arch:    { label: 'arch-blue',  accent: '#1793d1', accent2: '#8b5cf6', panel: '#0d1117', tint: 'rgba(5,7,13,.72)', gray: 0, blob1: 'rgba(23,147,209,.28)', blob2: 'rgba(139,92,246,.28)' },
-  catppuccin: { label: 'catppuccin', accent: '#cba6f7', accent2: '#89b4fa', panel: '#1e1e2e', tint: 'rgba(30,30,46,.78)', gray: 0.25, blob1: 'rgba(203,166,247,.28)', blob2: 'rgba(137,180,250,.28)' },
-  gruvbox: { label: 'gruvbox',    accent: '#fabd2f', accent2: '#fb4934', panel: '#282828', tint: 'rgba(40,40,40,.80)', gray: 0.35, blob1: 'rgba(250,189,47,.24)', blob2: 'rgba(251,73,52,.24)' },
-  nord:    { label: 'nord',       accent: '#88c0d0', accent2: '#81a1c1', panel: '#2e3440', tint: 'rgba(46,52,64,.80)', gray: 0.3, blob1: 'rgba(136,192,208,.26)', blob2: 'rgba(129,161,193,.26)' },
-  tokyo:   { label: 'tokyo-night', accent: '#7aa2f7', accent2: '#bb9af7', panel: '#1a1b26', tint: 'rgba(26,27,38,.78)', gray: 0.2, blob1: 'rgba(122,162,247,.28)', blob2: 'rgba(187,154,247,.28)' },
-  dracula: { label: 'dracula',    accent: '#bd93f9', accent2: '#ff79c6', panel: '#282a36', tint: 'rgba(40,42,54,.80)', gray: 0.25, blob1: 'rgba(189,147,249,.28)', blob2: 'rgba(255,121,198,.24)' },
-  glass:   { label: 'glass',      accent: '#ffffff', accent2: '#c9d4ff', panel: 'rgba(14,16,24,.34)', tint: 'rgba(8,10,18,.30)', gray: 0, blob1: 'rgba(140,170,255,.34)', blob2: 'rgba(255,160,220,.26)', blur: '14px' },
-  matrix:  { label: 'matrix',     accent: '#00ff41', accent2: '#008f11', panel: '#031207', tint: 'rgba(0,10,2,.85)', gray: 0.9, blob1: 'rgba(0,255,65,.16)', blob2: 'rgba(0,143,17,.16)' },
+  rice:    { label: 'rice-mono', font: "'JetBrains Mono',monospace",  accent: '#f2f2f2', accent2: '#9a9a9a', panel: '#0a0a0a', tint: 'rgba(0,0,0,.58)', gray: 1, blob1: 'rgba(255,255,255,.10)', blob2: 'rgba(255,255,255,.06)' },
+  arch:    { label: 'arch-blue', font: "'Fira Code',monospace",  accent: '#1793d1', accent2: '#8b5cf6', panel: '#0d1117', tint: 'rgba(5,7,13,.72)', gray: 0, blob1: 'rgba(23,147,209,.28)', blob2: 'rgba(139,92,246,.28)' },
+  catppuccin: { label: 'catppuccin', font: "'IBM Plex Mono',monospace", accent: '#cba6f7', accent2: '#89b4fa', panel: '#1e1e2e', tint: 'rgba(30,30,46,.78)', gray: 0.25, blob1: 'rgba(203,166,247,.28)', blob2: 'rgba(137,180,250,.28)' },
+  gruvbox: { label: 'gruvbox', font: "'Space Mono',monospace",    accent: '#fabd2f', accent2: '#fb4934', panel: '#282828', tint: 'rgba(40,40,40,.80)', gray: 0.35, blob1: 'rgba(250,189,47,.24)', blob2: 'rgba(251,73,52,.24)' },
+  nord:    { label: 'nord', font: "'Ubuntu Mono',monospace",       accent: '#88c0d0', accent2: '#81a1c1', panel: '#2e3440', tint: 'rgba(46,52,64,.80)', gray: 0.3, blob1: 'rgba(136,192,208,.26)', blob2: 'rgba(129,161,193,.26)' },
+  tokyo:   { label: 'tokyo-night', font: "'Share Tech Mono',monospace", accent: '#7aa2f7', accent2: '#bb9af7', panel: '#1a1b26', tint: 'rgba(26,27,38,.78)', gray: 0.2, blob1: 'rgba(122,162,247,.28)', blob2: 'rgba(187,154,247,.28)' },
+  dracula: { label: 'dracula', font: "'Courier Prime',monospace",    accent: '#bd93f9', accent2: '#ff79c6', panel: '#282a36', tint: 'rgba(40,42,54,.80)', gray: 0.25, blob1: 'rgba(189,147,249,.28)', blob2: 'rgba(255,121,198,.24)' },
+  glass:   { label: 'glass', font: "'Space Grotesk',sans-serif",      accent: '#ffffff', accent2: '#c9d4ff', panel: 'rgba(14,16,24,.34)', tint: 'rgba(8,10,18,.30)', gray: 0, blob1: 'rgba(140,170,255,.34)', blob2: 'rgba(255,160,220,.26)', blur: '14px' },
+  matrix:  { label: 'matrix', font: "'VT323',monospace",     accent: '#00ff41', accent2: '#008f11', panel: '#031207', tint: 'rgba(0,10,2,.85)', gray: 0.9, blob1: 'rgba(0,255,65,.16)', blob2: 'rgba(0,143,17,.16)' },
 };
 const THEME_KEYS = Object.keys(THEMES);
 const WALLPAPERS = [
@@ -86,20 +86,25 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
   const cycleSize = () => {
     const next = size === 'S' ? 'M' : size === 'M' ? 'L' : 'S';
     setSize(next);
+    const presetH = next === 'S' ? 240 : next === 'L' ? 540 : null;
+    setTileH(presetH);
+    try { const allH = JSON.parse(localStorage.getItem('hangxn-tile-heights') || '{}'); if (presetH) allH[sKey] = presetH; else delete allH[sKey]; localStorage.setItem('hangxn-tile-heights', JSON.stringify(allH)); } catch {}
     try { const all = JSON.parse(localStorage.getItem('hangxn-tile-sizes') || '{}'); all[sKey] = next; localStorage.setItem('hangxn-tile-sizes', JSON.stringify(all)); } catch {}
   };
   const startTileResize = (e) => {
     e.preventDefault(); e.stopPropagation();
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
     const startY = e.clientY;
     const el = e.currentTarget.closest('section');
     const startH = tileH || el?.offsetHeight || 240;
-    const move = (ev) => setTileH(Math.max(120, Math.min(900, startH + ev.clientY - startY)));
-    const up = (ev) => {
-      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
-      const h = Math.max(120, Math.min(900, startH + ev.clientY - startY));
-      try { const all = JSON.parse(localStorage.getItem('hangxn-tile-heights') || '{}'); all[sKey] = h; localStorage.setItem('hangxn-tile-heights', JSON.stringify(all)); } catch {}
+    let lastH = startH;
+    const save = (h) => { try { const all = JSON.parse(localStorage.getItem('hangxn-tile-heights') || '{}'); all[sKey] = h; localStorage.setItem('hangxn-tile-heights', JSON.stringify(all)); } catch {} };
+    const move = (ev) => { lastH = Math.max(120, Math.min(900, startH + ev.clientY - startY)); setTileH(lastH); save(lastH); };
+    const up = () => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      save(lastH);
     };
-    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   };
   const [focused, setFocused] = useState(() => { try { return (localStorage.getItem('hangxn-focused-tile') || (active ? sKey : '')) === sKey; } catch { return active; } });
   useEffect(() => {
@@ -120,15 +125,15 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
     if (el && el.dataset.dragGroup === dragGroup && el.dataset.dragKey !== dragKey) onDrop(dragGroup, dragKey, el.dataset.dragKey);
   };
   return (
-    <motion.section id={id} layout onPointerDownCapture={focusTile} onFocusCapture={focusTile} data-focused={focused || undefined} style={{ ...style, ...(win === 'normal' && tileH ? { '--tile-h': tileH + 'px' } : {}) }} data-drag-group={dragGroup} data-drag-key={dragKey} data-tile-size={size}
+    <motion.section id={id} layout onPointerDownCapture={focusTile} onFocusCapture={focusTile} data-focused={focused || undefined} style={{ ...style, ...(win === 'normal' && tileH ? { '--tile-h': tileH + 'px', height: tileH + 'px', minHeight: tileH + 'px' } : {}) }} data-drag-group={dragGroup} data-drag-key={dragKey} data-tile-size={size}
       drag={!!onDrop && win === 'normal'} dragListener={false} dragControls={controls}
       dragMomentum={false} dragElastic={0.12} dragSnapToOrigin onDragEnd={onDragEnd}
       whileDrag={{ scale: 1.02, zIndex: 60, boxShadow: '0 34px 80px rgba(0,0,0,.7)' }}
       initial={{ opacity: 0, y: 16, scale: 0.99 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} whileHover={{ y: -3 }}
       viewport={{ once: true, margin: '-4% 0px' }}
       transition={{ type: 'spring', stiffness: 300, damping: 30, mass: 0.7, delay: delay * 0.35 }}
-      className={`${win === 'max' ? 'fixed inset-x-2 bottom-2 top-14 md:inset-x-4 md:bottom-4 z-[180] overflow-y-auto' : `relative overflow-hidden ${TILE_SPAN[size] || TILE_SPAN.M}`} rounded-[8px] bg-[var(--panel)]/95 backdrop-blur-[var(--blur)] border border-white/10 scroll-mt-20 min-w-0 ${focused || win === 'max' ? 'hypr-border' : ''} ${className}`}>
-      <div data-nodrag={onDrop ? true : undefined} className={`flex items-center gap-1.5 px-3 py-2 bg-white/[0.04] border-b border-white/[0.07] ${onDrop ? 'cursor-grab active:cursor-grabbing touch-none select-none' : ''}`}
+      className={`${win === 'max' ? 'fixed inset-x-2 bottom-2 top-14 md:inset-x-4 md:bottom-4 z-[180] overflow-y-auto' : `relative overflow-hidden ${TILE_SPAN[size] || TILE_SPAN.M}`} tile-glass rounded-[4px] border border-white/[0.16] scroll-mt-20 min-w-0 ${focused || win === 'max' ? 'hypr-border' : ''} ${className}`}>
+      <div data-nodrag={onDrop ? true : undefined} className={`flex items-center gap-1.5 px-3 py-2 bg-white/[0.03] border-b border-white/[0.08] ${onDrop ? 'cursor-grab active:cursor-grabbing touch-none select-none' : ''}`}
         onPointerDown={(e) => { if (onDrop) { e.stopPropagation(); if (!e.target.closest('button')) controls.start(e); } }}>
         <span className="hidden sm:block w-2.5 h-2.5 rounded-full shrink-0" style={{ background: focused ? 'var(--accent)' : '#3a4152' }} />
         <span className={`font-mono2 text-[11.5px] md:text-[12.5px] truncate min-w-0 ${focused ? 'text-white font-semibold' : 'text-white/70'}`}>{title}</span>
@@ -150,9 +155,7 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
       {win === 'normal' && (
         <span data-nodrag role="separator" aria-label={`Tarik untuk atur tinggi jendela ${title}`} title="tarik: atur tinggi jendela"
           onPointerDown={startTileResize}
-          className="absolute bottom-0 right-0 w-7 h-7 cursor-nwse-resize touch-none z-10 opacity-50 hover:opacity-100">
-          <span className="absolute bottom-[5px] right-[5px] block w-3.5 h-3.5 border-r-2 border-b-2 border-white/60 rounded-br-[5px]" />
-        </span>
+          className="resize-handle absolute bottom-0 right-0 w-12 h-12 cursor-nwse-resize z-20" />
       )}
     </motion.section>
   );
@@ -171,43 +174,30 @@ function Counter({ to, suffix = '' }) {
 }
 
 function CavaClock() {
-  const [bars, setBars] = useState(() => Array.from({ length: 28 }, () => 20));
+  const [bars, setBars] = useState(() => Array.from({ length: 40 }, () => 20));
   const [now, setNow] = useState('--:--');
   useEffect(() => {
     const t = setInterval(() => {
-      setBars(Array.from({ length: 28 }, (_, i) => 12 + Math.abs(Math.sin(Date.now() / 380 + i * 0.55)) * 78 * (0.5 + Math.random() * 0.6)));
+      setBars(Array.from({ length: 40 }, (_, i) => 12 + Math.abs(Math.sin(Date.now() / 380 + i * 0.55)) * 78 * (0.5 + Math.random() * 0.6)));
       setNow(new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).replace('.', ':'));
     }, 140);
     return () => clearInterval(t);
   }, []);
   return (
     <div className="flex flex-col items-start gap-3">
-      <div className="flex items-end gap-[2px] h-[56px] max-w-full overflow-hidden" aria-hidden="true">
-        {bars.map((h, i) => <span key={i} className="w-[4px] md:w-[6px] rounded-sm shrink-0 transition-all duration-150" style={{ height: `${Math.min(100, h)}%`, background: 'var(--accent)', opacity: 0.35 + (h / 140) }} />)}
+      <div className="flex items-end gap-[3px] h-[118px] md:h-[150px] w-full overflow-hidden" aria-hidden="true">
+        {bars.map((h, i) => <span key={i} className="flex-1 min-w-[3px] rounded-t-[2px] transition-all duration-150" style={{ height: `${Math.min(100, h)}%`, background: 'var(--accent)', opacity: 0.35 + (h / 140) }} />)}
       </div>
       <div>
         <p className="font-mono2 font-extrabold text-[24px] md:text-[30px] md:text-[52px] leading-none tabular-nums">{now}</p>
-        <p className="font-mono2 text-[12px] text-white/45 mt-1">bogor · wib · cava</p>
+        <p className="font-mono2 text-[12px] text-white/45 mt-1">bogor · wib · cava — chiptune-loop.mp3 · mpd</p>
       </div>
     </div>
   );
 }
 
 function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openApp, setLocked, setLayout }) {
-  const [lines, setLines] = useState([
-    { t: 'out', s: 'farhan@arch — kitty · ketik "help"' },
-    { t: 'gap', s: '' },
-    { t: 'in', s: 'ls ~/projects' },
-    { t: 'out', s: 'gebukara/   lintara/' },
-    { t: 'out', s: 'indxgams/   trendara/' },
-    { t: 'gap', s: '' },
-    { t: 'in', s: 'cat status.txt' },
-    { t: 'out', s: 'bogor · lagi cari kerja / project' },
-    { t: 'out', s: '4 project live' },
-    { t: 'gap', s: '' },
-    { t: 'out', s: 'tips: drag header tile buat tukar posisi,' },
-    { t: 'out', s: 'atau pakai tombol ⇅ pindah' },
-  ]);
+  const [lines, setLines] = useState([{ t: 'out', s: 'farhan@arch — kitty · ketik "help"' }]);
   const [input, setInput] = useState('');
   const [hist, setHist] = useState([]);
   const [hIdx, setHIdx] = useState(-1);
@@ -302,12 +292,12 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
         {lines.map((l, i) => (
           <p key={i} className={l.t === 'gap' ? 'h-3' : 'whitespace-pre-wrap break-words'}>
             {l.t === 'in'
-              ? <><span className="text-[var(--accent)] font-semibold">farhan@arch</span><span className="text-white/50"> ~ </span><span className="text-[#7ef0b2]">❯</span> <span className="text-white">{l.s}</span></>
+              ? <><span className="text-[var(--accent)] font-semibold">farhan@arch</span><span className="text-white/50"> ~ </span><span className="text-[var(--accent)]">❯</span> <span className="text-white">{l.s}</span></>
               : <span className="text-white/90">{l.s}</span>}
           </p>
         ))}
         <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); run(input); setInput(''); }}>
-          <span className="shrink-0 flex items-center gap-1.5 bg-white/[0.08] rounded-full px-2.5 py-[3px] text-[12px]"><span className="text-[var(--accent)] font-semibold">farhan</span><span className="text-white/40">~</span><span className="text-white/50 hidden sm:inline">◷ {new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })}</span></span><span className="text-[#7ef0b2] shrink-0">❯</span>
+          <span className="shrink-0 flex items-center gap-1.5 bg-white/[0.08] rounded-full px-2.5 py-[3px] text-[12px]"><span className="text-[var(--accent)] font-semibold">farhan</span><span className="text-white/40">~</span><span className="text-white/50 hidden sm:inline">◷ {new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })}</span></span><span className="text-[var(--accent)] shrink-0">❯</span>
           <input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'ArrowUp') { e.preventDefault(); const n = Math.min(hIdx + 1, hist.length - 1); if (hist[n]) { setHIdx(n); setInput(hist[n]); } }
@@ -316,7 +306,7 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
             aria-label="Terminal — ketik perintah, misalnya help"
             placeholder='ketik "help"'
             autoCapitalize="none" autoCorrect="off" spellCheck="false"
-            className="flex-1 min-w-0 bg-transparent outline-none text-white placeholder:text-white/30 caret-[#7ef0b2]" />
+            className="flex-1 min-w-0 bg-transparent outline-none text-white placeholder:text-white/30 caret-white" />
         </form>
       </div>
       <div className="flex flex-wrap gap-2 mt-auto pt-4">
@@ -642,36 +632,88 @@ function MIcon({ name, size = 22 }) {
   );
 }
 
-function BootScreen({ done }) {
-  const lines = [
-    '[  OK  ] Reached target Graphical Interface.',
-    '[  OK  ] Started Hyprland compositor.',
-    '[  OK  ] Mounted /home/farhan.',
-    'Arch Linux 6.12.1-arch1-1 (tty1)',
-    'farhan login: farhan',
-    'Welcome to farhan@arch — btw i use arch.',
-  ];
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setN((v) => {
-      if (v >= lines.length) { clearInterval(t); setTimeout(done, 420); return v; }
-      return v + 1;
-    }), 190);
-    return () => clearInterval(t);
-  }, []);
+function Sddm({ done, wallImg, lockMode = false }) {
+  const [pw, setPw] = useState('');
+  const [err, setErr] = useState('');
+  const [shake, setShake] = useState(0);
+  const [ok, setOk] = useState(false);
+  const [now, setNow] = useState(new Date());
+  const [session, setSession] = useState('Hyprland');
+  const [powerMsg, setPowerMsg] = useState('');
+  useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
+  const check = (v) => { let h = 5381; for (const c of v) h = ((h * 33) + c.charCodeAt(0)) % 4294967296; return h === 2079934835; };
+  const submit = (e) => {
+    e.preventDefault();
+    if (check(pw.trim())) {
+      setOk(true); setErr('');
+      try { sessionStorage.setItem('farhan-sddm', '1'); } catch {}
+      setTimeout(() => done(false), 650);
+    } else {
+      setErr('sandi salah, coba lagi'); setPw(''); setShake((v) => v + 1);
+    }
+  };
+  const guest = () => { try { sessionStorage.setItem('farhan-sddm', 'guest'); } catch {} done(true); };
+  const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).replace('.', ':');
+  const tgl = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' });
   return (
-    <motion.div exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: EASE }}
-      onClick={done}
-      className="fixed inset-0 z-[300] bg-black flex items-center justify-center px-6 cursor-pointer">
-      <div className="font-mono2 text-[13px] md:text-[14px] leading-[2] text-white/85 w-full max-w-[560px]">
-        <p className="text-[26px] font-extrabold mb-5" style={{ color: 'var(--accent, #e8e8e8)' }}>▲ arch</p>
-        {lines.slice(0, n).map((l) => <p key={l}>{l}</p>)}
-        <p className="text-white/35 mt-6 text-[12px]">klik buat skip</p>
+    <motion.div exit={{ opacity: 0, scale: 1.04 }} transition={{ duration: 0.35, ease: EASE }}
+      className="fixed inset-0 z-[400] overflow-hidden bg-black text-white font-mono2" role="dialog" aria-label="SDDM login Arch Linux">
+      <img src={wallImg} alt="" className="absolute inset-0 h-full w-full object-cover grayscale opacity-70 scale-105" />
+      <div className="absolute inset-0 bg-black/55" />
+      <div className="relative z-10 flex items-center justify-between px-4 md:px-6 h-9 text-[11.5px] text-white/75 bg-black/35 backdrop-blur-md border-b border-white/10">
+        <label className="flex items-center gap-2">sesi
+          <select value={session} onChange={(e) => setSession(e.target.value)} aria-label="Pilih sesi desktop"
+            className="bg-white/10 border border-white/20 rounded px-2 py-[2px] text-white outline-none">
+            <option className="text-black">Hyprland</option>
+            <option className="text-black">Hyprland (uwsm)</option>
+          </select>
+        </label>
+        <span className="hidden sm:block absolute left-1/2 -translate-x-1/2 tabular-nums">{jam} · bogor</span>
+        <span className="flex items-center gap-3">
+          <span aria-hidden="true">⌁</span><span aria-hidden="true">▰ 94%</span>
+          <button type="button" aria-label="Sleep" title="sleep" onClick={() => setPowerMsg('sleep: nggak usah, portofolionya lagi dibuka')}
+            className="hover:text-white text-white/70">☾</button>
+          <button type="button" aria-label="Restart" title="restart" onClick={() => setPowerMsg('restart: sabar, ini cuma portofolio')}
+            className="hover:text-white text-white/70">↻</button>
+          <button type="button" aria-label="Power off" title="power off" onClick={() => setPowerMsg('power off: jangan, nanti nggak bisa lihat project')}
+            className="hover:text-white text-white/70">⏻</button>
+        </span>
+      </div>
+      <div className="relative z-10 flex flex-col items-center justify-center px-6" style={{ height: 'calc(100dvh - 36px)' }}>
+        <p className="text-[54px] md:text-[72px] font-extrabold leading-none tabular-nums drop-shadow-[0_4px_24px_rgba(0,0,0,.8)]">{jam}</p>
+        <p className="text-white/70 text-[12.5px] md:text-[13.5px] mt-2 capitalize">{tgl}</p>
+        <motion.div key={shake} animate={shake ? { x: [0, -10, 10, -7, 7, 0] } : { x: 0 }} transition={{ duration: 0.4 }}
+          className="mt-9 flex flex-col items-center w-full max-w-[320px]">
+          <span className="portrait-tint-wrap sddm-avatar self-center">
+            <img src={farhanImg} alt="Foto Farhan" width="480" height="640" />
+            <span aria-hidden="true" className="portrait-tint" />
+          </span>
+          <p className="text-[22px] font-bold mt-4">Farhan</p>
+          <p className="text-[11px] tracking-[2px] text-white/55 mt-0.5">MUHAMAD FARHANUDIN · farhan@arch</p>
+          <form onSubmit={submit} className="w-full mt-6">
+            <div className={`flex items-center gap-2 rounded-full border bg-black/55 backdrop-blur-md pl-5 pr-1.5 py-1.5 transition-colors ${err ? 'border-red-400/80' : 'border-white/35 focus-within:border-white'}`}>
+              <input type="password" value={pw} autoFocus autoComplete="current-password"
+                onChange={(e) => { setPw(e.target.value); setErr(''); }}
+                aria-label="Sandi Farhan" placeholder="sandi"
+                className="flex-1 min-w-0 bg-transparent outline-none text-[15px] placeholder:text-white/45 caret-white" />
+              <button type="submit" aria-label="Login"
+                className="shrink-0 w-9 h-9 rounded-full bg-white text-black font-bold hover:scale-105 transition-transform">→</button>
+            </div>
+            <p aria-live="polite" className={`text-center text-[12px] mt-3 h-4 ${ok ? 'text-white' : 'text-red-300'}`}>
+              {ok ? `selamat datang, Farhan — masuk ${session}…` : err}
+            </p>
+          </form>
+          <button type="button" onClick={guest}
+            className="mt-2 text-[12.5px] text-white/65 underline underline-offset-4 hover:text-white">
+            {lockMode ? 'buka sebagai tamu' : 'masuk sebagai tamu'}
+          </button>
+          <p aria-live="polite" className="text-[11.5px] text-white/50 mt-3 h-4 text-center">{powerMsg}</p>
+        </motion.div>
+        <p className="absolute bottom-5 left-0 right-0 text-center text-[11px] text-white/45">▲ arch linux · sddm · {session.toLowerCase()}</p>
       </div>
     </motion.div>
   );
 }
-
 
 function Pipes() {
   const ref = useRef(null);
@@ -684,7 +726,7 @@ function Pipes() {
     ctx.fillStyle = 'rgba(0,0,0,.92)'; ctx.fillRect(0, 0, W, H);
     const accent = getComputedStyle(cv).getPropertyValue('--accent').trim() || '#e8e8e8';
     const accent2 = getComputedStyle(cv).getPropertyValue('--accent2').trim() || '#9a9a9a';
-    const cols = [accent, accent2, '#2fd67a', '#ffc93a', '#ff5d3a', '#06b6d4'];
+    const cols = [accent, accent2, '#d9d9d9', '#8a8a8a', '#f5f5f5', '#5c5c5c'];
     const cell = 28;
     const pipes = Array.from({ length: 5 }, (_, i) => ({
       x: Math.floor(Math.random() * (W / cell)) * cell, y: Math.floor(Math.random() * (H / cell)) * cell,
@@ -821,7 +863,7 @@ export default function App() {
   const [matrix, setMatrix] = useState(false);
   const [wall, setWall] = useState(0);
   const [customAccent, setCustomAccent] = useState(null);
-  const [booted, setBooted] = useState(() => { try { return new URLSearchParams(location.search).has('noboot'); } catch { return false; } });
+  const [booted, setBooted] = useState(() => { try { const q = new URLSearchParams(location.search); if (q.has('sddm')) return false; return q.has('noboot') || !!sessionStorage.getItem('farhan-sddm'); } catch { return false; } });
   const [locked, setLocked] = useState(false);
   const [orders, setOrders] = useState(() => {
     const def = { hero: ['terminal', 'fastfetch', 'halo'], project: PROJECTS.map((p) => p.name), kerja: ['pengalaman', 'keahlian', 'pendidikan'], fun: ['snake', 'cava', 'typing', 'rice'] };
@@ -930,6 +972,7 @@ export default function App() {
   const mainRef = useRef(null);
   const screenRef = useRef(null);
   const trackRef = useRef(null);
+  const wallRef = useRef(null);
   const goWs = (i) => setWs(((i % 5) + 5) % 5 + 1);
   const go = (id) => {
     const map = { '#atas': 0, '#tentang': 0, '#project': 1, '#kerja': 2, '#fun': 3, '#kontak': 4 };
@@ -961,6 +1004,8 @@ export default function App() {
       d.raf = 0;
       const tr = trackRef.current;
       if (tr) { tr.style.transition = 'none'; tr.style.transform = `translate3d(calc(${-(ws - 1) * 100}% + ${d.dx}px),0,0)`; }
+      const wl = wallRef.current;
+      if (wl) { wl.style.transition = 'none'; wl.style.transform = `translate3d(${-(ws - 1) * 22 + d.dx * 0.06}px,0,0) scale(1.09)`; }
     });
   };
   const finishPageDrag = (e, cancelled) => {
@@ -968,7 +1013,8 @@ export default function App() {
     pageDrag.current = null;
     if (d.raf) cancelAnimationFrame(d.raf);
     const tr = trackRef.current;
-    if (tr) { tr.style.transition = ''; tr.style.transform = ''; }
+    if (tr) { tr.style.transition = ''; tr.style.transform = `translate3d(${-(ws - 1) * 100}%,0,0)`; }
+    const wl = wallRef.current; if (wl) { wl.style.transition = ''; wl.style.transform = `translate3d(${-(ws - 1) * 22}px,0,0) scale(1.09)`; }
     if (!d.horiz) return;
     if (Math.abs(d.dx) > 12) suppressClick.current = Date.now();
     if (e && typeof e.clientX === 'number') d.samples.push({ x: e.clientX, t: performance.now() });
@@ -1002,11 +1048,11 @@ export default function App() {
   const btn = 'inline-block rounded-lg px-3.5 md:px-5 py-[9px] md:py-[11px] font-mono2 font-semibold text-[13px] transition-all hover:-translate-y-[2px]';
 
   return (
-    <div className="relative min-h-screen text-white font-body overflow-x-clip selection:bg-[var(--accent)] transition-colors duration-300"
-      style={{ '--accent': customAccent || th.accent, '--accent2': th.accent2, '--panel': th.panel, '--tint': th.tint, '--gray': th.gray, '--page-zoom': pageZoom }}>
+    <div data-theme={theme} className="relative min-h-screen text-white font-body overflow-x-clip selection:bg-[var(--accent)] transition-colors duration-300"
+      style={{ '--accent': customAccent || th.accent, '--accent2': th.accent2, '--panel': th.panel, '--tint': th.tint, '--gray': th.gray, '--page-zoom': pageZoom, '--blur': th.blur || '7px', '--font-theme': th.font }}>
       {/* WALLPAPER */}
       <div className="fixed inset-0 -z-10">
-        <motion.img key={wall} src={WALLPAPERS[wall][1]} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45, ease: EASE }} alt="" className="h-full w-full object-cover will-change-transform" style={{ filter: 'grayscale(var(--gray))', y: wallY, scale: wallScale }} />
+        <img key={wall} ref={wallRef} src={WALLPAPERS[wall][1]} alt="" className="wall-parallax h-full w-full object-cover will-change-transform" style={{ filter: 'grayscale(var(--gray))', transform: `translate3d(${-(ws - 1) * 22}px,0,0) scale(1.09)` }} />
         <div className="absolute inset-0" style={{ background: 'var(--tint)' }} />
         <motion.div aria-hidden="true"
           animate={{ x: [0, 80, 0], y: [0, -50, 0] }} transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
@@ -1018,7 +1064,7 @@ export default function App() {
 
       <MatrixRain on={matrix} />
       {/* WAYBAR — minimalis */}
-      <header className="fixed top-0 left-0 right-0 z-[300] flex items-center gap-3 md:gap-4 px-3 md:px-6 h-11 bg-black border-b border-white/[0.08] font-mono2 text-[12.5px]">
+      <header className="fixed top-0 left-0 right-0 z-[300] flex items-center gap-3 md:gap-4 px-3 md:px-5 h-8 bg-black/45 backdrop-blur-md border-b border-white/[0.08] font-mono2 text-[11.5px]">
         <a href="#atas" aria-label="farhan@arch" className="text-[var(--accent)] text-[15px] leading-none shrink-0">▲</a>
         <nav className="flex items-center gap-3.5" aria-label="Workspace">
           {workspaces.map(([n, href], i) => (
@@ -1048,11 +1094,11 @@ export default function App() {
           </span>
           <button type="button" onClick={() => setNotif(true)} aria-label="Notifikasi" title="notifikasi"
             className="text-white/60 hover:text-white transition-colors text-[15px] leading-none">◔</button>
-          <span className="text-white/80 font-medium tabular-nums">{clock}</span>
+          <span className="hidden md:block absolute left-1/2 -translate-x-1/2 text-white/85 font-medium tabular-nums">{clock} · bogor</span><span className="md:hidden text-white/80 font-medium tabular-nums">{clock}</span>
         </span>
       </header>
 
-      <main id="atas" ref={mainRef} onWheel={onMainWheel} onPointerDown={onPageDown} onPointerMove={onPageMove} onPointerUp={onPageUp} onPointerCancel={onPageCancel} onClickCapture={onPageClickCapture} className="ws-main relative overflow-hidden" style={{ height: 'calc(100dvh - 44px)', marginTop: 44 }}>
+      <main id="atas" ref={mainRef} onWheel={onMainWheel} onPointerDown={onPageDown} onPointerMove={onPageMove} onPointerUp={onPageUp} onPointerCancel={onPageCancel} onClickCapture={onPageClickCapture} className="ws-main relative overflow-hidden" style={{ height: 'calc(100dvh - 32px)', marginTop: 32 }}>
         <div ref={trackRef} className="ws-track flex h-full" style={{ transform: `translate3d(${-(ws - 1) * 100}%,0,0)` }}>
         <section data-ws="1" aria-label="Workspace 1 desktop" className="ws-page">
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
@@ -1069,7 +1115,7 @@ export default function App() {
           </div>
         </div>
         {/* WORKSPACE 1 — tiling hero */}
-        <div className="tile-masonry">
+        <div className="tile-masonry tile-dwindle">
           <Tile title="kitty — terminal" active style={{ order: heroOrder.indexOf('terminal') }} onSwap={() => swapHero('terminal')} dragGroup="hero" dragKey="terminal" onDrop={dropSwap}>
             <Terminal go={go} showToast={showToast} setTheme={setTheme} theme={theme} setMatrix={setMatrix} cycleWall={cycleWall} openApp={openApp} setLocked={setLocked} setLayout={setLayout} />
           </Tile>
@@ -1092,7 +1138,7 @@ export default function App() {
                   <p><span className="text-[var(--accent)] font-semibold">Shell</span> zsh · kitty</p>
                   <p><span className="text-[var(--accent)] font-semibold">Uptime</span> 1h 35m</p>
                   <p className="flex gap-1.5 mt-2" aria-hidden="true">
-                    {['#0d1117', '#ff5d3a', '#2fd67a', '#ffc93a', 'var(--accent)', 'var(--accent2)', '#06b6d4', '#ffffff'].map((c) => (
+                    {['#111111', '#3a3a3a', '#5c5c5c', '#8a8a8a', 'var(--accent)', 'var(--accent2)', '#c9c9c9', '#ffffff'].map((c) => (
                       <span key={c} className="w-4 h-4 rounded-[4px] border border-white/20" style={{ background: c }} />
                     ))}
                   </p>
@@ -1117,9 +1163,6 @@ export default function App() {
         </Tile>
         <Tile title="pipes.sh" sizeKey="pipes" delay={0.12} style={{ order: 4 }}>
           <Pipes />
-        </Tile>
-        <Tile title="tty-clock · cal" sizeKey="clockcal" delay={0.16} style={{ order: 5 }}>
-          <ClockCal />
         </Tile>
         </div>
 
@@ -1205,6 +1248,8 @@ export default function App() {
         </section>
         <section data-ws="3" aria-label="Workspace 3 kerja" className="ws-page">
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
+        <h2 className="font-mono2 font-extrabold text-[clamp(28px,5vw,52px)] leading-none mt-2"><span className="text-[var(--accent)]">~/</span>kerja</h2>
+        <p className="font-mono2 text-[12.5px] text-white/55 mt-2 mb-5">pengalaman, keahlian, dan target saya.</p>
         {/* KERJA + SKILL */}
         <div className="tile-masonry mt-3">
           <Tile id="kerja" title="cat pengalaman.log" style={{ order: orders.kerja.indexOf('pengalaman') }} onSwap={() => swapIn('kerja', 'pengalaman')} dragGroup="kerja" dragKey="pengalaman" onDrop={dropSwap}>
@@ -1235,13 +1280,6 @@ export default function App() {
                 ))}
               </ul>
             </Tile>
-            <Tile title="cat pendidikan.txt" delay={0.16} style={{ order: orders.kerja.indexOf('pendidikan') }} onSwap={() => swapIn('kerja', 'pendidikan')} dragGroup="kerja" dragKey="pendidikan" onDrop={dropSwap}>
-              <ul className="font-mono2 text-[12px] md:text-[13.5px] leading-[2] text-white/82 break-words">
-                <li><span className="text-[var(--accent)]">▸</span> SMA Negeri 1 Cipanas — IPS <span className="text-white/45">2017—2019</span></li>
-                <li><span className="text-[var(--accent)]">▸</span> sertifikat K3 Keselamatan Kerja</li>
-                <li><span className="text-[var(--accent)]">▸</span> sertifikat Microsoft Office</li>
-              </ul>
-          </Tile>
           <Tile title="journalctl -f" sizeKey="journal" delay={0.18} style={{ order: 3 }}>
             <JournalLog />
           </Tile>
@@ -1253,8 +1291,13 @@ export default function App() {
               <li><span className="text-[var(--accent)]">▸</span> arch linux · hyprland</li>
             </ul>
           </Tile>
-          <Tile title="cal · tty-clock" sizeKey="cal" delay={0.24} style={{ order: 5 }}>
-            <ClockCal />
+          <Tile title="cat target.txt" sizeKey="target" delay={0.24} style={{ order: 5 }}>
+            <ul className="font-mono2 text-[12px] md:text-[13px] leading-[2] text-white/82 break-words">
+              <li><span className="text-[var(--accent)]">▸</span> dapat kerja / project pertama di web</li>
+              <li><span className="text-[var(--accent)]">▸</span> GEBUKARA rilis versi penuh</li>
+              <li><span className="text-[var(--accent)]">▸</span> makin jago react, pelan-pelan</li>
+              <li><span className="text-[var(--accent)]">▸</span> tetap di bogor, tetap ngoprek linux</li>
+            </ul>
           </Tile>
         </div>
 
@@ -1262,6 +1305,8 @@ export default function App() {
         </section>
         <section data-ws="4" aria-label="Workspace 4 fun" className="ws-page">
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
+        <h2 className="font-mono2 font-extrabold text-[clamp(28px,5vw,52px)] leading-none mt-2"><span className="text-[var(--accent)]">~/</span>fun</h2>
+        <p className="font-mono2 text-[12.5px] text-white/55 mt-2 mb-5">main-main dulu, portofolio juga boleh seru.</p>
         {/* FUN */}
         <div id="fun" className="tile-masonry mt-3 scroll-mt-20">
           <Tile title="~/fun/snake" active style={{ order: orders.fun.indexOf('snake') }} onSwap={() => swapIn('fun', 'snake')} dragGroup="fun" dragKey="snake" onDrop={dropSwap}>
@@ -1344,6 +1389,8 @@ export default function App() {
         </section>
         <section data-ws="5" aria-label="Workspace 5 kontak" className="ws-page">
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
+        <h2 className="font-mono2 font-extrabold text-[clamp(28px,5vw,52px)] leading-none mt-2"><span className="text-[var(--accent)]">~/</span>kontak</h2>
+        <p className="font-mono2 text-[12.5px] text-white/55 mt-2 mb-5">sertifikat, pendidikan, dan cara hubungi saya.</p>
         {/* KONTAK */}
         <div className="tile-masonry mt-3">
         <Tile id="kontak" title="mutt — pesan baru" active sizeKey="kontak">
@@ -1356,11 +1403,11 @@ export default function App() {
             bisnis.farhanhgood@gmail.com
           </a>
           <div className="flex flex-wrap gap-2.5 mt-8">
-            <a className={`${btn} bg-[#2fd67a] text-black`} href="https://wa.me/62895803227792" target="_blank" rel="noopener">whatsapp ↗</a>
+            <a className={`${btn} bg-white text-black`} href="https://wa.me/62895803227792" target="_blank" rel="noopener">whatsapp ↗</a>
             <button type="button" onClick={copyEmail} className={`${btn} bg-white text-black`}>salin-email</button>
             <a className={`${btn} bg-white/[0.08] border border-white/15`} href="https://github.com/hangxn" target="_blank" rel="noopener">github/@hangxn ↗</a>
             <a className={`${btn} bg-white/[0.08] border border-white/15`} href="/assets/cv-hangxn.pdf" download>download-cv.pdf</a>
-            <button type="button" onClick={share} className={`${btn} bg-[#ffc93a] text-black`}>bagikan</button>
+            <button type="button" onClick={share} className={`${btn} bg-white/[0.14] border border-white/20`}>bagikan</button>
           </div>
           <p className="font-mono2 text-[11.5px] text-white/40 mt-8 break-words">
             © {new Date().getFullYear()} farhan · dibuat di bogor, diutak-atik terus
@@ -1374,12 +1421,47 @@ export default function App() {
             <span className="text-[var(--accent)] font-semibold">project</span> 4 aplikasi live
           </p>
           <div className="flex flex-wrap gap-2 mt-4">
-            <a className={`${btn} bg-[#2fd67a] text-black`} href="https://wa.me/62895803227792" target="_blank" rel="noopener">whatsapp ↗</a>
+            <a className={`${btn} bg-white text-black`} href="https://wa.me/62895803227792" target="_blank" rel="noopener">whatsapp ↗</a>
             <a className={`${btn} bg-white/[0.08] border border-white/15`} href="https://github.com/hangxn" target="_blank" rel="noopener">github ↗</a>
           </div>
         </Tile>
-        <Tile title="tty-clock · cal" sizeKey="calclock" delay={0.14}>
-          <CalClock />
+        <Tile title="~/sertifikat" sizeKey="sertifikat" delay={0.14}>
+          <div className="grid gap-3">
+            {[['K3', 'Keselamatan Kerja', 'sertifikat pelatihan K3'], ['MS Office', 'Microsoft Office', 'sertifikat Microsoft Office']].map(([badge, name, desc]) => (
+              <div key={name} className="flex items-center gap-4 rounded-[4px] border border-white/12 bg-white/[0.04] p-4">
+                <span className="grid place-items-center w-14 h-14 shrink-0 rounded-full border-2 border-[var(--accent)] font-mono2 font-extrabold text-[13px] text-center leading-tight">{badge}</span>
+                <span>
+                  <span className="block font-bold text-[15px] md:text-[17px]">{name}</span>
+                  <span className="block text-white/55 text-[12.5px] mt-0.5">{desc}</span>
+                </span>
+                <span aria-hidden="true" className="ml-auto text-[var(--accent)] text-[18px]">▲</span>
+              </div>
+            ))}
+          </div>
+          <p className="font-mono2 text-[11.5px] text-white/40 mt-auto pt-4">dokumen aslinya bisa saya kirim kalau dibutuhkan buat lamaran.</p>
+        </Tile>
+        <Tile title="cat pendidikan.txt" sizeKey="pendidikan" delay={0.18}>
+          <ul className="font-mono2 text-[12px] md:text-[13.5px] leading-[2.1] text-white/85 break-words">
+            <li><span className="text-[var(--accent)]">▸</span> SMA Negeri 1 Cipanas — IPS</li>
+            <li className="text-white/50 pl-4">2017—2019</li>
+            <li><span className="text-[var(--accent)]">▸</span> belajar web: otodidak, malam hari sepulang kerja</li>
+            <li><span className="text-[var(--accent)]">▸</span> bahasa: indonesia · inggris dasar</li>
+          </ul>
+        </Tile>
+        <Tile title="~/link.txt" sizeKey="link" delay={0.22}>
+          <div className="grid gap-2.5 font-mono2 text-[13px]">
+            {[['github ↗', 'https://github.com/hangxn'], ['whatsapp ↗', 'https://wa.me/62895803227792'], ['cv saya (pdf) ↓', '/assets/cv-hangxn.pdf'], ['email ↗', 'mailto:bisnis.farhanhgood@gmail.com']].map(([label, href]) => (
+              <a key={label} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener"
+                className="rounded-[4px] border border-white/12 bg-white/[0.05] px-4 py-3 font-semibold hover:bg-white/[0.12] transition-colors">{label}</a>
+            ))}
+          </div>
+        </Tile>
+        <Tile title="faq.txt" sizeKey="faq" delay={0.26}>
+          <div className="space-y-4 text-[13.5px] md:text-[14.5px] leading-[1.65]">
+            <p><strong className="font-mono2">bisa kerja remote?</strong><br /><span className="text-white/65">Bisa, basis saya di Bogor. On-site sekitar Bogor juga oke.</span></p>
+            <p><strong className="font-mono2">project apa yang bisa dibikin?</strong><br /><span className="text-white/65">Website, landing page, aplikasi web kecil, game browser. Empat contohnya ada di workspace 2.</span></p>
+            <p><strong className="font-mono2">balas chat berapa lama?</strong><br /><span className="text-white/65">WhatsApp paling cepat, biasanya hari yang sama.</span></p>
+          </div>
         </Tile>
         </div>
           </div>
@@ -1389,19 +1471,9 @@ export default function App() {
 
 
 
-      <AnimatePresence>{!booted && <BootScreen done={() => setBooted(true)} />}</AnimatePresence>
+      <AnimatePresence>{!booted && <Sddm wallImg={WALLPAPERS[wall][1]} done={() => setBooted(true)} />}</AnimatePresence>
       <AnimatePresence>
-        {locked && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            transition={{ duration: 0.3, ease: EASE }}
-            className="fixed inset-0 z-[290] bg-black/55 backdrop-blur-[var(--blur)] flex flex-col items-center justify-center px-6 text-center">
-            <p className="font-mono2 text-[56px] font-extrabold tabular-nums">{clock}</p>
-            <p className="font-mono2 text-white/60 mt-1">farhan@arch · terkunci</p>
-            <button type="button" onClick={() => setLocked(false)}
-              className="mt-8 rounded-full px-7 py-3 font-mono2 font-semibold text-black hover:-translate-y-[2px]"
-              style={{ background: 'var(--accent)' }}>🔓 buka kunci</button>
-          </motion.div>
-        )}
+        {locked && <Sddm lockMode wallImg={WALLPAPERS[wall][1]} done={() => setLocked(false)} />}
       </AnimatePresence>
 
       {/* FIREFLIES */}
@@ -1476,7 +1548,7 @@ export default function App() {
 
       {/* DOCK MOBILE */}
       <nav aria-label="Navigasi bawah" className="md:hidden fixed bottom-3 left-3 right-3 z-[110] flex justify-around rounded-[16px] bg-[var(--panel)]/90 backdrop-blur-[var(--blur)] border border-white/10 py-2 font-mono2">
-        {[['⌂', 'home', '#atas', 1], ['◉', 'tentang', '#tentang', 2], ['▦', 'project', '#project', 3], ['▤', 'kerja', '#kerja', 4], ['✉', 'kontak', '#kontak', 5]].map(([icon, label, href, n]) => (
+        {[['⌂', 'home', '#atas', 1], ['▦', 'project', '#project', 2], ['▤', 'kerja', '#kerja', 3], ['◉', 'fun', '#fun', 4], ['✉', 'kontak', '#kontak', 5]].map(([icon, label, href, n]) => (
           <button key={label} type="button" onClick={() => { setWs(n); go(href); }}
             className={`flex flex-col items-center gap-[2px] px-3 py-1 rounded-[10px] transition-colors ${ws === n ? 'text-white' : 'text-white/45'}`}>
             <span className="text-[19px] leading-none" style={ws === n ? { color: 'var(--accent)' } : undefined}>{icon}</span>
