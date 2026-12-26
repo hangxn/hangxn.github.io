@@ -478,12 +478,27 @@ function FilesApp({ openApp }) {
 }
 
 const APPS = {
-  editor: { title: 'nvim — catatan.txt', icon: '📝', w: 460 },
-  calc: { title: 'kalkulator', icon: '🧮', w: 320 },
-  music: { title: 'mpd — musik', icon: '♪', w: 320 },
-  files: { title: 'thunar — ~/hangxn', icon: '📁', w: 360 },
-  snake: { title: '~/fun/snake', icon: '🐍', w: 440 },
+  editor: { title: 'nvim — catatan.txt', icon: 'edit', w: 460 },
+  calc: { title: 'kalkulator', icon: 'calculate', w: 320 },
+  music: { title: 'mpd — musik', icon: 'music', w: 320 },
+  files: { title: 'thunar — ~/hangxn', icon: 'folder', w: 360 },
+  snake: { title: '~/fun/snake', icon: 'game', w: 440 },
 };
+const ICON_PATHS = {
+  edit: 'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
+  calculate: 'M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14H7v-2h3v2zm0-4H7v-2h3v2zm0-4H7V7h3v2zm7 8h-3v-2h3v2zm0-4h-3v-2h3v2zm0-4h-3V7h3v2z',
+  music: 'M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z',
+  folder: 'M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z',
+  game: 'M21.58 16.09l-1.09-7.66C20.21 6.46 18.52 5 16.53 5H7.47C5.48 5 3.79 6.46 3.51 8.43l-1.09 7.66C2.2 17.63 3.39 19 4.94 19c.68 0 1.32-.27 1.8-.75L9 16h6l2.25 2.25c.48.48 1.13.75 1.8.75 1.56 0 2.75-1.37 2.53-2.91zM11 11H9v2H8v-2H6v-1h2V8h1v2h2v1zm4-1c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm2 3c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z',
+  lock: 'M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z',
+};
+function MIcon({ name, size = 22 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0 transition-[fill] duration-500" style={{ fill: 'var(--accent)' }}>
+      <path d={ICON_PATHS[name]} />
+    </svg>
+  );
+}
 
 function BootScreen({ done }) {
   const lines = [
@@ -548,6 +563,8 @@ export default function App() {
   });
   const heroOrder = orders.hero;
   const swapHero = (key) => swapIn('hero', key);
+  const [pageZoom, setPageZoom] = useState(() => { try { return +localStorage.getItem('hangxn-zoom') || 1; } catch { return 1; } });
+  const setZoom = (z) => { setPageZoom(z); try { localStorage.setItem('hangxn-zoom', z); } catch {} };
   const [layout, setLayoutState] = useState(() => { try { return localStorage.getItem('hangxn-layout') || 'tiling'; } catch { return 'tiling'; } });
   const setLayout = (v) => { setLayoutState(v); try { localStorage.setItem('hangxn-layout', v); } catch {} };
   const LAYOUTS = { tiling: 1240, fokus: 860, lebar: 1560 };
@@ -623,7 +640,7 @@ export default function App() {
   const mainRef = useRef(null);
   const screenRef = useRef(null);
   const trackRef = useRef(null);
-  const goWs = (i) => setWs(Math.max(0, Math.min(4, i)) + 1);
+  const goWs = (i) => setWs(((i % 5) + 5) % 5 + 1);
   const go = (id) => {
     const map = { '#atas': 0, '#tentang': 0, '#project': 1, '#kerja': 2, '#fun': 3, '#kontak': 4 };
     if (id in map) goWs(map[id]);
@@ -658,7 +675,7 @@ export default function App() {
     const now = Date.now();
     if (now - wheelLock.current < 650) return;
     wheelLock.current = now;
-    goWs(Math.max(0, Math.min(4, ws - 1 + (e.deltaY > 0 ? 1 : -1))));
+    goWs(ws - 1 + (e.deltaY > 0 ? 1 : -1));
   };
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 26, mass: 0.4 });
@@ -669,7 +686,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen text-white font-body overflow-x-clip selection:bg-[var(--accent)] transition-colors duration-700"
-      style={{ '--accent': customAccent || th.accent, '--accent2': th.accent2, '--panel': th.panel, '--tint': th.tint, '--gray': th.gray }}>
+      style={{ '--accent': customAccent || th.accent, '--accent2': th.accent2, '--panel': th.panel, '--tint': th.tint, '--gray': th.gray, '--page-zoom': pageZoom }}>
       {/* WALLPAPER */}
       <div className="fixed inset-0 -z-10">
         <motion.img key={wall} src={WALLPAPERS[wall][1]} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.1, ease: EASE }} alt="" className="h-full w-full object-cover will-change-transform" style={{ filter: 'grayscale(var(--gray))', y: wallY, scale: wallScale }} />
@@ -945,16 +962,26 @@ export default function App() {
                   </button>
                 ))}
               </div>
+              <div className="flex flex-wrap items-center gap-2.5 mt-4 font-mono2 text-[13px]">
+                <span className="text-white/45">ukuran page:</span>
+                {[['kecil', 0.85], ['sedang', 1], ['besar', 1.15]].map(([label, z]) => (
+                  <button key={label} type="button" onClick={() => { setZoom(z); showToast(`ukuran page: ${label}`); }}
+                    className={`rounded-lg px-4 py-2.5 font-semibold border hover:-translate-y-[2px] ${pageZoom === z ? 'text-black border-transparent' : 'bg-white/[0.08] border-white/15'}`}
+                    style={pageZoom === z ? { background: 'var(--accent)' } : undefined}>
+                    {label}
+                  </button>
+                ))}
+              </div>
               <div className="flex flex-wrap gap-2.5 mt-4 font-mono2 text-[13px]">
                 {Object.entries(APPS).map(([id, a]) => (
                   <button key={id} type="button" onClick={() => openApp(id)}
                     className="rounded-lg px-4 py-2.5 font-semibold bg-white/[0.08] border border-white/15 hover:-translate-y-[2px]">
-                    {a.icon} {id}
+                    <MIcon name={a.icon} size={18} /> {id}
                   </button>
                 ))}
                 <button type="button" onClick={() => setLocked(true)}
                   className="rounded-lg px-4 py-2.5 font-semibold bg-white/[0.08] border border-white/15 hover:-translate-y-[2px]">
-                  🔒 lock
+                  <MIcon name="lock" size={18} /> lock
                 </button>
               </div>
               <p className="font-mono2 text-[12px] text-white/45 mt-4 leading-[1.8]">
@@ -1035,7 +1062,7 @@ export default function App() {
           className="fixed left-3 right-3 sm:left-auto sm:right-auto top-[64px] rounded-[14px] bg-[var(--panel)]/92 backdrop-blur-[var(--blur)] border border-white/15 shadow-[0_36px_90px_rgba(0,0,0,.65)] overflow-hidden hypr-border"
           style={{ zIndex: w.z, width: `min(94vw, ${w.w || APPS[w.id].w}px)`, height: w.h ? `${w.h}px` : undefined, left: undefined, marginLeft: `min(${w.x}px, 3vw)`, marginTop: w.y - 64, transformOrigin: '50% 100%' }}>
           <div className="flex items-center gap-2 px-4 py-2.5 bg-white/[0.05] border-b border-white/[0.08] cursor-grab active:cursor-grabbing">
-            <span className="font-mono2 text-[12.5px] text-white/80">{APPS[w.id].icon} {APPS[w.id].title}</span>
+            <span className="font-mono2 text-[12.5px] text-white/80 flex items-center gap-2"><MIcon name={APPS[w.id].icon} size={16} /> {APPS[w.id].title}</span>
             <span className="ml-auto flex gap-1.5">
               <button type="button" aria-label="Minimize" onClick={() => minApp(w.id)}
                 className="w-6 h-6 rounded-md bg-white/[0.08] hover:bg-white/20 text-[12px]">–</button>
@@ -1067,7 +1094,7 @@ export default function App() {
             whileHover={{ scale: 1.22, y: -6 }} whileTap={{ scale: 0.92 }}
             transition={{ type: 'spring', stiffness: 380, damping: 16 }}
             className="relative w-11 h-11 rounded-[12px] bg-white/[0.07] text-[19px] flex items-center justify-center">
-            {a.icon}
+            <MIcon name={a.icon} size={24} />
             {wins.some((w) => w.id === id) && (
               <span className="absolute -bottom-[5px] left-1/2 -translate-x-1/2 w-1 h-1 rounded-full" style={{ background: 'var(--accent)' }} />
             )}

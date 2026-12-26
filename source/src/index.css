@@ -60,5 +60,7 @@ a:active, button:active { transform:scale(.97); }
 
 .ws-main, .ws-page, .ws-main * { touch-action: pan-y; }
 
-.ws-track { transition: transform .58s cubic-bezier(.22,.9,.24,1); will-change: transform; }
+.ws-track { transition: transform .72s cubic-bezier(.16,.84,.24,1); will-change: transform; }
 .ws-page { flex: 0 0 100%; }
+
+.ws-inner { zoom: var(--page-zoom, 1); }
