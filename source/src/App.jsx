@@ -75,22 +75,29 @@ const ARCH_LOGO = [
 ].join('\n');
 
 function Tile({ title, children, className = '', delay = 0, id, active = false, style, onSwap }) {
+  const [win, setWin] = useState('normal');
   return (
     <motion.section id={id} layout style={style}
       initial={{ opacity: 0, y: 36, scale: 0.98 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} whileHover={{ y: -3 }}
       viewport={{ once: true, margin: '-4% 0px' }}
       transition={{ type: 'spring', stiffness: 82, damping: 18, mass: 0.9, delay }}
-      className={`relative rounded-[14px] bg-[var(--panel)]/85 backdrop-blur-[var(--blur)] border border-white/10 overflow-hidden scroll-mt-20 ${active ? 'hypr-border' : ''} ${className}`}>
+      className={`${win === 'max' ? 'fixed inset-2 md:inset-4 z-[180] overflow-y-auto' : 'relative overflow-hidden'} rounded-[14px] bg-[var(--panel)]/95 backdrop-blur-[var(--blur)] border border-white/10 scroll-mt-20 ${active || win === 'max' ? 'hypr-border' : ''} ${className}`}>
       <div className="flex items-center gap-2 px-4 py-2.5 bg-white/[0.04] border-b border-white/[0.07]">
         <span className="w-2.5 h-2.5 rounded-full" style={{ background: active ? ARCH : '#3a4152' }} />
         <span className="font-mono2 text-[12.5px] text-white/70">{title}</span>
         <span className="ml-auto flex items-center gap-2">
           {onSwap && <button type="button" onClick={onSwap} aria-label={`Pindah posisi ${title}`} title="tukar posisi tile"
             className="font-mono2 text-[12px] text-white/45 hover:text-white bg-white/[0.06] hover:bg-white/[0.14] rounded-md px-2 py-[2px] transition-colors">⇅ pindah</button>}
-          <span className="font-mono2 text-[11px] text-white/30">hyprland</span>
+          <button type="button" aria-label={`Minimize ${title}`} title="minimize"
+            onClick={() => setWin(win === 'min' ? 'normal' : 'min')}
+            className="w-6 h-6 rounded-md bg-white/[0.06] hover:bg-white/[0.16] text-white/70 text-[13px] leading-none transition-colors">–</button>
+          <button type="button" aria-label={`Maximize ${title}`} title={win === 'max' ? 'kembalikan' : 'fullscreen window'}
+            onClick={() => setWin(win === 'max' ? 'normal' : 'max')}
+            className="w-6 h-6 rounded-md bg-white/[0.06] hover:bg-white/[0.16] text-white/70 text-[11px] leading-none transition-colors">{win === 'max' ? '❐' : '☐'}</button>
+          <span className="font-mono2 text-[11px] text-white/30 hidden sm:inline">hyprland</span>
         </span>
       </div>
-      <div className="p-6 md:p-7">{children}</div>
+      {win !== 'min' && <div className="p-6 md:p-7">{children}</div>}
     </motion.section>
   );
 }
@@ -544,6 +551,7 @@ export default function App() {
     try { localStorage.setItem('hangxn-theme', t); } catch { /* abaikan */ }
   };
   const th = THEMES[theme];
+  const [overview, setOverview] = useState(false);
   const [palette, setPalette] = useState(false);
   const [matrix, setMatrix] = useState(false);
   const [wall, setWall] = useState(0);
@@ -701,7 +709,7 @@ export default function App() {
 
       <MatrixRain on={matrix} />
       {/* WAYBAR — minimalis */}
-      <header className="fixed top-0 left-0 right-0 z-[100] flex items-center gap-4 px-4 md:px-6 h-11 bg-black/25 backdrop-blur-[var(--blur)] border-b border-white/[0.06] font-mono2 text-[12.5px]">
+      <header className="fixed top-0 left-0 right-0 z-[100] flex items-center gap-3 md:gap-4 px-3 md:px-6 h-11 bg-black/70 backdrop-blur-[var(--blur)] border-b border-white/[0.08] font-mono2 text-[12.5px]">
         <a href="#atas" aria-label="hangxn@arch" className="text-[var(--accent)] text-[15px] leading-none shrink-0">▲</a>
         <nav className="flex items-center gap-3.5" aria-label="Workspace">
           {workspaces.map(([n, href], i) => (
@@ -713,7 +721,11 @@ export default function App() {
             </button>
           ))}
         </nav>
-        <span className="ml-auto flex items-center gap-4 shrink-0">
+        <span className="ml-auto flex items-center gap-3 md:gap-4 shrink-0">
+          <button type="button" onClick={() => setOverview(true)} aria-label="Overview workspace" title="overview workspace"
+            className="grid grid-cols-2 gap-[2.5px] p-1.5 rounded-md hover:bg-white/[0.1] transition-colors">
+            {[0,1,2,3].map((i) => <span key={i} className="w-[5px] h-[5px] rounded-[1.5px]" style={{ background: 'var(--accent)' }} />)}
+          </button>
           <button type="button" onClick={() => setPalette(true)} aria-label="Cari / command palette"
             className="flex items-center gap-2 text-white/50 hover:text-white transition-colors">
             <span aria-hidden="true">⌕</span>
@@ -725,8 +737,6 @@ export default function App() {
           <span className="text-white/80 font-medium tabular-nums">{clock}</span>
         </span>
       </header>
-      <motion.div aria-hidden="true" style={{ scaleX: ws / 5, background: 'var(--accent)' }}
-        className="fixed top-11 left-0 right-0 h-[2px] origin-left z-[99] opacity-80" />
 
       <main id="atas" ref={mainRef} onWheel={onMainWheel} onPointerDown={onPageDown} onPointerMove={onPageMove} onPointerUp={onPageUp} onPointerLeave={onPageUp} className="ws-main relative h-[100dvh] overflow-hidden">
         <div ref={trackRef} className="ws-track flex h-full" style={{ transform: `translate3d(${-(ws - 1) * 100}%,0,0)` }}>
@@ -1117,6 +1127,29 @@ export default function App() {
           </button>
         ))}
       </nav>
+
+      {/* WORKSPACE OVERVIEW */}
+      <AnimatePresence>
+        {overview && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-[210] bg-black/70 backdrop-blur-[var(--blur)] flex flex-col items-center justify-center px-5 py-10"
+            onClick={() => setOverview(false)}>
+            <p className="font-mono2 text-[13px] text-white/60 mb-5">workspace overview — klik buat lompat</p>
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-3 w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
+              {[['1','desktop','terminal · fastfetch'],['2','project','gebukara · lintara · indxgams · trendara'],['3','kerja','pengalaman · keahlian'],['4','fun','snake · typing · rice'],['5','kontak','email · whatsapp · cv']].map(([n,label,desc],i) => (
+                <motion.button key={n} type="button" initial={{ opacity: 0, y: 24, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 24, delay: i * 0.06 }}
+                  onClick={() => { goWs(i); setOverview(false); }}
+                  className={`text-left rounded-[14px] p-4 border transition-colors ${ws === i + 1 ? 'hypr-border bg-white/[0.1]' : 'border-white/12 bg-white/[0.05] hover:bg-white/[0.1]'}`}>
+                  <span className="font-mono2 font-extrabold text-[26px]" style={{ color: 'var(--accent)' }}>{n}</span>
+                  <span className="block font-mono2 font-semibold text-[15px] mt-1">{label}</span>
+                  <span className="block text-[12px] text-white/50 mt-1 leading-relaxed">{desc}</span>
+                </motion.button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* COMMAND PALETTE (wofi) */}
       <AnimatePresence>
