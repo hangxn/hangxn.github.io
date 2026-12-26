@@ -136,7 +136,7 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
           <span className="font-mono2 text-[11px] text-white/30 hidden sm:inline">hyprland</span>
         </span>
       </div>
-      {win !== 'min' && <div className={size === 'S' ? 'p-3' : 'p-4 md:p-6'}>{children}</div>}
+      {win !== 'min' && <div className={`tile-body ${size === 'S' ? 'p-3' : 'p-4 md:p-6'}`}>{children}</div>}
       {win === 'normal' && (
         <span data-nodrag role="separator" aria-label={`Tarik untuk atur tinggi jendela ${title}`} title="tarik: atur tinggi jendela"
           onPointerDown={startTileResize}
@@ -186,6 +186,11 @@ function CavaClock() {
 function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openApp, setLocked, setLayout }) {
   const [lines, setLines] = useState([
     { t: 'out', s: 'farhan@arch — kitty. Ketik "help" · ganti tema: theme gruvbox' },
+    { t: 'in', s: 'ls ~/projects' },
+    { t: 'out', s: 'gebukara/  lintara/  indxgams/  trendara/' },
+    { t: 'in', s: 'cat status.txt' },
+    { t: 'out', s: 'bogor · lagi cari kerja / project · 4 project live' },
+    { t: 'out', s: 'tips: drag header tile buat tukar posisi, atau tombol ⇅ pindah' },
   ]);
   const [input, setInput] = useState('');
   const [hist, setHist] = useState([]);
@@ -276,8 +281,8 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
   };
 
   return (
-    <div onClick={() => inputRef.current?.focus()} className="cursor-text">
-      <div ref={boxRef} className="font-mono2 text-[11.5px] md:text-[13px] leading-[1.7] h-[86px] md:h-[128px] lg:h-[160px] overflow-y-auto pr-1 [scrollbar-width:thin]">
+    <div onClick={() => inputRef.current?.focus()} className="cursor-text flex flex-col flex-1 min-h-0">
+      <div ref={boxRef} className="font-mono2 text-[11.5px] md:text-[13px] leading-[1.7] flex-1 min-h-[86px] overflow-y-auto pr-1 [scrollbar-width:thin]">
         {lines.map((l, i) => (
           <p key={i} className="whitespace-pre-wrap break-words">
             {l.t === 'in'
@@ -298,7 +303,7 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
             className="flex-1 min-w-0 bg-transparent outline-none text-white placeholder:text-white/30 caret-[#7ef0b2]" />
         </form>
       </div>
-      <div className="flex flex-wrap gap-2 mt-4">
+      <div className="flex flex-wrap gap-2 mt-auto pt-4">
         {['help', 'neofetch', 'projects', 'theme list', 'contact'].map((c) => (
           <button key={c} type="button" onClick={() => run(c)}
             className="font-mono2 text-[11px] md:text-[12px] bg-white/[0.07] hover:bg-[var(--accent)]/30 border border-white/12 rounded-md px-2 md:px-3 py-1.5 transition-colors">
@@ -321,7 +326,7 @@ function Btop() {
     ['net', 12 + Math.round(38 * Math.abs(Math.sin(tick * 1.3)))],
   ];
   return (
-    <div className="font-mono2 text-[12.5px] space-y-2.5">
+    <div className="font-mono2 text-[12.5px] flex flex-col flex-1 gap-2.5">
       {rows.map(([name, v]) => (
         <div key={name} className="flex items-center gap-3">
           <span className="w-9 text-white/60">{name}</span>
@@ -332,11 +337,51 @@ function Btop() {
           <span className="w-11 text-right text-white/75">{v}%</span>
         </div>
       ))}
+      <div className="mt-auto pt-3 border-t border-white/[0.07] space-y-1 text-white/55">
+        {[['hyprland','4.2'],['kitty','1.8'],['firefox','12.6'],['cava','0.4'],['pipes.sh','0.1']].map(([n,v])=>(
+          <p key={n} className="flex justify-between"><span>{n}</span><span>{v}% cpu</span></p>))}
+      </div>
       <p className="text-white/40 pt-1">uptime 1h 35m · load avg 1.00 0.73 0.63 · btw i use arch</p>
     </div>
   );
 }
 
+
+function ClockCal() {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
+  const y = now.getFullYear(), m = now.getMonth(), today = now.getDate();
+  const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+  const cells = [...Array(first).fill(''), ...Array.from({ length: days }, (_, i) => i + 1)];
+  return (
+    <div className="font-mono2 flex flex-col flex-1">
+      <p className="text-[34px] md:text-[42px] font-extrabold leading-none tabular-nums">
+        {now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Jakarta' }).replaceAll('.', ':')}
+      </p>
+      <p className="text-white/45 text-[12px] mt-1.5">{now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' })} · bogor</p>
+      <div className="grid grid-cols-7 gap-1 mt-auto pt-4 text-center text-[11px]">
+        {['Mi','Se','Se','Ra','Ka','Ju','Sa'].map((d,i)=><span key={i} className="text-white/35">{d}</span>)}
+        {cells.map((d,i)=><span key={i} className={d===today?'rounded bg-[var(--accent)] text-black font-bold py-0.5':'text-white/60 py-0.5'}>{d}</span>)}
+      </div>
+    </div>
+  );
+}
+function WeatherTile() {
+  return (
+    <div className="font-mono2 flex flex-col flex-1">
+      <p className="text-[13px] text-white/60">$ curl wttr.in/Bogor</p>
+      <pre className="text-[12px] leading-[1.7] mt-3 text-white/80">{`      \\/      berawan
+   _ /"".-.    27°C
+     \\_(   ).  angin 9 km/j
+     /(___(__)  lembap 78%`}</pre>
+      <div className="mt-auto pt-4 space-y-1 text-[12px] text-white/55">
+        <p className="flex justify-between"><span>besok</span><span>hujan ringan · 26°</span></p>
+        <p className="flex justify-between"><span>lusa</span><span>cerah berawan · 28°</span></p>
+        <p className="flex justify-between"><span>minggu</span><span>hujan · 25°</span></p>
+      </div>
+    </div>
+  );
+}
 
 function Snake() {
   const N = 18;
@@ -611,6 +656,135 @@ function BootScreen({ done }) {
   );
 }
 
+
+function Pipes() {
+  const ref = useRef(null);
+  const [seed, setSeed] = useState(0);
+  useEffect(() => {
+    const cv = ref.current; if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const W = cv.width = cv.offsetWidth * 2 || 560;
+    const H = cv.height = 300;
+    ctx.fillStyle = 'rgba(0,0,0,.92)'; ctx.fillRect(0, 0, W, H);
+    const accent = getComputedStyle(cv).getPropertyValue('--accent').trim() || '#e8e8e8';
+    const accent2 = getComputedStyle(cv).getPropertyValue('--accent2').trim() || '#9a9a9a';
+    const cols = [accent, accent2, '#2fd67a', '#ffc93a', '#ff5d3a', '#06b6d4'];
+    const cell = 28;
+    const pipes = Array.from({ length: 5 }, (_, i) => ({
+      x: Math.floor(Math.random() * (W / cell)) * cell, y: Math.floor(Math.random() * (H / cell)) * cell,
+      d: i % 4, c: cols[i % cols.length],
+    }));
+    const dirs = [[cell,0],[0,cell],[-cell,0],[0,-cell]];
+    const step = () => {
+      for (const p of pipes) {
+        if (Math.random() < 0.28) p.d = (p.d + (Math.random() < 0.5 ? 1 : 3)) % 4;
+        const nx = p.x + dirs[p.d][0], ny = p.y + dirs[p.d][1];
+        ctx.strokeStyle = p.c; ctx.lineWidth = 7; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(p.x + cell/2, p.y + cell/2); ctx.lineTo(nx + cell/2, ny + cell/2); ctx.stroke();
+        p.x = (nx + W) % W; p.y = (ny + H) % H;
+        if (Math.random() < 0.012) { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0,0,W,H); }
+      }
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { for (let i=0;i<90;i++) step(); return; }
+    const t = setInterval(step, 70);
+    return () => clearInterval(t);
+  }, [seed]);
+  return (
+    <div>
+      <canvas ref={ref} aria-hidden="true" className="w-full h-[150px] rounded-[8px] border border-white/10 block" />
+      <div className="flex items-center gap-3 mt-3 font-mono2 text-[12px] text-white/50">
+        <span>pipes.sh — screensaver legendaris</span>
+        <button type="button" onClick={() => setSeed((v) => v + 1)} className="ml-auto rounded-md px-3 py-1.5 bg-white/[0.08] border border-white/15 text-white/80 hover:-translate-y-[1px]">↻ ulang</button>
+      </div>
+    </div>
+  );
+}
+
+function JournalLog() {
+  const pool = [
+    'hyprland: workspace 1 aktif', 'kitty: sesi baru dibuka', 'pacman: database sinkron',
+    'systemd: target graphical tercapai', 'dunst: notifikasi masuk', 'waybar: modul cpu diperbarui',
+    'farhan: kopi diseduh, lanjut ngoding', 'git: commit baru di portofolio',
+    'cava: visualizer jalan', 'pipewire: audio siap', 'network: wifi tersambung (bogor)',
+  ];
+  const [lines, setLines] = useState(() => pool.slice(0, 5).map((m, i) => ({ m, t: i })));
+  useEffect(() => {
+    let i = 5;
+    const t = setInterval(() => {
+      setLines((l) => [...l.slice(-5), { m: pool[i % pool.length], t: Date.now() + i }]);
+      i++;
+    }, 2600);
+    return () => clearInterval(t);
+  }, []);
+  const now = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Jakarta' }).replace(/\./g, ':');
+  return (
+    <div className="font-mono2 text-[11.5px] md:text-[12.5px] leading-[1.9]">
+      {lines.map((l) => (
+        <p key={l.t} className="whitespace-nowrap overflow-hidden text-ellipsis">
+          <span className="text-white/35">{now}</span> <span className="text-[var(--accent)]">arch</span> <span className="text-white/75">{l.m}</span>
+        </p>
+      ))}
+      <p className="text-white/40 mt-2">journalctl -f · log hidup, bukan pajangan</p>
+    </div>
+  );
+}
+
+const FORTUNES = [
+  'btw, i use arch.',
+  'sudo make me a sandwich.',
+  'It works on my machine.',
+  'rm -rf keraguan, install keberanian.',
+  'Tidak ada tempat seperti 127.0.0.1.',
+  'Commit dulu, menyesal belakangan.',
+  'Hidup itu seperti vim: susah keluar.',
+  'Kopi dulu, baru deploy.',
+];
+function Cowsay() {
+  const [i, setI] = useState(0);
+  const msg = FORTUNES[i % FORTUNES.length];
+  return (
+    <div className="font-mono2">
+      <pre aria-live="polite" className="text-[11px] md:text-[12px] leading-[1.45] text-white/85 whitespace-pre-wrap break-words">{` ${'_'.repeat(Math.min(msg.length + 2, 34))}
+< ${msg} >
+ ${'-'.repeat(Math.min(msg.length + 2, 34))}
+        \\   ^__^
+         \\  (oo)\\_______
+            (__)\\       )\\/\\
+                ||----w |
+                ||     ||`}</pre>
+      <button type="button" onClick={() => setI((v) => v + 1)}
+        className="mt-3 rounded-lg px-4 py-2 text-[12.5px] font-semibold text-black hover:-translate-y-[2px]" style={{ background: 'var(--accent)' }}>
+        $ fortune | cowsay
+      </button>
+    </div>
+  );
+}
+
+function CalClock() {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
+  const jakarta = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+  const y = jakarta.getFullYear(), m = jakarta.getMonth(), today = jakarta.getDate();
+  const first = new Date(y, m, 1).getDay();
+  const days = new Date(y, m + 1, 0).getDate();
+  const cells = [...Array(first).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
+  const monthName = jakarta.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+  const time = jakarta.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(/\./g, ':');
+  return (
+    <div className="font-mono2">
+      <p className="text-[26px] md:text-[32px] font-extrabold tabular-nums leading-none">{time} <span className="text-[13px] text-white/45 font-semibold">WIB · bogor</span></p>
+      <p className="text-[12.5px] text-white/55 mt-3 capitalize">$ cal — {monthName}</p>
+      <div className="grid grid-cols-7 gap-1 mt-2 text-center text-[11.5px] max-w-[280px]">
+        {['Mg','Sn','Sl','Rb','Km','Jm','Sb'].map((d) => <span key={d} className="text-white/40 font-bold py-1">{d}</span>)}
+        {cells.map((d, i) => (
+          <span key={i} className={`py-1 rounded ${d === today ? 'text-black font-extrabold' : 'text-white/70'}`}
+            style={d === today ? { background: 'var(--accent)' } : undefined}>{d || ''}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [toast, setToast] = useState('');
   const [live, setLive] = useState(false);
@@ -631,7 +805,7 @@ export default function App() {
   const [matrix, setMatrix] = useState(false);
   const [wall, setWall] = useState(0);
   const [customAccent, setCustomAccent] = useState(null);
-  const [booted, setBooted] = useState(false);
+  const [booted, setBooted] = useState(() => { try { return new URLSearchParams(location.search).has('noboot'); } catch { return false; } });
   const [locked, setLocked] = useState(false);
   const [orders, setOrders] = useState(() => {
     const def = { hero: ['terminal', 'fastfetch', 'halo'], project: PROJECTS.map((p) => p.name), kerja: ['pengalaman', 'keahlian', 'pendidikan'], fun: ['snake', 'cava', 'typing', 'rice'] };
@@ -791,10 +965,6 @@ export default function App() {
       <div className="fixed inset-0 -z-10">
         <motion.img key={wall} src={WALLPAPERS[wall][1]} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45, ease: EASE }} alt="" className="h-full w-full object-cover will-change-transform" style={{ filter: 'grayscale(var(--gray))', y: wallY, scale: wallScale }} />
         <div className="absolute inset-0" style={{ background: 'var(--tint)' }} />
-        <div aria-hidden="true" className="portrait-bg">
-          <img src={farhanImg} alt="" />
-          <span className="portrait-tint" />
-        </div>
         <motion.div aria-hidden="true"
           animate={{ x: [0, 80, 0], y: [0, -50, 0] }} transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
           style={{ background: th.blob1 }} className="absolute top-[10%] left-[6%] w-[420px] h-[420px] rounded-full blur-[44px] hidden md:block" />
@@ -862,7 +1032,10 @@ export default function App() {
           </Tile>
           <Tile title="fastfetch" delay={0.1} style={{ order: heroOrder.indexOf('fastfetch') }} onSwap={() => swapHero('fastfetch')} dragGroup="hero" dragKey="fastfetch" onDrop={dropSwap}>
               <div className="flex gap-4">
-                <img src={farhanImg} alt="Foto Farhan" width="480" height="640" className="w-[104px] md:w-[128px] aspect-[3/4] object-cover rounded-[10px] border border-white/20 shrink-0 self-start [image-rendering:pixelated]" />
+                <span className="portrait-tint-wrap">
+                  <img src={farhanImg} alt="Foto Farhan" width="480" height="640" />
+                  <span aria-hidden="true" className="portrait-tint" />
+                </span>
                 <div className="font-mono2 text-[11px] md:text-[12.5px] leading-[1.85] min-w-0 break-words">
                   <p className="font-bold text-white">farhan<span className="text-white/50">@</span>arch</p>
                   <p className="text-white/40">-------------------</p>
@@ -873,6 +1046,8 @@ export default function App() {
                   <p><span className="text-[var(--accent)] font-semibold">Lagi belajar</span> react · tailwind</p>
                   <p><span className="text-[var(--accent)] font-semibold">Tema</span> {th.label}</p>
                   <p><span className="text-[var(--accent)] font-semibold">GitHub</span> {gh}</p>
+                  <p><span className="text-[var(--accent)] font-semibold">Shell</span> zsh · kitty</p>
+                  <p><span className="text-[var(--accent)] font-semibold">Uptime</span> 1h 35m</p>
                   <p className="flex gap-1.5 mt-2" aria-hidden="true">
                     {['#0d1117', '#ff5d3a', '#2fd67a', '#ffc93a', 'var(--accent)', 'var(--accent2)', '#06b6d4', '#ffffff'].map((c) => (
                       <span key={c} className="w-4 h-4 rounded-[4px] border border-white/20" style={{ background: c }} />
@@ -891,7 +1066,7 @@ export default function App() {
                 di BBQ Plaza. Di sela-sela itu saya belajar bikin web sendiri — game, aplikasi kecil,
                 apa aja yang kepikiran. Ini hasilnya, silakan diutak-atik.
               </p>
-              <div className="flex flex-wrap gap-2.5 mt-6">
+              <div className="flex flex-wrap gap-2.5 mt-auto pt-6">
                 <button type="button" onClick={() => go('#project')} className={`${btn} bg-[var(--accent)] text-black`}>lihat project</button>
                 <a className={`${btn} bg-white/[0.08] border border-white/15`} href="/assets/cv-hangxn.pdf" download>cv saya</a>
                 <a className={`${btn} bg-white/[0.08] border border-white/15`} href="https://github.com/hangxn" target="_blank" rel="noopener">github ↗</a>
@@ -899,6 +1074,12 @@ export default function App() {
           </Tile>
         <Tile title="btop — system monitor" sizeKey="btop" delay={0.05} style={{ order: 3 }}>
           <Btop />
+        </Tile>
+        <Tile title="pipes.sh" sizeKey="pipes" delay={0.12} style={{ order: 4 }}>
+          <Pipes />
+        </Tile>
+        <Tile title="tty-clock · cal" sizeKey="clockcal" delay={0.16} style={{ order: 5 }}>
+          <ClockCal />
         </Tile>
         </div>
 
@@ -912,7 +1093,7 @@ export default function App() {
             malam hari sepulang kerja. Belum jago-jago amat, tapi empat project di sebelah
             beneran jalan dan bisa dibuka.
           </p>
-          <p className="font-mono2 text-[12px] text-white/45 mt-5">bogor · 4 project live · masih belajar tiap hari</p>
+          <p className="font-mono2 text-[12px] text-white/45 mt-auto pt-5">bogor · 4 project live · masih belajar tiap hari</p>
         </Tile>
         <Tile title="whoami — ringkas" sizeKey="whoami" delay={0.08}>
           <p className="font-mono2 text-[12px] md:text-[13px] leading-[2] text-white/80 break-words">
@@ -925,7 +1106,7 @@ export default function App() {
             <button type="button" onClick={() => go('#project')} className={`${btn} bg-[var(--accent)] text-black`}>./project</button>
             <button type="button" onClick={() => go('#kontak')} className={`${btn} bg-white/[0.08] border border-white/15`}>./kontak</button>
           </div>
-          <p className="font-mono2 text-[11.5px] text-white/40 mt-4 leading-[1.8]">tips: tombol ⤢S/M/L di tiap jendela buat atur lebar, tarik pojok kanan bawah buat atur tinggi. tersimpan otomatis.</p>
+          <p className="font-mono2 text-[11.5px] text-white/40 mt-auto pt-4 leading-[1.8]">tips: tombol ⤢S/M/L di tiap jendela buat atur lebar, tarik pojok kanan bawah buat atur tinggi. tersimpan otomatis.</p>
         </Tile>
         </div>
 
@@ -941,7 +1122,7 @@ export default function App() {
             <span className="text-[var(--accent)]">~/</span>projects
           </motion.h2>
           <p className="font-mono2 text-[13px] text-white/55 mt-2">empat project yang sudah jadi dan bisa dibuka. klik aja, nggak usah sungkan.</p>
-          <div className="tile-masonry mt-7">
+          <div className="tile-masonry tile-grid-2 mt-7">
             {PROJECTS.map((p, i) => (
               <Tile key={p.name} title={`~/projects/${p.name}`} delay={i * 0.07} style={{ order: orders.project.indexOf(p.name) }} onSwap={() => swapIn('project', p.name)} dragGroup="project" dragKey={p.name} onDrop={dropSwap}>
                 <div className="relative h-[150px] md:h-[170px] -mx-4 md:-mx-6 -mt-4 md:-mt-6 mb-4 overflow-hidden">
@@ -958,7 +1139,7 @@ export default function App() {
                     <li key={t} className="font-mono2 text-[11.5px] font-semibold bg-white/[0.07] border border-white/12 rounded-md px-2.5 py-1">{t}</li>
                   ))}
                 </ul>
-                <div className="flex flex-wrap items-center gap-2.5 md:gap-4 mt-4">
+                <div className="flex flex-wrap items-center gap-2.5 md:gap-4 mt-auto pt-4">
                   <a className={`${btn} text-black`} style={{ background: p.color }} href={p.href} target="_blank" rel="noopener">▶ jalankan</a>
                   {p.preview && (
                     <button type="button" onClick={() => setLive((v) => !v)} className="font-mono2 font-semibold text-[13px] underline underline-offset-4">preview-live</button>
@@ -1022,13 +1203,19 @@ export default function App() {
                 <li><span className="text-[var(--accent)]">▸</span> sertifikat Microsoft Office</li>
               </ul>
           </Tile>
-          <Tile title="pacman -Q | tools" sizeKey="tools" delay={0.2} style={{ order: 3 }}>
+          <Tile title="journalctl -f" sizeKey="journal" delay={0.18} style={{ order: 3 }}>
+            <JournalLog />
+          </Tile>
+          <Tile title="pacman -Q | tools" sizeKey="tools" delay={0.2} style={{ order: 4 }}>
             <ul className="font-mono2 text-[12px] md:text-[13px] leading-[2] text-white/82 break-words">
               <li><span className="text-[var(--accent)]">▸</span> vscode · github</li>
               <li><span className="text-[var(--accent)]">▸</span> figma · canva</li>
               <li><span className="text-[var(--accent)]">▸</span> ai tools · 324 skills</li>
               <li><span className="text-[var(--accent)]">▸</span> arch linux · hyprland</li>
             </ul>
+          </Tile>
+          <Tile title="cal · tty-clock" sizeKey="cal" delay={0.24} style={{ order: 5 }}>
+            <ClockCal />
           </Tile>
         </div>
 
@@ -1106,6 +1293,12 @@ export default function App() {
                 perintah terminal: apps · open editor/calc/music/files/snake · layout tiling/fokus/lebar · lock · matrix · wallpaper · jendela bisa di-resize dari pojok kanan bawah
               </p>
           </Tile>
+          <Tile title="~/fun/cowsay" sizeKey="cowsay" delay={0.2} style={{ order: 4 }}>
+            <Cowsay />
+          </Tile>
+          <Tile title="~/fun/wttr — bogor" sizeKey="weather" delay={0.24} style={{ order: 5 }}>
+            <WeatherTile />
+          </Tile>
         </div>
 
           </div>
@@ -1145,6 +1338,9 @@ export default function App() {
             <a className={`${btn} bg-[#2fd67a] text-black`} href="https://wa.me/62895803227792" target="_blank" rel="noopener">whatsapp ↗</a>
             <a className={`${btn} bg-white/[0.08] border border-white/15`} href="https://github.com/hangxn" target="_blank" rel="noopener">github ↗</a>
           </div>
+        </Tile>
+        <Tile title="tty-clock · cal" sizeKey="calclock" delay={0.14}>
+          <CalClock />
         </Tile>
         </div>
           </div>
