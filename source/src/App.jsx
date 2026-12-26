@@ -182,12 +182,12 @@ function CavaClock() {
     return () => clearInterval(t);
   }, []);
   return (
-    <div className="flex flex-col items-start gap-3">
-      <div className="flex items-end gap-[3px] h-[118px] md:h-[104px] w-full overflow-hidden" aria-hidden="true">
+    <div className="flex flex-col items-start gap-3 md:flex-1 md:min-h-0 md:w-full">
+      <div className="cava-bars flex items-end gap-[3px] h-[118px] md:h-auto md:flex-1 md:min-h-[150px] w-full overflow-hidden" aria-hidden="true">
         {bars.map((h, i) => <span key={i} className="flex-1 min-w-[3px] rounded-t-[2px] transition-all duration-150" style={{ height: `${Math.min(100, h)}%`, background: 'var(--accent)', opacity: 0.35 + (h / 140) }} />)}
       </div>
       <div>
-        <p className="font-mono2 font-extrabold text-[24px] md:text-[40px] leading-none tabular-nums">{now}</p>
+        <p className="cava-clock font-mono2 font-extrabold text-[24px] md:text-[64px] leading-none tabular-nums">{now}</p>
         <p className="font-mono2 text-[12px] text-white/45 mt-1">bogor · wib · cava — sample-pack farhan · mpd</p>
       </div>
     </div>
@@ -432,7 +432,7 @@ function Snake() {
   }, [playing, food, score]);
   const turn = (d) => { if (dir[0] !== -d[0] || dir[1] !== -d[1]) setDir(d); };
   return (
-    <div>
+    <div className="md:flex md:flex-col md:flex-1 md:min-h-0 md:w-full">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono2 text-[12px] md:text-[13px]">
         <span>skor <strong>{score}</strong></span>
         <span className="text-white/50">terbaik {best}</span>
@@ -446,7 +446,7 @@ function Snake() {
           const m = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
           if (m[e.key]) { e.preventDefault(); turn(m[e.key]); if (!playing) setPlaying(true); }
         }}
-        className="mt-4 grid gap-[2px] outline-none focus:ring-2 rounded-lg p-1 w-full max-w-[250px] md:max-w-[228px] mx-auto" style={{ gridTemplateColumns: `repeat(${N},1fr)`, '--tw-ring-color': 'var(--accent)' }}>
+        className="snake-board mt-4 grid gap-[2px] outline-none focus:ring-2 rounded-lg p-1 w-full max-w-[250px] mx-auto" style={{ gridTemplateColumns: `repeat(${N},1fr)`, '--tw-ring-color': 'var(--accent)' }}>
         {Array.from({ length: N * N }, (_, i) => {
           const x = i % N, y = Math.floor(i / N);
           const isHead = snake[0][0] === x && snake[0][1] === y;
@@ -1172,7 +1172,7 @@ export default function App() {
   const [booted, setBooted] = useState(() => { try { const q = new URLSearchParams(location.search); if (q.has('sddm')) return false; return q.has('noboot') || !!sessionStorage.getItem('farhan-sddm'); } catch { return false; } });
   const [locked, setLocked] = useState(false);
   const [orders, setOrders] = useState(() => {
-    const def = { hero: ['terminal', 'fastfetch', 'halo'], project: PROJECTS.map((p) => p.name), kerja: ['pengalaman', 'keahlian', 'pendidikan'], fun: ['snake', 'chess', 'cava', 'typing', 'rice'] };
+    const def = { hero: ['terminal', 'fastfetch', 'halo', 'btop', 'pipes', 'tentang', 'whoami'], project: PROJECTS.map((p) => p.name), kerja: ['pengalaman', 'keahlian', 'journal', 'tools', 'target', 'album'], fun: ['snake', 'chess', 'cava', 'typing', 'rice', 'cowsay', 'weather'], kontak: ['kontak', 'status', 'sertifikat', 'pendidikan', 'link', 'faq'] };
     try {
       const saved = JSON.parse(localStorage.getItem('hangxn-orders') || '{}');
       const merged = { ...def };
@@ -1200,6 +1200,31 @@ export default function App() {
     return next;
   });
   const heroOrder = orders.hero;
+  const TILE_LABELS = { terminal: 'kitty', fastfetch: 'fastfetch', halo: 'halo.txt', btop: 'btop', pipes: 'pipes.sh', tentang: 'tentang.md', whoami: 'whoami', pengalaman: 'pengalaman.log', keahlian: 'keahlian', journal: 'journalctl', tools: 'tools', target: 'target.txt', album: 'album-foto', snake: 'snake', chess: 'catur', cava: 'cava', typing: 'typing', rice: 'rice-control', cowsay: 'cowsay', weather: 'wttr', kontak: 'mutt', status: 'status.txt', sertifikat: 'sertifikat', pendidikan: 'pendidikan', link: 'link.txt', faq: 'faq.txt' };
+  const deskCls = (group, key) => (orders[group].indexOf(key) >= 4 ? 'desk-hidden' : '');
+  const promote = (group, key) => setOrders((all) => {
+    const o = [...all[group]]; const i = o.indexOf(key); if (i < 4) return all;
+    [o[3], o[i]] = [o[i], o[3]];
+    const next = { ...all, [group]: o };
+    try { localStorage.setItem('hangxn-orders', JSON.stringify(next)); } catch {}
+    return next;
+  });
+  const hiddenBar = (group) => {
+    const hidden = orders[group].slice(4);
+    if (!hidden.length) return null;
+    return (
+      <div className="hidden-bar hidden md:flex items-center gap-1.5 mt-2 mb-1 font-mono2 text-[11px] text-white/45">
+        <span>jendela lain:</span>
+        {hidden.map((k) => (
+          <button key={k} type="button" onClick={() => promote(group, k)} title={`tampilkan ${TILE_LABELS[k] || k}`}
+            className="rounded-md px-2 py-[3px] bg-white/[0.06] border border-white/10 text-white/70 hover:text-white hover:bg-white/[0.14] transition-colors">
+            {TILE_LABELS[k] || k}
+          </button>
+        ))}
+        <span className="text-white/30">· klik buat tampilkan · drag header buat tukar posisi</span>
+      </div>
+    );
+  };
   const swapHero = (key) => swapIn('hero', key);
   const [pageZoom, setPageZoom] = useState(() => { try { return +localStorage.getItem('hangxn-zoom-v43') || 1; } catch { return 1; } });
   const setZoom = (z) => { setPageZoom(z); try { localStorage.setItem('hangxn-zoom-v43', z); } catch {} };
@@ -1317,7 +1342,7 @@ export default function App() {
   const onPageDown = (e) => {
     if (multiTouch.current || !e.isPrimary) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if (e.target.closest('input, textarea, select, [data-nodrag]')) return;
+    if (e.target.closest('input, textarea, select, button, a, [data-nodrag]')) return;
     pageDrag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, horiz: null, dx: 0, raf: 0,
       samples: [{ x: e.clientX, t: performance.now() }] };
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
@@ -1441,11 +1466,12 @@ export default function App() {
           </div>
         </div>
         {/* WORKSPACE 1 — tiling hero */}
+        {hiddenBar('hero')}
         <div className="tile-masonry tile-dwindle">
-          <Tile title="kitty — terminal" active style={{ order: heroOrder.indexOf('terminal') }} onSwap={() => swapHero('terminal')} dragGroup="hero" dragKey="terminal" onDrop={dropSwap}>
+          <Tile title="kitty — terminal" active style={{ order: heroOrder.indexOf('terminal') }} onSwap={() => swapHero('terminal')} dragGroup="hero" dragKey="terminal" onDrop={dropSwap} className={deskCls('hero', 'terminal')}>
             <Terminal go={go} showToast={showToast} setTheme={setTheme} theme={theme} setMatrix={setMatrix} cycleWall={cycleWall} openApp={openApp} setLocked={setLocked} setLayout={setLayout} />
           </Tile>
-          <Tile title="fastfetch" delay={0.1} style={{ order: heroOrder.indexOf('fastfetch') }} onSwap={() => swapHero('fastfetch')} dragGroup="hero" dragKey="fastfetch" onDrop={dropSwap}>
+          <Tile title="fastfetch" delay={0.1} style={{ order: heroOrder.indexOf('fastfetch') }} onSwap={() => swapHero('fastfetch')} dragGroup="hero" dragKey="fastfetch" onDrop={dropSwap} className={deskCls('hero', 'fastfetch')}>
               <div className="flex gap-4">
                 <span className="portrait-tint-wrap">
                   <img src={farhanImg} alt="Foto Farhan" width="480" height="640" />
@@ -1474,7 +1500,7 @@ export default function App() {
                 </div>
               </div>
             </Tile>
-            <Tile title="halo.txt" delay={0.18} style={{ order: heroOrder.indexOf('halo') }} onSwap={() => swapHero('halo')} dragGroup="hero" dragKey="halo" onDrop={dropSwap}>
+            <Tile title="halo.txt" delay={0.18} style={{ order: heroOrder.indexOf('halo') }} onSwap={() => swapHero('halo')} dragGroup="hero" dragKey="halo" onDrop={dropSwap} className={deskCls('hero', 'halo')}>
               <h1 className="font-semibold text-[26px] md:text-[34px] leading-[1.15]">Halo, saya Farhan.</h1>
               <p className="mt-3 text-white/70 leading-[1.65] text-[13.5px] md:text-[15px]">
                 Tinggal di Bogor. Dulu servis HP, sempat mimpin tim housekeeping, terakhir jadi waiter
@@ -1492,17 +1518,14 @@ export default function App() {
                 <a className={`${btn} bg-white/[0.08] border border-white/15`} href="https://github.com/hangxn" target="_blank" rel="noopener">github ↗</a>
               </div>
           </Tile>
-        <Tile title="btop — system monitor" sizeKey="btop" delay={0.05} style={{ order: 3 }}>
+        <Tile title="btop — system monitor" sizeKey="btop" delay={0.05} style={{ order: orders.hero.indexOf('btop') }} className={deskCls('hero', 'btop')} onSwap={() => swapIn('hero', 'btop')} dragGroup="hero" dragKey="btop" onDrop={dropSwap}>
           <Btop />
         </Tile>
-        <Tile title="pipes.sh" sizeKey="pipes" delay={0.12} style={{ order: 4 }}>
+        <Tile title="pipes.sh" sizeKey="pipes" delay={0.12} style={{ order: orders.hero.indexOf('pipes') }} className={deskCls('hero', 'pipes')} onSwap={() => swapIn('hero', 'pipes')} dragGroup="hero" dragKey="pipes" onDrop={dropSwap}>
           <Pipes />
         </Tile>
-        </div>
-
-        {/* TENTANG */}
-        <div className="tile-masonry mt-3">
-        <Tile id="tentang" title="nvim — tentang.md" sizeKey="tentang">
+        {/* TENTANG — satu masonry sama hero biar semua bisa drag-drop tukar posisi */}
+        <Tile id="tentang" title="nvim — tentang.md" sizeKey="tentang" style={{ order: orders.hero.indexOf('tentang') }} className={deskCls('hero', 'tentang')} onSwap={() => swapIn('hero', 'tentang')} dragGroup="hero" dragKey="tentang" onDrop={dropSwap}>
           <p className="font-mono2 text-[12px] text-white/40 mb-4">1  # tentang saya</p>
           <p className="text-[15px] md:text-[19px] leading-[1.7] text-white/85">
             Saya nggak mulai dari jurusan IT. Kerjaan saya muter-muter: servis HP, konveksi,
@@ -1512,7 +1535,7 @@ export default function App() {
           </p>
           <p className="font-mono2 text-[12px] text-white/45 mt-auto pt-5">bogor · 4 project live · masih belajar tiap hari</p>
         </Tile>
-        <Tile title="whoami — ringkas" sizeKey="whoami" delay={0.08}>
+        <Tile title="whoami — ringkas" sizeKey="whoami" delay={0.08} style={{ order: orders.hero.indexOf('whoami') }} className={deskCls('hero', 'whoami')} onSwap={() => swapIn('hero', 'whoami')} dragGroup="hero" dragKey="whoami" onDrop={dropSwap}>
           <p className="font-mono2 text-[12px] md:text-[13px] leading-[2] text-white/80 break-words">
             <span className="text-[var(--accent)] font-semibold">nama</span> MUHAMAD FARHANUDIN<br />
             <span className="text-[var(--accent)] font-semibold">kota</span> Bogor, Indonesia<br />
@@ -1588,9 +1611,10 @@ export default function App() {
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
         <h2 className="font-mono2 font-extrabold text-[clamp(20px,3.2vw,30px)] leading-none mt-2"><span className="text-[var(--accent)]">~/</span>kerja</h2>
         <p className="font-mono2 text-[12.5px] text-white/55 mt-2 mb-5">pengalaman, keahlian, dan target saya.</p>
+        {hiddenBar('kerja')}
         {/* KERJA + SKILL */}
         <div className="tile-masonry mt-3">
-          <Tile id="kerja" title="cat pengalaman.log" style={{ order: orders.kerja.indexOf('pengalaman') }} onSwap={() => swapIn('kerja', 'pengalaman')} dragGroup="kerja" dragKey="pengalaman" onDrop={dropSwap}>
+          <Tile id="kerja" title="cat pengalaman.log" style={{ order: orders.kerja.indexOf('pengalaman') }} onSwap={() => swapIn('kerja', 'pengalaman')} dragGroup="kerja" dragKey="pengalaman" onDrop={dropSwap} className={deskCls('kerja', 'pengalaman')}>
             <div className="space-y-7 md:space-y-5">
               {JOBS.map((j, i) => (
                 <motion.article key={j.title}
@@ -1605,7 +1629,7 @@ export default function App() {
               ))}
             </div>
           </Tile>
-          <Tile title="pacman -Qe | keahlian" delay={0.08} style={{ order: orders.kerja.indexOf('keahlian') }} onSwap={() => swapIn('kerja', 'keahlian')} dragGroup="kerja" dragKey="keahlian" onDrop={dropSwap}>
+          <Tile title="pacman -Qe | keahlian" delay={0.08} style={{ order: orders.kerja.indexOf('keahlian') }} onSwap={() => swapIn('kerja', 'keahlian')} dragGroup="kerja" dragKey="keahlian" onDrop={dropSwap} className={deskCls('kerja', 'keahlian')}>
               <ul className="flex flex-wrap gap-2">
                 {SKILLS.map((s, i) => (
                   <motion.li key={s}
@@ -1635,10 +1659,10 @@ export default function App() {
               </p>
               <p className="font-mono2 text-[11.5px] text-white/40 mt-auto pt-4">$ pacman -Qe · 8 paket utama · sisanya nyusul</p>
             </Tile>
-          <Tile title="journalctl -f" sizeKey="journal" delay={0.18} style={{ order: 3 }}>
+          <Tile title="journalctl -f" sizeKey="journal" delay={0.18} style={{ order: orders.kerja.indexOf('journal') }} className={deskCls('kerja', 'journal')} onSwap={() => swapIn('kerja', 'journal')} dragGroup="kerja" dragKey="journal" onDrop={dropSwap}>
             <JournalLog />
           </Tile>
-          <Tile title="pacman -Q | tools" sizeKey="tools" delay={0.2} style={{ order: 4 }}>
+          <Tile title="pacman -Q | tools" sizeKey="tools" delay={0.2} style={{ order: orders.kerja.indexOf('tools') }} className={deskCls('kerja', 'tools')} onSwap={() => swapIn('kerja', 'tools')} dragGroup="kerja" dragKey="tools" onDrop={dropSwap}>
             <ul className="font-mono2 text-[12px] md:text-[13px] leading-[2] text-white/82 break-words">
               <li><span className="text-[var(--accent)]">▸</span> vscode · github</li>
               <li><span className="text-[var(--accent)]">▸</span> figma · canva</li>
@@ -1649,7 +1673,7 @@ export default function App() {
             </ul>
             <p className="font-mono2 text-[11.5px] text-white/40 mt-auto pt-4">semua gratis / open source, kecuali kopinya.</p>
           </Tile>
-          <Tile title="cat target.txt" sizeKey="target" delay={0.24} style={{ order: 5 }}>
+          <Tile title="cat target.txt" sizeKey="target" delay={0.24} style={{ order: orders.kerja.indexOf('target') }} className={deskCls('kerja', 'target')} onSwap={() => swapIn('kerja', 'target')} dragGroup="kerja" dragKey="target" onDrop={dropSwap}>
             <ul className="font-mono2 text-[12px] md:text-[13px] leading-[2] text-white/82 break-words">
               <li><span className="text-[var(--accent)]">▸</span> dapat kerja / project pertama di web</li>
               <li><span className="text-[var(--accent)]">▸</span> GEBUKARA rilis versi penuh</li>
@@ -1659,7 +1683,7 @@ export default function App() {
             </ul>
             <p className="font-mono2 text-[11.5px] text-white/40 mt-auto pt-4">pelan-pelan aja, yang penting jalan terus.</p>
           </Tile>
-          <Tile title="~/album-foto" sizeKey="album" delay={0.28} style={{ order: 6 }}>
+          <Tile title="~/album-foto" sizeKey="album" delay={0.28} style={{ order: orders.kerja.indexOf('album') }} className={deskCls('kerja', 'album')} onSwap={() => swapIn('kerja', 'album')} dragGroup="kerja" dragKey="album" onDrop={dropSwap}>
             <AlbumFoto />
           </Tile>
         </div>
@@ -1670,21 +1694,22 @@ export default function App() {
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
         <h2 className="font-mono2 font-extrabold text-[clamp(20px,3.2vw,30px)] leading-none mt-2"><span className="text-[var(--accent)]">~/</span>fun</h2>
         <p className="font-mono2 text-[12.5px] text-white/55 mt-2 mb-5">main-main dulu, portofolio juga boleh seru.</p>
+        {hiddenBar('fun')}
         {/* FUN */}
         <div id="fun" className="tile-masonry mt-3 scroll-mt-20">
-          <Tile title="~/fun/snake" active style={{ order: orders.fun.indexOf('snake') }} onSwap={() => swapIn('fun', 'snake')} dragGroup="fun" dragKey="snake" onDrop={dropSwap}>
+          <Tile title="~/fun/snake" active style={{ order: orders.fun.indexOf('snake') }} onSwap={() => swapIn('fun', 'snake')} dragGroup="fun" dragKey="snake" onDrop={dropSwap} className={deskCls('fun', 'snake')}>
             <Snake />
           </Tile>
-          <Tile title="~/fun/catur" delay={0.02} style={{ order: orders.fun.indexOf('chess') }} onSwap={() => swapIn('fun', 'chess')} dragGroup="fun" dragKey="chess" onDrop={dropSwap}>
+          <Tile title="~/fun/catur" delay={0.02} style={{ order: orders.fun.indexOf('chess') }} onSwap={() => swapIn('fun', 'chess')} dragGroup="fun" dragKey="chess" onDrop={dropSwap} className={deskCls('fun', 'chess')}>
             <ChessGame />
           </Tile>
-          <Tile title="~/fun/cava" delay={0.04} style={{ order: orders.fun.indexOf('cava') }} onSwap={() => swapIn('fun', 'cava')} dragGroup="fun" dragKey="cava" onDrop={dropSwap}>
+          <Tile title="~/fun/cava" delay={0.04} style={{ order: orders.fun.indexOf('cava') }} onSwap={() => swapIn('fun', 'cava')} dragGroup="fun" dragKey="cava" onDrop={dropSwap} className={deskCls('fun', 'cava')}>
             <CavaClock />
           </Tile>
-          <Tile title="~/fun/typing-test" delay={0.08} style={{ order: orders.fun.indexOf('typing') }} onSwap={() => swapIn('fun', 'typing')} dragGroup="fun" dragKey="typing" onDrop={dropSwap}>
+          <Tile title="~/fun/typing-test" delay={0.08} style={{ order: orders.fun.indexOf('typing') }} onSwap={() => swapIn('fun', 'typing')} dragGroup="fun" dragKey="typing" onDrop={dropSwap} className={deskCls('fun', 'typing')}>
               <TypingTest />
             </Tile>
-            <Tile title="~/fun/rice-control" delay={0.16} style={{ order: orders.fun.indexOf('rice') }} onSwap={() => swapIn('fun', 'rice')} dragGroup="fun" dragKey="rice" onDrop={dropSwap}>
+            <Tile title="~/fun/rice-control" delay={0.16} style={{ order: orders.fun.indexOf('rice') }} onSwap={() => swapIn('fun', 'rice')} dragGroup="fun" dragKey="rice" onDrop={dropSwap} className={deskCls('fun', 'rice')}>
               <div className="flex flex-wrap gap-2.5 font-mono2 text-[13px]">
                 <button type="button" onClick={() => setMatrix((v) => !v)}
                   className="rounded-lg px-4 py-2.5 font-semibold bg-white/[0.08] border border-white/15 hover:-translate-y-[2px]">
@@ -1743,10 +1768,10 @@ export default function App() {
                 perintah terminal: apps · open editor/calc/music/files/snake · layout tiling/fokus/lebar · lock · matrix · jendela bisa di-resize dari pojok kanan bawah
               </p>
           </Tile>
-          <Tile title="~/fun/cowsay" sizeKey="cowsay" delay={0.2} style={{ order: 5 }}>
+          <Tile title="~/fun/cowsay" sizeKey="cowsay" delay={0.2} style={{ order: orders.fun.indexOf('cowsay') }} className={deskCls('fun', 'cowsay')} onSwap={() => swapIn('fun', 'cowsay')} dragGroup="fun" dragKey="cowsay" onDrop={dropSwap}>
             <Cowsay />
           </Tile>
-          <Tile title="~/fun/wttr — bogor" sizeKey="weather" delay={0.24} style={{ order: 6 }}>
+          <Tile title="~/fun/wttr — bogor" sizeKey="weather" delay={0.24} style={{ order: orders.fun.indexOf('weather') }} className={deskCls('fun', 'weather')} onSwap={() => swapIn('fun', 'weather')} dragGroup="fun" dragKey="weather" onDrop={dropSwap}>
             <WeatherTile />
           </Tile>
         </div>
@@ -1757,9 +1782,10 @@ export default function App() {
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
         <h2 className="font-mono2 font-extrabold text-[clamp(20px,3.2vw,30px)] leading-none mt-2"><span className="text-[var(--accent)]">~/</span>kontak</h2>
         <p className="font-mono2 text-[12.5px] text-white/55 mt-2 mb-5">sertifikat, pendidikan, dan cara hubungi saya.</p>
+        {hiddenBar('kontak')}
         {/* KONTAK */}
         <div className="tile-masonry mt-3">
-        <Tile id="kontak" title="mutt — pesan baru" active sizeKey="kontak">
+        <Tile id="kontak" title="mutt — pesan baru" active sizeKey="kontak" style={{ order: orders.kontak.indexOf('kontak') }} className={deskCls('kontak', 'kontak')} onSwap={() => swapIn('kontak', 'kontak')} dragGroup="kontak" dragKey="kontak" onDrop={dropSwap}>
           <h2 className="font-mono2 font-extrabold text-[clamp(22px,4vw,34px)] leading-[1.05]">
             ngobrol <span className="text-[var(--accent)]">aja dulu.</span>
           </h2>
@@ -1784,7 +1810,7 @@ export default function App() {
             © {new Date().getFullYear()} farhan · dibuat di bogor, diutak-atik terus
           </p>
         </Tile>
-        <Tile title="status.txt" sizeKey="status" delay={0.08}>
+        <Tile title="status.txt" sizeKey="status" delay={0.08} style={{ order: orders.kontak.indexOf('status') }} className={deskCls('kontak', 'status')} onSwap={() => swapIn('kontak', 'status')} dragGroup="kontak" dragKey="status" onDrop={dropSwap}>
           <p className="font-mono2 text-[12px] md:text-[13px] leading-[2.05] text-white/80 break-words">
             <span className="text-[#2fd67a]">●</span> lagi cari kerja / project<br />
             <span className="text-[var(--accent)] font-semibold">basis</span> Bogor, Indonesia<br />
@@ -1805,7 +1831,7 @@ export default function App() {
             <a className={`${btn} bg-white/[0.08] border border-white/15`} href="https://github.com/hangxn" target="_blank" rel="noopener">github ↗</a>
           </div>
         </Tile>
-        <Tile title="~/sertifikat" sizeKey="sertifikat" delay={0.14}>
+        <Tile title="~/sertifikat" sizeKey="sertifikat" delay={0.14} style={{ order: orders.kontak.indexOf('sertifikat') }} className={deskCls('kontak', 'sertifikat')} onSwap={() => swapIn('kontak', 'sertifikat')} dragGroup="kontak" dragKey="sertifikat" onDrop={dropSwap}>
           <div className="grid gap-3">
             {[['K3', 'Keselamatan Kerja', 'sertifikat pelatihan K3'], ['MS Office', 'Microsoft Office', 'sertifikat Microsoft Office']].map(([badge, name, desc]) => (
               <div key={name} className="flex items-center gap-4 rounded-[4px] border border-white/12 bg-white/[0.04] p-4">
@@ -1820,7 +1846,7 @@ export default function App() {
           </div>
           <p className="font-mono2 text-[11.5px] text-white/40 mt-auto pt-4">dokumen aslinya bisa saya kirim kalau dibutuhkan buat lamaran.</p>
         </Tile>
-        <Tile title="cat pendidikan.txt" sizeKey="pendidikan" delay={0.18}>
+        <Tile title="cat pendidikan.txt" sizeKey="pendidikan" delay={0.18} style={{ order: orders.kontak.indexOf('pendidikan') }} className={deskCls('kontak', 'pendidikan')} onSwap={() => swapIn('kontak', 'pendidikan')} dragGroup="kontak" dragKey="pendidikan" onDrop={dropSwap}>
           <ul className="font-mono2 text-[12px] md:text-[13.5px] leading-[2.1] text-white/85 break-words">
             <li><span className="text-[var(--accent)]">▸</span> SMA Negeri 1 Cipanas — IPS</li>
             <li className="text-white/50 pl-4">2017—2019</li>
@@ -1831,7 +1857,7 @@ export default function App() {
           </ul>
           <p className="font-mono2 text-[11.5px] text-white/40 mt-auto pt-4">ijazah + sertifikat asli siap dikirim buat lamaran.</p>
         </Tile>
-        <Tile title="~/link.txt" sizeKey="link" delay={0.22}>
+        <Tile title="~/link.txt" sizeKey="link" delay={0.22} style={{ order: orders.kontak.indexOf('link') }} className={deskCls('kontak', 'link')} onSwap={() => swapIn('kontak', 'link')} dragGroup="kontak" dragKey="link" onDrop={dropSwap}>
           <div className="grid gap-2.5 font-mono2 text-[13px]">
             {[['github ↗', 'https://github.com/hangxn'], ['whatsapp ↗', 'https://wa.me/62895803227792'], ['cv saya (pdf) ↓', '/assets/cv-hangxn.pdf'], ['email ↗', 'mailto:bisnis.farhanhgood@gmail.com']].map(([label, href]) => (
               <a key={label} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener"
@@ -1840,7 +1866,7 @@ export default function App() {
           </div>
           <p className="font-mono2 text-[11.5px] text-white/40 mt-auto pt-4">semua link resmi saya, bukan akun orang lain.</p>
         </Tile>
-        <Tile title="faq.txt" sizeKey="faq" delay={0.26}>
+        <Tile title="faq.txt" sizeKey="faq" delay={0.26} style={{ order: orders.kontak.indexOf('faq') }} className={deskCls('kontak', 'faq')} onSwap={() => swapIn('kontak', 'faq')} dragGroup="kontak" dragKey="faq" onDrop={dropSwap}>
           <div className="space-y-4 text-[13.5px] md:text-[14.5px] leading-[1.65]">
             <p><strong className="font-mono2">bisa kerja remote?</strong><br /><span className="text-white/65">Bisa, basis saya di Bogor. On-site sekitar Bogor juga oke.</span></p>
             <p><strong className="font-mono2">project apa yang bisa dibikin?</strong><br /><span className="text-white/65">Website, landing page, aplikasi web kecil, game browser. Empat contohnya ada di workspace 2.</span></p>
