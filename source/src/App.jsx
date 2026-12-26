@@ -615,6 +615,7 @@ export default function App() {
     } catch { /* dibatalkan */ }
   };
   const mainRef = useRef(null);
+  const screenRef = useRef(null);
   const goWs = (i) => {
     const el = mainRef.current; if (!el) return;
     el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
@@ -629,6 +630,25 @@ export default function App() {
     const el = e.currentTarget;
     const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
     if (i + 1 !== ws) setWs(i + 1);
+  };
+  const pageDrag = useRef(null);
+  const onPageDown = (e) => {
+    if (e.pointerType !== 'mouse') return;
+    if (e.target.closest('button, a, input, textarea, select, [data-nodrag]')) return;
+    pageDrag.current = { x: e.clientX, left: mainRef.current.scrollLeft, moved: false };
+  };
+  const onPageMove = (e) => {
+    const d = pageDrag.current; if (!d) return;
+    const dx = e.clientX - d.x;
+    if (Math.abs(dx) > 4) d.moved = true;
+    if (d.moved) { mainRef.current.style.scrollSnapType = 'none'; mainRef.current.scrollLeft = d.left - dx; }
+  };
+  const onPageUp = () => {
+    const d = pageDrag.current; pageDrag.current = null;
+    if (!d || !d.moved) return;
+    const el = mainRef.current;
+    el.style.scrollSnapType = '';
+    goWs(Math.max(0, Math.min(4, Math.round(el.scrollLeft / el.clientWidth))));
   };
   const wheelLock = useRef(0);
   const onMainWheel = (e) => {
@@ -689,7 +709,7 @@ export default function App() {
       <motion.div aria-hidden="true" style={{ scaleX: ws / 5, background: 'var(--accent)' }}
         className="fixed top-11 left-0 right-0 h-[2px] origin-left z-[99] opacity-80" />
 
-      <main id="atas" ref={mainRef} onScroll={onMainScroll} onWheel={onMainWheel} className="ws-main relative flex h-[100dvh] overflow-x-auto overflow-y-hidden snap-x snap-mandatory scroll-smooth">
+      <main id="atas" ref={mainRef} onScroll={onMainScroll} onWheel={onMainWheel} onPointerDown={onPageDown} onPointerMove={onPageMove} onPointerUp={onPageUp} onPointerLeave={onPageUp} className="ws-main relative flex h-[100dvh] overflow-x-auto overflow-y-hidden snap-x snap-mandatory">
         <section data-ws="1" aria-label="Workspace 1 desktop" className="ws-page">
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
         {/* THEME PICKER (mobile) */}
@@ -1000,16 +1020,17 @@ export default function App() {
         ))}
       </div>
 
+      <div ref={screenRef} aria-hidden="true" className="fixed inset-0 pointer-events-none" />
       {/* FLOATING WINDOWS */}
       <AnimatePresence>
       {wins.filter((w) => !w.min).map((w) => (
-        <motion.section key={w.id} drag dragMomentum dragElastic={0.32}
-          initial={{ opacity: 0, scaleX: 0.68, scaleY: 1.28, y: 34 }}
-          animate={{ opacity: 1, scaleX: [0.68, 1.13, 0.94, 1.03, 1], scaleY: [1.28, 0.87, 1.07, 0.98, 1], y: 0 }}
-          transition={{ duration: 0.68, ease: [0.22, 1.2, 0.36, 1], times: [0, 0.42, 0.66, 0.85, 1] }}
-          exit={{ opacity: 0, scaleX: [1, 1.1, 0.55], scaleY: [1, 0.82, 1.35], y: 46, rotate: -2, transition: { duration: 0.42, ease: [0.5, 0, 0.8, 0.4], times: [0, 0.45, 1] } }}
-          whileDrag={{ scaleX: 1.045, scaleY: 0.955, rotate: 1.1, boxShadow: '0 55px 120px rgba(0,0,0,.85)' }}
-          dragTransition={{ power: 0.28, timeConstant: 260, bounceStiffness: 170, bounceDamping: 10 }}
+        <motion.section key={w.id} drag dragMomentum={false} dragElastic={0.04} dragConstraints={screenRef}
+          initial={{ opacity: 0, scale: 0.92, y: 24 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ type: 'spring', stiffness: 260, damping: 28, mass: 0.9 }}
+          exit={{ opacity: 0, scale: 0.94, y: 18, transition: { duration: 0.28, ease: [0.4, 0, 0.2, 1] } }}
+          whileDrag={{ scale: 1.012, boxShadow: '0 40px 90px rgba(0,0,0,.75)' }}
+          dragTransition={{ power: 0, timeConstant: 200 }}
           onPointerDown={() => focusApp(w.id)}
           className="fixed left-3 right-3 sm:left-auto sm:right-auto top-[64px] rounded-[14px] bg-[var(--panel)]/92 backdrop-blur-[var(--blur)] border border-white/15 shadow-[0_36px_90px_rgba(0,0,0,.65)] overflow-hidden hypr-border"
           style={{ zIndex: w.z, width: `min(94vw, ${w.w || APPS[w.id].w}px)`, height: w.h ? `${w.h}px` : undefined, left: undefined, marginLeft: `min(${w.x}px, 3vw)`, marginTop: w.y - 64, transformOrigin: '50% 100%' }}>
