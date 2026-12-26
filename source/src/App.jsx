@@ -74,9 +74,9 @@ const ARCH_LOGO = [
   ' .`                                 `/',
 ].join('\n');
 
-function Tile({ title, children, className = '', delay = 0, id, active = false }) {
+function Tile({ title, children, className = '', delay = 0, id, active = false, style, onSwap }) {
   return (
-    <motion.section id={id}
+    <motion.section id={id} layout style={style}
       initial={{ opacity: 0, y: 36, scale: 0.98 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} whileHover={{ y: -3 }}
       viewport={{ once: true, margin: '-4% 0px' }}
       transition={{ type: 'spring', stiffness: 82, damping: 18, mass: 0.9, delay }}
@@ -84,7 +84,11 @@ function Tile({ title, children, className = '', delay = 0, id, active = false }
       <div className="flex items-center gap-2 px-4 py-2.5 bg-white/[0.04] border-b border-white/[0.07]">
         <span className="w-2.5 h-2.5 rounded-full" style={{ background: active ? ARCH : '#3a4152' }} />
         <span className="font-mono2 text-[12.5px] text-white/70">{title}</span>
-        <span className="ml-auto font-mono2 text-[11px] text-white/30">hyprland</span>
+        <span className="ml-auto flex items-center gap-2">
+          {onSwap && <button type="button" onClick={onSwap} aria-label={`Pindah posisi ${title}`} title="tukar posisi tile"
+            className="font-mono2 text-[12px] text-white/45 hover:text-white bg-white/[0.06] hover:bg-white/[0.14] rounded-md px-2 py-[2px] transition-colors">⇅ pindah</button>}
+          <span className="font-mono2 text-[11px] text-white/30">hyprland</span>
+        </span>
       </div>
       <div className="p-6 md:p-7">{children}</div>
     </motion.section>
@@ -531,6 +535,13 @@ export default function App() {
   const [customAccent, setCustomAccent] = useState(null);
   const [booted, setBooted] = useState(false);
   const [locked, setLocked] = useState(false);
+  const [heroOrder, setHeroOrder] = useState(() => { try { return JSON.parse(localStorage.getItem('hangxn-hero-order')) || ['terminal', 'fastfetch', 'halo']; } catch { return ['terminal', 'fastfetch', 'halo']; } });
+  const swapHero = (key) => setHeroOrder((o) => {
+    const i = o.indexOf(key); const j = (i + 1) % o.length;
+    const next = [...o]; [next[i], next[j]] = [next[j], next[i]];
+    try { localStorage.setItem('hangxn-hero-order', JSON.stringify(next)); } catch {}
+    return next;
+  });
   const [layout, setLayoutState] = useState(() => { try { return localStorage.getItem('hangxn-layout') || 'tiling'; } catch { return 'tiling'; } });
   const setLayout = (v) => { setLayoutState(v); try { localStorage.setItem('hangxn-layout', v); } catch {} };
   const LAYOUTS = { tiling: 1240, fokus: 860, lebar: 1560 };
@@ -603,12 +614,35 @@ export default function App() {
       else { await navigator.clipboard.writeText(data.url); showToast('link tersalin ke clipboard'); }
     } catch { /* dibatalkan */ }
   };
-  const go = (id) => document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' });
+  const mainRef = useRef(null);
+  const goWs = (i) => {
+    const el = mainRef.current; if (!el) return;
+    el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
+    setWs(i + 1);
+  };
+  const go = (id) => {
+    const map = { '#atas': 0, '#tentang': 0, '#project': 1, '#kerja': 2, '#fun': 3, '#kontak': 4 };
+    if (id in map) goWs(map[id]);
+    else document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+  const onMainScroll = (e) => {
+    const el = e.currentTarget;
+    const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+    if (i + 1 !== ws) setWs(i + 1);
+  };
+  const wheelLock = useRef(0);
+  const onMainWheel = (e) => {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    const now = Date.now();
+    if (now - wheelLock.current < 650) return;
+    wheelLock.current = now;
+    goWs(Math.max(0, Math.min(4, ws - 1 + (e.deltaY > 0 ? 1 : -1))));
+  };
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 26, mass: 0.4 });
   const wallY = useTransform(scrollYProgress, [0, 1], ['0%', '6%']);
   const wallScale = useTransform(scrollYProgress, [0, 1], [1.04, 1.08]);
-  const workspaces = [['1', '#atas'], ['2', '#tentang'], ['3', '#project'], ['4', '#kerja'], ['5', '#kontak']];
+  const workspaces = [['1', '#atas'], ['2', '#project'], ['3', '#kerja'], ['4', '#fun'], ['5', '#kontak']];
   const btn = 'inline-block rounded-lg px-5 py-[11px] font-mono2 font-semibold text-[13px] transition-all hover:-translate-y-[2px]';
 
   return (
@@ -652,10 +686,12 @@ export default function App() {
           <span className="text-white/80 font-medium tabular-nums">{clock}</span>
         </span>
       </header>
-      <motion.div aria-hidden="true" style={{ scaleX: progress, background: 'var(--accent)' }}
+      <motion.div aria-hidden="true" style={{ scaleX: ws / 5, background: 'var(--accent)' }}
         className="fixed top-11 left-0 right-0 h-[2px] origin-left z-[99] opacity-80" />
 
-      <main id="atas" style={{ maxWidth: LAYOUTS[layout] || 1240 }} className="relative mx-auto px-3 md:px-5 pt-[60px] md:pt-[68px] pb-28 md:pb-16 transition-[max-width] duration-700 ease-out">
+      <main id="atas" ref={mainRef} onScroll={onMainScroll} onWheel={onMainWheel} className="ws-main relative flex h-[100dvh] overflow-x-auto overflow-y-hidden snap-x snap-mandatory scroll-smooth">
+        <section data-ws="1" aria-label="Workspace 1 desktop" className="ws-page">
+          <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
         {/* THEME PICKER (mobile) */}
         <div className="md:hidden flex items-center gap-2 mb-3 px-1 font-mono2 text-[12px] text-white/60">
           <span>tema:</span>
@@ -670,11 +706,10 @@ export default function App() {
         </div>
         {/* WORKSPACE 1 — tiling hero */}
         <div className="grid lg:grid-cols-[1.25fr_.75fr] gap-3 items-stretch">
-          <Tile title="kitty — terminal" active>
+          <Tile title="kitty — terminal" active style={{ order: heroOrder.indexOf('terminal') }} onSwap={() => swapHero('terminal')}>
             <Terminal go={go} showToast={showToast} setTheme={setTheme} theme={theme} setMatrix={setMatrix} cycleWall={cycleWall} openApp={openApp} setLocked={setLocked} setLayout={setLayout} />
           </Tile>
-          <div className="grid gap-3">
-            <Tile title="fastfetch" delay={0.1}>
+          <Tile title="fastfetch" delay={0.1} style={{ order: heroOrder.indexOf('fastfetch') }} onSwap={() => swapHero('fastfetch')}>
               <div className="flex gap-5">
                 <img src="/assets/logo-eye.gif" alt="logo fastfetch hangxn" className="w-[132px] md:w-[168px] aspect-[9/5] object-cover rounded-[10px] border border-white/20 shrink-0 self-start" />
                 <div className="font-mono2 text-[13px] leading-[1.95] min-w-0">
@@ -695,7 +730,7 @@ export default function App() {
                 </div>
               </div>
             </Tile>
-            <Tile title="halo.txt" delay={0.18}>
+            <Tile title="halo.txt" delay={0.18} style={{ order: heroOrder.indexOf('halo') }} onSwap={() => swapHero('halo')}>
               <h1 className="font-mono2 font-extrabold text-[clamp(38px,6vw,68px)] leading-[1.02]">
                 hangxn<span className="text-[var(--accent)]">.</span>
               </h1>
@@ -709,8 +744,7 @@ export default function App() {
                 <a className={`${btn} bg-white/[0.08] border border-white/15`} href="/assets/cv-hangxn.pdf" download>cv-hangxn.pdf</a>
                 <a className={`${btn} bg-white/[0.08] border border-white/15`} href="https://github.com/hangxn" target="_blank" rel="noopener">github ↗</a>
               </div>
-            </Tile>
-          </div>
+          </Tile>
         </div>
 
         {/* STATS tiling */}
@@ -748,6 +782,10 @@ export default function App() {
           </div>
         </Tile>
 
+          </div>
+        </section>
+        <section data-ws="2" aria-label="Workspace 2 project" className="ws-page">
+          <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
         {/* PROJECT */}
         <div id="project" className="mt-12 scroll-mt-20">
           <motion.h2 initial={{ opacity: 0, y: 32 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
@@ -796,6 +834,10 @@ export default function App() {
           </AnimatePresence>
         </div>
 
+          </div>
+        </section>
+        <section data-ws="3" aria-label="Workspace 3 kerja" className="ws-page">
+          <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
         {/* KERJA + SKILL */}
         <div className="grid lg:grid-cols-[1.15fr_.85fr] gap-3 mt-3 items-start">
           <Tile id="kerja" title="cat pengalaman.log">
@@ -837,6 +879,10 @@ export default function App() {
           </div>
         </div>
 
+          </div>
+        </section>
+        <section data-ws="4" aria-label="Workspace 4 fun" className="ws-page">
+          <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
         {/* FUN */}
         <div id="fun" className="grid lg:grid-cols-2 gap-3 mt-3 items-start scroll-mt-20">
           <Tile title="~/fun/snake" active>
@@ -898,6 +944,10 @@ export default function App() {
           </div>
         </div>
 
+          </div>
+        </section>
+        <section data-ws="5" aria-label="Workspace 5 kontak" className="ws-page">
+          <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
         {/* KONTAK */}
         <Tile id="kontak" title="mutt — pesan baru" active className="mt-3">
           <h2 className="font-mono2 font-extrabold text-[clamp(32px,5.6vw,66px)] leading-[1.05]">
@@ -919,6 +969,8 @@ export default function App() {
             © {new Date().getFullYear()} muhamad-farhanudin · arch linux + hyprland · btw i use arch
           </p>
         </Tile>
+          </div>
+        </section>
       </main>
 
 

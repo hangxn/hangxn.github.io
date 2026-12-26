@@ -50,3 +50,10 @@ a:active, button:active { transform:scale(.97); }
   html { scroll-behavior:auto; }
   *, *::before, *::after { transition-duration:.01ms !important; animation-duration:.01ms !important; }
 }
+
+.ws-main { scrollbar-width: none; }
+.ws-main::-webkit-scrollbar { display: none; }
+.ws-page { min-width: 100%; height: 100%; overflow-y: auto; scroll-snap-align: center; scroll-snap-stop: always; padding: 60px 12px 112px; scrollbar-width: none; }
+.ws-page::-webkit-scrollbar { display: none; }
+@media (min-width: 768px) { .ws-page { padding: 68px 20px 84px; } }
+.ws-inner { margin-inline: auto; transition: max-width .7s cubic-bezier(.22,.61,.21,1); }
