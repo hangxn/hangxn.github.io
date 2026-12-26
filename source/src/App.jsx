@@ -1163,10 +1163,29 @@ export default function App() {
   });
   const [customAccent, setCustomAccent] = useState(null);
   const setTheme = (t) => {
+    // v49 anti-kedip: matikan transisi sesaat, ganti tema dalam satu paint,
+    // lepas lagi setelah 2 frame. Font semua tema sudah di-preload di bawah.
+    const root = document.documentElement;
+    root.classList.add('theme-switching');
     setThemeState(t);
     setCustomAccent(null);
     try { localStorage.setItem('hangxn-theme', t); } catch { /* abaikan */ }
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')));
   };
+  // v49: preload font SEMUA tema pas idle, biar ganti tema pertama kali
+  // tidak download font di tengah jalan (itu yang bikin teks dobel/kedip).
+  useEffect(() => {
+    const load = () => {
+      try {
+        for (const k of THEME_KEYS) {
+          const fam = THEMES[k].font.split(',')[0];
+          for (const w of [400, 600, 700]) document.fonts.load(`${w} 16px ${fam}`);
+        }
+      } catch { /* abaikan */ }
+    };
+    if ('requestIdleCallback' in window) { const id = requestIdleCallback(load, { timeout: 2500 }); return () => cancelIdleCallback(id); }
+    const id = setTimeout(load, 600); return () => clearTimeout(id);
+  }, []);
   const th = THEMES[theme];
   const [overview, setOverview] = useState(false);
   const [notif, setNotif] = useState(false);
@@ -1414,7 +1433,7 @@ export default function App() {
   const btn = 'inline-block rounded-lg px-3.5 md:px-5 py-[9px] md:py-[11px] font-mono2 font-semibold text-[13px] transition-all hover:-translate-y-[2px]';
 
   return (
-    <div data-theme={theme} className="relative min-h-screen text-white font-body overflow-x-clip selection:bg-[var(--accent)] transition-colors duration-300"
+    <div data-theme={theme} className="relative min-h-screen text-white font-body overflow-x-clip selection:bg-[var(--accent)]"
       style={{ background: th.bg, '--bg': th.bg, '--accent': customAccent || th.accent, '--accent2': th.accent2, '--panel': th.panel, '--tint': th.tint, '--gray': th.gray, '--page-zoom': pageZoom, '--blur': th.blur || '7px', '--font-theme': th.font }}>
       {/* BACKGROUND POLOS IKUT TEMA — tanpa gambar, lebih ringan */}
       <div aria-hidden="true" className="fixed inset-0 -z-10" style={{ background: th.bg }} />

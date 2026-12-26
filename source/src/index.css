@@ -230,3 +230,25 @@ body { background: #000; }
   .snake-board { flex: 1 1 auto; width: 100%; max-width: none; min-height: 0; aspect-ratio: auto; margin-block: 12px; grid-template-rows: repeat(18, minmax(0, 1fr)); }
   .snake-board > span { aspect-ratio: auto; }
 }
+
+/* v49: ganti tema tanpa kedip.
+   Akar masalah: transisi warna global `*` .18s + root .3s bikin tiap elemen
+   repaint berlapis beda kecepatan (bg instan, tile .18s, root .3s) + font
+   tema yang belum ke-download swap di tengah jalan = teks dobel/kedip.
+   Fix: tidak ada transisi warna global sama sekali — ganti tema = satu paint
+   instan seragam. Hover tombol tetap halus lewat transisi a/button sendiri. */
+*, *::before, *::after {
+  transition-property: none;
+  transition-duration: 0s;
+}
+a, button { transition: transform .16s ease, background-color .16s ease, color .16s ease, border-color .16s ease, opacity .16s ease; }
+img { transition: opacity .3s ease; }
+.ws-track { transition: transform .32s cubic-bezier(.16,.84,.24,1); }
+.ws-inner { transition: max-width .3s cubic-bezier(.22,.61,.21,1); }
+.wall-parallax { transition: transform .34s cubic-bezier(.16,.84,.24,1); }
+.portrait-tint-wrap, .portrait-tint-wrap .portrait-tint { transition: none; }
+/* selama ganti tema: matikan SEMUA transisi/animasi layout sesaat,
+   biar tidak ada paint kedua. Dilepas 2 frame setelah tema nempel. */
+html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after {
+  transition: none !important;
+}
