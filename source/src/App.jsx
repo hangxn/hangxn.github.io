@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence, useInView, animate, useScroll, useSpring, useTransform } from 'framer-motion';
+import { motion, AnimatePresence, useInView, animate, useScroll, useSpring, useTransform, useDragControls } from 'framer-motion';
 
 const EASE = [0.22, 0.61, 0.21, 1];
 const ARCH = 'var(--accent)';
@@ -74,15 +74,27 @@ const ARCH_LOGO = [
   ' .`                                 `/',
 ].join('\n');
 
-function Tile({ title, children, className = '', delay = 0, id, active = false, style, onSwap }) {
+function Tile({ title, children, className = '', delay = 0, id, active = false, style, onSwap, dragGroup, dragKey, onDrop }) {
   const [win, setWin] = useState('normal');
+  const controls = useDragControls();
+  const onDragEnd = (e) => {
+    if (!onDrop) return;
+    const el = document.elementsFromPoint(e.clientX, e.clientY)
+      .map((n) => n.closest?.('[data-drag-group]'))
+      .find((n) => n && n.dataset.dragKey !== dragKey);
+    if (el && el.dataset.dragGroup === dragGroup && el.dataset.dragKey !== dragKey) onDrop(dragGroup, dragKey, el.dataset.dragKey);
+  };
   return (
-    <motion.section id={id} layout style={style}
+    <motion.section id={id} layout style={style} data-drag-group={dragGroup} data-drag-key={dragKey}
+      drag={!!onDrop && win === 'normal'} dragListener={false} dragControls={controls}
+      dragMomentum={false} dragElastic={0.12} dragSnapToOrigin onDragEnd={onDragEnd}
+      whileDrag={{ scale: 1.02, zIndex: 60, boxShadow: '0 34px 80px rgba(0,0,0,.7)' }}
       initial={{ opacity: 0, y: 36, scale: 0.98 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} whileHover={{ y: -3 }}
       viewport={{ once: true, margin: '-4% 0px' }}
       transition={{ type: 'spring', stiffness: 82, damping: 18, mass: 0.9, delay }}
       className={`${win === 'max' ? 'fixed inset-x-2 bottom-2 top-14 md:inset-x-4 md:bottom-4 z-[180] overflow-y-auto' : 'relative overflow-hidden'} rounded-[14px] bg-[var(--panel)]/95 backdrop-blur-[var(--blur)] border border-white/10 scroll-mt-20 ${active || win === 'max' ? 'hypr-border' : ''} ${className}`}>
-      <div className="flex items-center gap-2 px-4 py-2.5 bg-white/[0.04] border-b border-white/[0.07]">
+      <div data-nodrag={onDrop ? true : undefined} className={`flex items-center gap-2 px-4 py-2.5 bg-white/[0.04] border-b border-white/[0.07] ${onDrop ? 'cursor-grab active:cursor-grabbing touch-none select-none' : ''}`}
+        onPointerDown={(e) => { if (onDrop && !e.target.closest('button')) controls.start(e); }}>
         <span className="w-2.5 h-2.5 rounded-full" style={{ background: active ? ARCH : '#3a4152' }} />
         <span className="font-mono2 text-[12.5px] text-white/70">{title}</span>
         <span className="ml-auto flex items-center gap-2">
@@ -569,6 +581,14 @@ export default function App() {
     try { localStorage.setItem('hangxn-orders', JSON.stringify(next)); } catch {}
     return next;
   });
+  const dropSwap = (group, a, b) => setOrders((all) => {
+    const o = [...all[group]]; const i = o.indexOf(a), j = o.indexOf(b);
+    if (i < 0 || j < 0) return all;
+    [o[i], o[j]] = [o[j], o[i]];
+    const next = { ...all, [group]: o };
+    try { localStorage.setItem('hangxn-orders', JSON.stringify(next)); } catch {}
+    return next;
+  });
   const heroOrder = orders.hero;
   const swapHero = (key) => swapIn('hero', key);
   const [pageZoom, setPageZoom] = useState(() => { try { return +localStorage.getItem('hangxn-zoom') || 1; } catch { return 1; } });
@@ -756,10 +776,10 @@ export default function App() {
         </div>
         {/* WORKSPACE 1 — tiling hero */}
         <div className="grid lg:grid-cols-[1.25fr_.75fr] gap-3 items-stretch">
-          <Tile title="kitty — terminal" active style={{ order: heroOrder.indexOf('terminal') }} onSwap={() => swapHero('terminal')}>
+          <Tile title="kitty — terminal" active style={{ order: heroOrder.indexOf('terminal') }} onSwap={() => swapHero('terminal')} dragGroup="hero" dragKey="terminal" onDrop={dropSwap}>
             <Terminal go={go} showToast={showToast} setTheme={setTheme} theme={theme} setMatrix={setMatrix} cycleWall={cycleWall} openApp={openApp} setLocked={setLocked} setLayout={setLayout} />
           </Tile>
-          <Tile title="fastfetch" delay={0.1} style={{ order: heroOrder.indexOf('fastfetch') }} onSwap={() => swapHero('fastfetch')}>
+          <Tile title="fastfetch" delay={0.1} style={{ order: heroOrder.indexOf('fastfetch') }} onSwap={() => swapHero('fastfetch')} dragGroup="hero" dragKey="fastfetch" onDrop={dropSwap}>
               <div className="flex gap-5">
                 <img src="/assets/logo-eye.gif" alt="logo fastfetch hangxn" className="w-[132px] md:w-[168px] aspect-[9/5] object-cover rounded-[10px] border border-white/20 shrink-0 self-start" />
                 <div className="font-mono2 text-[13px] leading-[1.95] min-w-0">
@@ -780,7 +800,7 @@ export default function App() {
                 </div>
               </div>
             </Tile>
-            <Tile title="halo.txt" delay={0.18} style={{ order: heroOrder.indexOf('halo') }} onSwap={() => swapHero('halo')}>
+            <Tile title="halo.txt" delay={0.18} style={{ order: heroOrder.indexOf('halo') }} onSwap={() => swapHero('halo')} dragGroup="hero" dragKey="halo" onDrop={dropSwap}>
               <h1 className="font-mono2 font-extrabold text-[clamp(38px,6vw,68px)] leading-[1.02]">
                 hangxn<span className="text-[var(--accent)]">.</span>
               </h1>
@@ -846,7 +866,7 @@ export default function App() {
           <p className="font-mono2 text-[13px] text-white/55 mt-2">$ ls ~/projects — 4 aplikasi, semuanya live. Atau ketik "open gebukara" di terminal.</p>
           <div className="grid md:grid-cols-2 gap-3 mt-7">
             {PROJECTS.map((p, i) => (
-              <Tile key={p.name} title={`~/projects/${p.name}`} delay={i * 0.07} style={{ order: orders.project.indexOf(p.name) }} onSwap={() => swapIn('project', p.name)}>
+              <Tile key={p.name} title={`~/projects/${p.name}`} delay={i * 0.07} style={{ order: orders.project.indexOf(p.name) }} onSwap={() => swapIn('project', p.name)} dragGroup="project" dragKey={p.name} onDrop={dropSwap}>
                 <div className="relative h-[180px] -mx-6 md:-mx-7 -mt-6 md:-mt-7 mb-6 overflow-hidden">
                   <motion.img src={p.img} alt="" loading="lazy" whileHover={{ scale: 1.07 }}
                     transition={{ duration: 0.9, ease: EASE }} className="h-full w-full object-cover" />
@@ -890,7 +910,7 @@ export default function App() {
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
         {/* KERJA + SKILL */}
         <div className="grid lg:grid-cols-[1.15fr_.85fr] gap-3 mt-3 items-start">
-          <Tile id="kerja" title="cat pengalaman.log" style={{ order: orders.kerja.indexOf('pengalaman') }} onSwap={() => swapIn('kerja', 'pengalaman')}>
+          <Tile id="kerja" title="cat pengalaman.log" style={{ order: orders.kerja.indexOf('pengalaman') }} onSwap={() => swapIn('kerja', 'pengalaman')} dragGroup="kerja" dragKey="pengalaman" onDrop={dropSwap}>
             <div className="space-y-7">
               {JOBS.map((j, i) => (
                 <motion.article key={j.title}
@@ -905,7 +925,7 @@ export default function App() {
               ))}
             </div>
           </Tile>
-          <Tile title="pacman -Qe | keahlian" delay={0.08} style={{ order: orders.kerja.indexOf('keahlian') }} onSwap={() => swapIn('kerja', 'keahlian')}>
+          <Tile title="pacman -Qe | keahlian" delay={0.08} style={{ order: orders.kerja.indexOf('keahlian') }} onSwap={() => swapIn('kerja', 'keahlian')} dragGroup="kerja" dragKey="keahlian" onDrop={dropSwap}>
               <ul className="flex flex-wrap gap-2">
                 {SKILLS.map((s, i) => (
                   <motion.li key={s}
@@ -918,7 +938,7 @@ export default function App() {
                 ))}
               </ul>
             </Tile>
-            <Tile title="cat pendidikan.txt" delay={0.16} style={{ order: orders.kerja.indexOf('pendidikan') }} onSwap={() => swapIn('kerja', 'pendidikan')}>
+            <Tile title="cat pendidikan.txt" delay={0.16} style={{ order: orders.kerja.indexOf('pendidikan') }} onSwap={() => swapIn('kerja', 'pendidikan')} dragGroup="kerja" dragKey="pendidikan" onDrop={dropSwap}>
               <ul className="font-mono2 text-[13.5px] leading-[2.1] text-white/82">
                 <li><span className="text-[var(--accent)]">▸</span> SMA Negeri 1 Cipanas — IPS <span className="text-white/45">2017—2019</span></li>
                 <li><span className="text-[var(--accent)]">▸</span> sertifikat K3 Keselamatan Kerja</li>
@@ -933,13 +953,13 @@ export default function App() {
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
         {/* FUN */}
         <div id="fun" className="grid lg:grid-cols-2 gap-3 mt-3 items-start scroll-mt-20">
-          <Tile title="~/fun/snake" active style={{ order: orders.fun.indexOf('snake') }} onSwap={() => swapIn('fun', 'snake')}>
+          <Tile title="~/fun/snake" active style={{ order: orders.fun.indexOf('snake') }} onSwap={() => swapIn('fun', 'snake')} dragGroup="fun" dragKey="snake" onDrop={dropSwap}>
             <Snake />
           </Tile>
-          <Tile title="~/fun/typing-test" delay={0.08} style={{ order: orders.fun.indexOf('typing') }} onSwap={() => swapIn('fun', 'typing')}>
+          <Tile title="~/fun/typing-test" delay={0.08} style={{ order: orders.fun.indexOf('typing') }} onSwap={() => swapIn('fun', 'typing')} dragGroup="fun" dragKey="typing" onDrop={dropSwap}>
               <TypingTest />
             </Tile>
-            <Tile title="~/fun/rice-control" delay={0.16} style={{ order: orders.fun.indexOf('rice') }} onSwap={() => swapIn('fun', 'rice')}>
+            <Tile title="~/fun/rice-control" delay={0.16} style={{ order: orders.fun.indexOf('rice') }} onSwap={() => swapIn('fun', 'rice')} dragGroup="fun" dragKey="rice" onDrop={dropSwap}>
               <div className="flex flex-wrap gap-2.5 font-mono2 text-[13px]">
                 <button type="button" onClick={() => setMatrix((v) => !v)}
                   className="rounded-lg px-4 py-2.5 font-semibold bg-white/[0.08] border border-white/15 hover:-translate-y-[2px]">
@@ -1065,7 +1085,7 @@ export default function App() {
           initial={{ opacity: 0, scale: 0.92, y: 24 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 260, damping: 28, mass: 0.9 }}
-          exit={{ opacity: 0, scale: 0.94, y: 18, transition: { duration: 0.28, ease: [0.4, 0, 0.2, 1] } }}
+          exit={{ opacity: 0, scale: 0.9, y: 34, transition: { duration: 0.45, ease: [0.32, 0, 0.16, 1] } }}
           whileDrag={{ scale: 1.012, boxShadow: '0 40px 90px rgba(0,0,0,.75)' }}
           dragTransition={{ power: 0, timeConstant: 200 }}
           onPointerDown={() => focusApp(w.id)}
