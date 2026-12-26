@@ -596,8 +596,17 @@ export default function App() {
   const [booted, setBooted] = useState(false);
   const [locked, setLocked] = useState(false);
   const [orders, setOrders] = useState(() => {
-    const def = { hero: ['terminal', 'fastfetch', 'halo'], project: PROJECTS.map((p) => p.name), kerja: ['pengalaman', 'keahlian', 'pendidikan'], fun: ['snake', 'typing', 'rice'] };
-    try { return { ...def, ...JSON.parse(localStorage.getItem('hangxn-orders') || '{}') }; } catch { return def; }
+    const def = { hero: ['terminal', 'fastfetch', 'halo'], project: PROJECTS.map((p) => p.name), kerja: ['pengalaman', 'keahlian', 'pendidikan'], fun: ['snake', 'cava', 'typing', 'rice'] };
+    try {
+      const saved = JSON.parse(localStorage.getItem('hangxn-orders') || '{}');
+      const merged = { ...def };
+      for (const group of Object.keys(def)) {
+        const kept = (saved[group] || []).filter((k) => def[group].includes(k));
+        def[group].forEach((k, i) => { if (!kept.includes(k)) kept.splice(Math.min(i, kept.length), 0, k); });
+        merged[group] = kept;
+      }
+      return merged;
+    } catch { return def; }
   });
   const swapIn = (group, key) => setOrders((all) => {
     const o = [...all[group]]; const i = o.indexOf(key); const j = (i + 1) % o.length;
@@ -986,6 +995,9 @@ export default function App() {
           <Tile title="~/fun/snake" active style={{ order: orders.fun.indexOf('snake') }} onSwap={() => swapIn('fun', 'snake')} dragGroup="fun" dragKey="snake" onDrop={dropSwap}>
             <Snake />
           </Tile>
+          <Tile title="~/fun/cava" delay={0.04} style={{ order: orders.fun.indexOf('cava') }} onSwap={() => swapIn('fun', 'cava')} dragGroup="fun" dragKey="cava" onDrop={dropSwap}>
+            <CavaClock />
+          </Tile>
           <Tile title="~/fun/typing-test" delay={0.08} style={{ order: orders.fun.indexOf('typing') }} onSwap={() => swapIn('fun', 'typing')} dragGroup="fun" dragKey="typing" onDrop={dropSwap}>
               <TypingTest />
             </Tile>
@@ -1049,9 +1061,6 @@ export default function App() {
               </p>
           </Tile>
         </div>
-        <Tile title="~/fun/cava" delay={0.1} className="mt-3">
-          <CavaClock />
-        </Tile>
 
           </div>
         </section>
