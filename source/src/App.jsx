@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useInView, animate, useScroll, useSpring, useTransform, useDragControls } from 'framer-motion';
+import farhanImg from './farhan-pixel.webp?inline';
 
 const EASE = [0.22, 0.61, 0.21, 1];
 const ARCH = 'var(--accent)';
@@ -27,34 +28,33 @@ const WALLPAPERS = [
 
 const PROJECTS = [
   { name: 'gebukara', kind: 'game-web', color: '#f2f2f2', img: '/assets/proj-gebukara-bw.webp',
-    desc: 'Metroidvania “24 Jam Menuju Hidup”: 7 dunia, 38 monster, bos MARA. Main di browser, tanpa install.',
+    desc: 'Game metroidvania yang saya buat sendiri, judulnya “24 Jam Menuju Hidup”. Ada 7 dunia dan bos terakhir namanya MARA. Langsung main di browser aja.',
     tags: ['metroidvania', 'canvas'], href: 'https://hangxn.github.io/gebukara-pixel-open-world/?v=74',
     repo: 'https://github.com/hangxn/gebukara-pixel-open-world' },
   { name: 'lintara', kind: 'pwa', color: '#cfcfcf', img: '/assets/proj-lintara-bw.webp',
-    desc: 'Facebook, Instagram, Threads, X dalam satu aplikasi. Feed gabungan, composer multi-platform, offline.',
+    desc: 'Ide awalnya simpel: capek buka empat aplikasi sosmed bergantian. Jadi saya bikin satu tempat buat semuanya. Masih versi demo, datanya lokal.',
     tags: ['pwa', 'offline'], href: 'https://hangxn.github.io/lintara/',
     repo: 'https://github.com/hangxn/lintara' },
   { name: 'indxgams', kind: 'website', color: '#e8e8e8', img: '/assets/proj-indxgams-bw.webp', preview: true,
-    desc: 'Download game Android Material 3, cuma ~35 KB gzipped. Tema dinamis, pencarian cepat.',
+    desc: 'Situs download game Android buatan saya. Ringan banget, warnanya bisa diganti-ganti. Katalognya saya isi sendiri satu-satu.',
     tags: ['material-3', '35kb'], href: 'https://hangxn.github.io/indxgams/',
     repo: 'https://github.com/hangxn/indxgams' },
   { name: 'trendara', kind: 'dashboard', color: '#bdbdbd', img: '/assets/proj-trendara-bw.webp',
-    desc: 'Analisis forex & saham: skor sinyal, entry/SL/TP ATR, kalkulator risiko, panel AI.',
+    desc: 'Buat belajar baca chart forex dan saham. Ada skor sinyal sama kalkulator risiko. Bukan saran investasi ya, cuma alat bantu lihat data.',
     tags: ['forex', 'panel-ai'], href: 'https://hangxn.github.io/trendara-forex-saham/',
     repo: 'https://github.com/hangxn/trendara-forex-saham' },
 ];
 const JOBS = [
   { years: 'Jul 2025—Okt 2026', title: 'Waiter', place: 'BBQ Plaza',
-    desc: 'Melayani tamu dengan ramah dan sigap, memastikan pesanan akurat dan tersaji tepat waktu, serta berkoordinasi dengan tim dapur dan layanan di jam sibuk agar pengalaman makan tamu tetap nyaman.' },
+    desc: 'Jadi waiter. Ngantar pesanan, pastiin meja tamu beres, koordinasi sama dapur pas lagi ramai-ramainya. Capek, tapi seru.' },
   { years: '2023—2025', title: 'Captain Housekeeping', place: "D'Sawah Resto & Resort",
-    desc: 'Memimpin tim housekeeping, bagi tugas harian, jaga standar operasional, awasi inventaris resort.' },
+    desc: 'Mimpin tim housekeeping di resort. Bagi-bagi tugas tiap pagi, cek kamar, urus stok perlengkapan.' },
   { years: '2022—2023', title: 'Finishing Produk', place: 'Next Conveksi Sablon',
-    desc: 'Finishing produk sablon sesuai standar kualitas, cek hasil akhir sebelum distribusi.' },
+    desc: 'Bagian finishing sablon. Cek hasil cetakan satu-satu sebelum dikirim ke pelanggan.' },
   { years: '2020—2022', title: 'Teknisi Servis Handphone', place: 'Mimik Cell',
-    desc: 'Perbaikan hardware & software handphone, konsultasi solusi teknis pelanggan.' },
+    desc: 'Servis HP: ganti layar, baterai, urusan software. Dari sini saya mulai kenal dunia teknis.' },
 ];
-const SKILLS = ['javascript', 'react', 'tailwindcss', 'framer-motion', 'ai-tools', 'figma', 'canva',
-  'servis-hp', 'kepemimpinan-tim', 'ms-office', 'adaptif', 'analitis'];
+const SKILLS = ['javascript', 'react', 'tailwind', 'figma', 'canva', 'servis hp', 'ms office', 'mimpin tim'];
 const ARCH_LOGO = [
   '                   -`',
   '                  .o+`',
@@ -185,7 +185,7 @@ function CavaClock() {
 
 function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openApp, setLocked, setLayout }) {
   const [lines, setLines] = useState([
-    { t: 'out', s: 'hangxn@arch — kitty. Ketik "help" · ganti tema: theme gruvbox' },
+    { t: 'out', s: 'farhan@arch — kitty. Ketik "help" · ganti tema: theme gruvbox' },
   ]);
   const [input, setInput] = useState('');
   const [hist, setHist] = useState([]);
@@ -215,7 +215,7 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
       case 'whoami':
         print(['muhamad-farhanudin — developer & pembuat produk, Bogor, Indonesia.', 'status: open to work']); break;
       case 'neofetch': case 'fastfetch':
-        print(['hangxn@arch', '-----------', 'OS: Arch Linux x86_64', 'WM: Hyprland (Wayland)',
+        print(['farhan@arch', '-----------', 'OS: Arch Linux x86_64', 'WM: Hyprland (Wayland)',
           'Shell: zsh', 'Terminal: kitty', 'Stack: react · tailwind · framer-motion',
           'Projects: 4 live', 'AI skills: 324']); break;
       case 'ls':
@@ -248,7 +248,7 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
         print([new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB']); break;
       case 'echo': print([args.join(' ') || '']); break;
       case 'clear': setLines([]); break;
-      case 'sudo': print(['hangxn is not in the sudoers file. This incident will be reported. 😏']); break;
+      case 'sudo': print(['farhan is not in the sudoers file. This incident will be reported.']); break;
       case 'pacman':
         print(arg.includes('-syu') ? [':: Synchronizing package databases…', ':: Starting full system upgrade…', ' there is nothing to do — sistem sudah paling baru. btw i use arch.']
           : ['usage: pacman -Syu']); break;
@@ -281,12 +281,12 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
         {lines.map((l, i) => (
           <p key={i} className="whitespace-pre-wrap break-words">
             {l.t === 'in'
-              ? <><span className="text-[var(--accent)] font-semibold">hangxn@arch</span><span className="text-white/50"> ~ </span><span className="text-[#7ef0b2]">❯</span> <span className="text-white">{l.s}</span></>
+              ? <><span className="text-[var(--accent)] font-semibold">farhan@arch</span><span className="text-white/50"> ~ </span><span className="text-[#7ef0b2]">❯</span> <span className="text-white">{l.s}</span></>
               : <span className="text-white/75">{l.s}</span>}
           </p>
         ))}
         <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); run(input); setInput(''); }}>
-          <span className="shrink-0 flex items-center gap-1.5 bg-white/[0.08] rounded-full px-2.5 py-[3px] text-[12px]"><span className="text-[var(--accent)] font-semibold">hangxn</span><span className="text-white/40">~</span><span className="text-white/50 hidden sm:inline">◷ {new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })}</span></span><span className="text-[#7ef0b2] shrink-0">❯</span>
+          <span className="shrink-0 flex items-center gap-1.5 bg-white/[0.08] rounded-full px-2.5 py-[3px] text-[12px]"><span className="text-[var(--accent)] font-semibold">farhan</span><span className="text-white/40">~</span><span className="text-white/50 hidden sm:inline">◷ {new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })}</span></span><span className="text-[#7ef0b2] shrink-0">❯</span>
           <input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'ArrowUp') { e.preventDefault(); const n = Math.min(hIdx + 1, hist.length - 1); if (hist[n]) { setHIdx(n); setInput(hist[n]); } }
@@ -525,7 +525,7 @@ function MusicApp() {
         className="mx-auto w-24 h-24 rounded-full border-[3px] flex items-center justify-center text-[30px]"
         style={{ borderColor: 'var(--accent)' }}>♪</motion.div>
       <p className="mt-4 font-semibold">chiptune-loop.mp3</p>
-      <p className="text-white/45 text-[12px]">mpd · hangxn radio</p>
+      <p className="text-white/45 text-[12px]">mpd · radio farhan</p>
       <button type="button" onClick={toggle}
         className="mt-5 rounded-lg px-6 py-2.5 font-semibold text-black hover:-translate-y-[2px]"
         style={{ background: 'var(--accent)' }}>{playing ? '⏸ pause' : '▶ play'}</button>
@@ -562,7 +562,7 @@ const APPS = {
   editor: { title: 'nvim — catatan.txt', icon: 'edit', w: 460 },
   calc: { title: 'kalkulator', icon: 'calculate', w: 320 },
   music: { title: 'mpd — musik', icon: 'music', w: 320 },
-  files: { title: 'thunar — ~/hangxn', icon: 'folder', w: 360 },
+  files: { title: 'thunar — ~/farhan', icon: 'folder', w: 360 },
   snake: { title: '~/fun/snake', icon: 'game', w: 440 },
 };
 const ICON_PATHS = {
@@ -585,10 +585,10 @@ function BootScreen({ done }) {
   const lines = [
     '[  OK  ] Reached target Graphical Interface.',
     '[  OK  ] Started Hyprland compositor.',
-    '[  OK  ] Mounted /home/hangxn.',
+    '[  OK  ] Mounted /home/farhan.',
     'Arch Linux 6.12.1-arch1-1 (tty1)',
-    'hangxn login: hangxn',
-    'Welcome to hangxn@arch — btw i use arch.',
+    'farhan login: farhan',
+    'Welcome to farhan@arch — btw i use arch.',
   ];
   const [n, setN] = useState(0);
   useEffect(() => {
@@ -731,7 +731,7 @@ export default function App() {
     catch { showToast('bisnis.farhanhgood@gmail.com'); }
   };
   const share = async () => {
-    const data = { title: 'hangxn@arch — Muhamad Farhanudin', text: 'Portofolio hangxn: GEBUKARA, LINTARA, indxgams, TRENDARA.', url: 'https://hangxn.github.io/' };
+    const data = { title: 'Farhan — portofolio', text: 'Portofolio Farhan dari Bogor: GEBUKARA, LINTARA, indxgams, TRENDARA.', url: 'https://hangxn.github.io/' };
     try {
       if (navigator.share) await navigator.share(data);
       else { await navigator.clipboard.writeText(data.url); showToast('link tersalin ke clipboard'); }
@@ -802,7 +802,7 @@ export default function App() {
       <MatrixRain on={matrix} />
       {/* WAYBAR — minimalis */}
       <header className="fixed top-0 left-0 right-0 z-[300] flex items-center gap-3 md:gap-4 px-3 md:px-6 h-11 bg-black border-b border-white/[0.08] font-mono2 text-[12.5px]">
-        <a href="#atas" aria-label="hangxn@arch" className="text-[var(--accent)] text-[15px] leading-none shrink-0">▲</a>
+        <a href="#atas" aria-label="farhan@arch" className="text-[var(--accent)] text-[15px] leading-none shrink-0">▲</a>
         <nav className="flex items-center gap-3.5" aria-label="Workspace">
           {workspaces.map(([n, href], i) => (
             <button key={n} type="button" aria-label={`Workspace ${n}`}
@@ -857,16 +857,16 @@ export default function App() {
             <Terminal go={go} showToast={showToast} setTheme={setTheme} theme={theme} setMatrix={setMatrix} cycleWall={cycleWall} openApp={openApp} setLocked={setLocked} setLayout={setLayout} />
           </Tile>
           <Tile title="fastfetch" delay={0.1} style={{ order: heroOrder.indexOf('fastfetch') }} onSwap={() => swapHero('fastfetch')} dragGroup="hero" dragKey="fastfetch" onDrop={dropSwap}>
-              <div className="flex flex-col gap-3">
-                <img src="/assets/logo-eye.gif" alt="logo fastfetch hangxn" className="w-full aspect-[16/6] object-cover rounded-[10px] border border-white/20 shrink-0 self-start" />
+              <div className="flex gap-4">
+                <img src={farhanImg} alt="Foto Farhan" width="480" height="640" className="w-[104px] md:w-[128px] aspect-[3/4] object-cover rounded-[10px] border border-white/20 shrink-0 self-start [image-rendering:pixelated]" />
                 <div className="font-mono2 text-[11px] md:text-[12.5px] leading-[1.85] min-w-0 break-words">
-                  <p className="font-bold text-white">hangxn<span className="text-white/50">@</span>arch</p>
+                  <p className="font-bold text-white">farhan<span className="text-white/50">@</span>arch</p>
                   <p className="text-white/40">-------------------</p>
                   <p><span className="text-[var(--accent)] font-semibold">OS</span> Arch Linux x86_64</p>
                   <p><span className="text-[var(--accent)] font-semibold">WM</span> Hyprland</p>
-                  <p><span className="text-[var(--accent)] font-semibold">Nama</span> Muhamad Farhanudin</p>
+                  <p><span className="text-[var(--accent)] font-semibold">Nama</span> Farhan</p>
                   <p><span className="text-[var(--accent)] font-semibold">Kota</span> Bogor, Indonesia</p>
-                  <p><span className="text-[var(--accent)] font-semibold">Stack</span> react · tailwind · motion</p>
+                  <p><span className="text-[var(--accent)] font-semibold">Lagi belajar</span> react · tailwind</p>
                   <p><span className="text-[var(--accent)] font-semibold">Tema</span> {th.label}</p>
                   <p><span className="text-[var(--accent)] font-semibold">GitHub</span> {gh}</p>
                   <p className="flex gap-1.5 mt-2" aria-hidden="true">
@@ -879,60 +879,46 @@ export default function App() {
             </Tile>
             <Tile title="halo.txt" delay={0.18} style={{ order: heroOrder.indexOf('halo') }} onSwap={() => swapHero('halo')} dragGroup="hero" dragKey="halo" onDrop={dropSwap}>
               <h1 className="font-mono2 font-extrabold text-[clamp(30px,6vw,60px)] leading-[1.02]">
-                hangxn<span className="text-[var(--accent)]">.</span>
+                Farhan<span className="text-[var(--accent)]">.</span>
               </h1>
-              <p className="mt-2 font-semibold text-[17px]">Developer &amp; pembuat produk.</p>
+              <p className="mt-2 font-semibold text-[17px]">Halo, saya Farhan.</p>
               <p className="mt-3 text-white/70 leading-[1.65] text-[13.5px] md:text-[15px]">
-                Adaptif, teknis, terbiasa memimpin tim. Dari servis handphone dan memimpin tim
-                housekeeping resort, sampai membangun game, aplikasi, dan tools AI sendiri.
+                Tinggal di Bogor. Dulu servis HP, sempat mimpin tim housekeeping, terakhir jadi waiter
+                di BBQ Plaza. Di sela-sela itu saya belajar bikin web sendiri — game, aplikasi kecil,
+                apa aja yang kepikiran. Ini hasilnya, silakan diutak-atik.
               </p>
               <div className="flex flex-wrap gap-2.5 mt-6">
-                <button type="button" onClick={() => go('#project')} className={`${btn} bg-[var(--accent)] text-white`}>./buka-project</button>
-                <a className={`${btn} bg-white/[0.08] border border-white/15`} href="/assets/cv-hangxn.pdf" download>cv-hangxn.pdf</a>
+                <button type="button" onClick={() => go('#project')} className={`${btn} bg-[var(--accent)] text-black`}>lihat project</button>
+                <a className={`${btn} bg-white/[0.08] border border-white/15`} href="/assets/cv-hangxn.pdf" download>cv saya</a>
                 <a className={`${btn} bg-white/[0.08] border border-white/15`} href="https://github.com/hangxn" target="_blank" rel="noopener">github ↗</a>
               </div>
           </Tile>
         <Tile title="btop — system monitor" sizeKey="btop" delay={0.05} style={{ order: 3 }}>
           <Btop />
         </Tile>
-        {/* STATS tiling */}
-          {[[4, '', 'project live'], [5, '+', 'tahun pengalaman'], [324, '', 'ai skills'], [35, 'KB', 'indxgams gzipped']].map(([n, s, l], i) => (
-            <Tile key={l} title={`stat-${i + 1}`} sizeKey={`stat-${i + 1}`} defaultSize="S" delay={i * 0.07} style={{ order: 4 + i }}>
-              <strong className="font-mono2 font-extrabold text-[24px] md:text-[34px] leading-none block">
-                <Counter to={n} suffix={s} />
-              </strong>
-              <span className="font-mono2 text-[12px] text-white/55">{l}</span>
-            </Tile>
-          ))}
         </div>
 
         {/* TENTANG */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3 items-start">
         <Tile id="tentang" title="nvim — tentang.md" sizeKey="tentang">
           <p className="font-mono2 text-[12px] text-white/40 mb-4">1  # tentang saya</p>
-          <p className="text-[16px] md:text-[23px] font-bold leading-[1.5]">
-            Individu adaptif dari <span className="text-[var(--accent)]">teknisi servis handphone</span> hingga{' '}
-            <span className="text-[var(--accent2)]">kepemimpinan tim perhotelan</span>. Sekarang membangun produk
-            digital sendiri: bersih, ringan, dan benar-benar dipakai.
+          <p className="text-[15px] md:text-[19px] leading-[1.7] text-white/85">
+            Saya nggak mulai dari jurusan IT. Kerjaan saya muter-muter: servis HP, konveksi,
+            housekeeping resort, waiter. Web ini saya pelajari sendiri, pelan-pelan, kebanyakan
+            malam hari sepulang kerja. Belum jago-jago amat, tapi empat project di sebelah
+            beneran jalan dan bisa dibuka.
           </p>
-          <div className="grid grid-cols-2 gap-2 mt-5">
-            {[[3, '', 'bidang kerja'], [5, '+', 'tahun pengalaman'], [2, '', 'sertifikat'], [4, '', 'project web live']].map(([n, s, l]) => (
-              <div key={l} className="rounded-[10px] bg-white/[0.05] border border-white/[0.08] p-3">
-                <strong className="font-mono2 font-extrabold text-[36px] leading-none block"><Counter to={n} suffix={s} /></strong>
-                <span className="font-mono2 text-[12px] text-white/55">{l}</span>
-              </div>
-            ))}
-          </div>
+          <p className="font-mono2 text-[12px] text-white/45 mt-5">bogor · 4 project live · masih belajar tiap hari</p>
         </Tile>
         <Tile title="whoami — ringkas" sizeKey="whoami" delay={0.08}>
           <p className="font-mono2 text-[12px] md:text-[13px] leading-[2] text-white/80 break-words">
-            <span className="text-[var(--accent)] font-semibold">nama</span> Muhamad Farhanudin<br />
+            <span className="text-[var(--accent)] font-semibold">nama</span> Farhan<br />
             <span className="text-[var(--accent)] font-semibold">kota</span> Bogor, Indonesia<br />
-            <span className="text-[var(--accent)] font-semibold">status</span> open to work<br />
-            <span className="text-[var(--accent)] font-semibold">fokus</span> web · android · ai tools
+            <span className="text-[var(--accent)] font-semibold">status</span> lagi cari kerja / project<br />
+            <span className="text-[var(--accent)] font-semibold">suka</span> bikin web, game kecil, utak-atik linux
           </p>
           <div className="flex flex-wrap gap-2 mt-4">
-            <button type="button" onClick={() => go('#project')} className={`${btn} bg-[var(--accent)] text-white`}>./project</button>
+            <button type="button" onClick={() => go('#project')} className={`${btn} bg-[var(--accent)] text-black`}>./project</button>
             <button type="button" onClick={() => go('#kontak')} className={`${btn} bg-white/[0.08] border border-white/15`}>./kontak</button>
           </div>
           <p className="font-mono2 text-[11.5px] text-white/40 mt-4 leading-[1.8]">tips: tombol ⤢S/M/L di tiap jendela buat atur lebar, tarik pojok kanan bawah buat atur tinggi. tersimpan otomatis.</p>
@@ -950,7 +936,7 @@ export default function App() {
             className="font-mono2 font-extrabold text-[clamp(34px,6vw,72px)] leading-[1.05]">
             <span className="text-[var(--accent)]">~/</span>projects
           </motion.h2>
-          <p className="font-mono2 text-[13px] text-white/55 mt-2">$ ls ~/projects — 4 aplikasi, semuanya live. Atau ketik "open gebukara" di terminal.</p>
+          <p className="font-mono2 text-[13px] text-white/55 mt-2">empat project yang sudah jadi dan bisa dibuka. klik aja, nggak usah sungkan.</p>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-7 items-start">
             {PROJECTS.map((p, i) => (
               <Tile key={p.name} title={`~/projects/${p.name}`} delay={i * 0.07} style={{ order: orders.project.indexOf(p.name) }} onSwap={() => swapIn('project', p.name)} dragGroup="project" dragKey={p.name} onDrop={dropSwap}>
@@ -1126,9 +1112,9 @@ export default function App() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3 items-start">
         <Tile id="kontak" title="mutt — pesan baru" active sizeKey="kontak">
           <h2 className="font-mono2 font-extrabold text-[clamp(24px,5.6vw,52px)] leading-[1.05]">
-            mari bekerja <span className="text-[var(--accent)]">bersama.</span>
+            ngobrol <span className="text-[var(--accent)]">aja dulu.</span>
           </h2>
-          <p className="mt-3 text-white/68 font-medium">Terbuka untuk peluang kerja dan kolaborasi project.</p>
+          <p className="mt-3 text-white/68">Lagi cari kerja atau project sampingan. Kalau ada yang cocok, kabarin aja — email atau WhatsApp sama-sama boleh.</p>
           <a href="mailto:bisnis.farhanhgood@gmail.com"
             className="inline-block font-mono2 font-bold text-[clamp(12px,3.2vw,24px)] mt-5 bg-white text-black rounded-[10px] px-5 py-3 break-all hover:-rotate-1 transition-transform">
             bisnis.farhanhgood@gmail.com
@@ -1141,14 +1127,14 @@ export default function App() {
             <button type="button" onClick={share} className={`${btn} bg-[#ffc93a] text-black`}>bagikan</button>
           </div>
           <p className="font-mono2 text-[11.5px] text-white/40 mt-8 break-words">
-            © {new Date().getFullYear()} muhamad-farhanudin · arch linux + hyprland · btw i use arch
+            © {new Date().getFullYear()} farhan · dibuat di bogor, diutak-atik terus
           </p>
         </Tile>
         <Tile title="status.txt" sizeKey="status" delay={0.08}>
           <p className="font-mono2 text-[12px] md:text-[13px] leading-[2] text-white/80 break-words">
-            <span className="text-[#2fd67a]">●</span> open to work<br />
+            <span className="text-[#2fd67a]">●</span> lagi cari kerja<br />
             <span className="text-[var(--accent)] font-semibold">basis</span> Bogor, Indonesia<br />
-            <span className="text-[var(--accent)] font-semibold">respon</span> whatsapp paling cepat<br />
+            <span className="text-[var(--accent)] font-semibold">balas</span> whatsapp paling cepat<br />
             <span className="text-[var(--accent)] font-semibold">project</span> 4 aplikasi live
           </p>
           <div className="flex flex-wrap gap-2 mt-4">
@@ -1171,7 +1157,7 @@ export default function App() {
             transition={{ duration: 0.3, ease: EASE }}
             className="fixed inset-0 z-[290] bg-black/55 backdrop-blur-[var(--blur)] flex flex-col items-center justify-center px-6 text-center">
             <p className="font-mono2 text-[56px] font-extrabold tabular-nums">{clock}</p>
-            <p className="font-mono2 text-white/60 mt-1">hangxn@arch · terkunci</p>
+            <p className="font-mono2 text-white/60 mt-1">farhan@arch · terkunci</p>
             <button type="button" onClick={() => setLocked(false)}
               className="mt-8 rounded-full px-7 py-3 font-mono2 font-semibold text-black hover:-translate-y-[2px]"
               style={{ background: 'var(--accent)' }}>🔓 buka kunci</button>
@@ -1278,7 +1264,7 @@ export default function App() {
                 <span className="w-9 h-5 rounded-full bg-white/[0.12] relative"><span className="absolute right-[3px] top-[3px] w-3.5 h-3.5 rounded-full bg-white" /></span>
               </div>
               <div className="mt-6 rounded-[8px] border border-white/12 bg-white/[0.04] p-4">
-                <p className="text-[13px] font-semibold">chiptune — hangxn</p>
+                <p className="text-[13px] font-semibold">chiptune — farhan</p>
                 <p className="text-[12px] text-white/45 mt-0.5">now playing</p>
                 <div className="flex items-center justify-center gap-6 mt-4 text-[18px]">
                   <button type="button" aria-label="Sebelumnya" className="text-white/60 hover:text-white">⏮</button>
