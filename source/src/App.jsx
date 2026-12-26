@@ -8,26 +8,17 @@ import album3 from './album-3.webp?inline';
 const EASE = [0.22, 0.61, 0.21, 1];
 const ARCH = 'var(--accent)';
 const THEMES = {
-  rice:    { label: 'rice-mono', font: "'JetBrains Mono',monospace",  accent: '#f2f2f2', accent2: '#9a9a9a', panel: '#0a0a0a', tint: 'rgba(0,0,0,.58)', gray: 1, blob1: 'rgba(255,255,255,.10)', blob2: 'rgba(255,255,255,.06)' },
-  arch:    { label: 'arch-blue', font: "'Fira Code',monospace",  accent: '#1793d1', accent2: '#8b5cf6', panel: '#0d1117', tint: 'rgba(5,7,13,.72)', gray: 0, blob1: 'rgba(23,147,209,.28)', blob2: 'rgba(139,92,246,.28)' },
-  catppuccin: { label: 'catppuccin', font: "'IBM Plex Mono',monospace", accent: '#cba6f7', accent2: '#89b4fa', panel: '#1e1e2e', tint: 'rgba(30,30,46,.78)', gray: 0.25, blob1: 'rgba(203,166,247,.28)', blob2: 'rgba(137,180,250,.28)' },
-  gruvbox: { label: 'gruvbox', font: "'Space Mono',monospace",    accent: '#fabd2f', accent2: '#fb4934', panel: '#282828', tint: 'rgba(40,40,40,.80)', gray: 0.35, blob1: 'rgba(250,189,47,.24)', blob2: 'rgba(251,73,52,.24)' },
-  nord:    { label: 'nord', font: "'Ubuntu Mono',monospace",       accent: '#88c0d0', accent2: '#81a1c1', panel: '#2e3440', tint: 'rgba(46,52,64,.80)', gray: 0.3, blob1: 'rgba(136,192,208,.26)', blob2: 'rgba(129,161,193,.26)' },
-  tokyo:   { label: 'tokyo-night', font: "'Share Tech Mono',monospace", accent: '#7aa2f7', accent2: '#bb9af7', panel: '#1a1b26', tint: 'rgba(26,27,38,.78)', gray: 0.2, blob1: 'rgba(122,162,247,.28)', blob2: 'rgba(187,154,247,.28)' },
-  dracula: { label: 'dracula', font: "'Courier Prime',monospace",    accent: '#bd93f9', accent2: '#ff79c6', panel: '#282a36', tint: 'rgba(40,42,54,.80)', gray: 0.25, blob1: 'rgba(189,147,249,.28)', blob2: 'rgba(255,121,198,.24)' },
-  glass:   { label: 'glass', font: "'Space Grotesk',sans-serif",      accent: '#ffffff', accent2: '#c9d4ff', panel: 'rgba(14,16,24,.34)', tint: 'rgba(8,10,18,.30)', gray: 0, blob1: 'rgba(140,170,255,.34)', blob2: 'rgba(255,160,220,.26)', blur: '14px' },
-  matrix:  { label: 'matrix', font: "'VT323',monospace",     accent: '#00ff41', accent2: '#008f11', panel: '#031207', tint: 'rgba(0,10,2,.85)', gray: 0.9, blob1: 'rgba(0,255,65,.16)', blob2: 'rgba(0,143,17,.16)' },
+  rice:    { label: 'rice-mono', bg: '#000000', font: "'JetBrains Mono',monospace",  accent: '#f2f2f2', accent2: '#9a9a9a', panel: '#0a0a0a', tint: 'rgba(0,0,0,.58)', gray: 1, blob1: 'rgba(255,255,255,.10)', blob2: 'rgba(255,255,255,.06)' },
+  arch:    { label: 'arch-blue', bg: '#070b12', font: "'Fira Code',monospace",  accent: '#1793d1', accent2: '#8b5cf6', panel: '#0d1117', tint: 'rgba(5,7,13,.72)', gray: 0, blob1: 'rgba(23,147,209,.28)', blob2: 'rgba(139,92,246,.28)' },
+  catppuccin: { label: 'catppuccin', bg: '#11111b', font: "'IBM Plex Mono',monospace", accent: '#cba6f7', accent2: '#89b4fa', panel: '#1e1e2e', tint: 'rgba(30,30,46,.78)', gray: 0.25, blob1: 'rgba(203,166,247,.28)', blob2: 'rgba(137,180,250,.28)' },
+  gruvbox: { label: 'gruvbox', bg: '#1d2021', font: "'Space Mono',monospace",    accent: '#fabd2f', accent2: '#fb4934', panel: '#282828', tint: 'rgba(40,40,40,.80)', gray: 0.35, blob1: 'rgba(250,189,47,.24)', blob2: 'rgba(251,73,52,.24)' },
+  nord:    { label: 'nord', bg: '#242933', font: "'Ubuntu Mono',monospace",       accent: '#88c0d0', accent2: '#81a1c1', panel: '#2e3440', tint: 'rgba(46,52,64,.80)', gray: 0.3, blob1: 'rgba(136,192,208,.26)', blob2: 'rgba(129,161,193,.26)' },
+  tokyo:   { label: 'tokyo-night', bg: '#16161e', font: "'Share Tech Mono',monospace", accent: '#7aa2f7', accent2: '#bb9af7', panel: '#1a1b26', tint: 'rgba(26,27,38,.78)', gray: 0.2, blob1: 'rgba(122,162,247,.28)', blob2: 'rgba(187,154,247,.28)' },
+  dracula: { label: 'dracula', bg: '#21222c', font: "'Courier Prime',monospace",    accent: '#bd93f9', accent2: '#ff79c6', panel: '#282a36', tint: 'rgba(40,42,54,.80)', gray: 0.25, blob1: 'rgba(189,147,249,.28)', blob2: 'rgba(255,121,198,.24)' },
+  glass:   { label: 'glass', bg: '#0a0c14', font: "'Space Grotesk',sans-serif",      accent: '#ffffff', accent2: '#c9d4ff', panel: 'rgba(14,16,24,.34)', tint: 'rgba(8,10,18,.30)', gray: 0, blob1: 'rgba(140,170,255,.34)', blob2: 'rgba(255,160,220,.26)', blur: '14px' },
+  matrix:  { label: 'matrix', bg: '#010803', font: "'VT323',monospace",     accent: '#00ff41', accent2: '#008f11', panel: '#031207', tint: 'rgba(0,10,2,.85)', gray: 0.9, blob1: 'rgba(0,255,65,.16)', blob2: 'rgba(0,143,17,.16)' },
 };
 const THEME_KEYS = Object.keys(THEMES);
-const WALLPAPERS = [
-  ['forest', '/assets/wall-forest.webp'],
-  ['hills', '/assets/wall-hills.webp'],
-  ['moon', '/assets/wall-moon.webp'],
-  ['particle', '/assets/aurora-particle-lite.webp'],
-  ['plain', '/assets/aurora-plain-lite.webp'],
-  ['sunset', '/assets/sunset-mountains-lite.webp'],
-  ['terrain', '/assets/crimson-terrain-lite.webp'],
-];
 
 const PROJECTS = [
   { name: 'gebukara', kind: 'game-web', color: '#f2f2f2', img: '/assets/proj-gebukara-bw.webp',
@@ -196,7 +187,7 @@ function CavaClock() {
       </div>
       <div>
         <p className="font-mono2 font-extrabold text-[24px] md:text-[40px] leading-none tabular-nums">{now}</p>
-        <p className="font-mono2 text-[12px] text-white/45 mt-1">bogor · wib · cava — chiptune-loop.mp3 · mpd</p>
+        <p className="font-mono2 text-[12px] text-white/45 mt-1">bogor · wib · cava — sample-pack farhan · mpd</p>
       </div>
     </div>
   );
@@ -276,7 +267,7 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
         else if (THEMES[arg]) { setTheme(arg); print([`tema diganti → ${THEMES[arg].label} ✓`]); }
         else print([`theme: "${arg}" tidak ada. ketik "theme list"`]); break;
       case 'matrix': setMatrix((v) => !v); print(['matrix rain: toggle 🟢 ketik lagi buat matikan']); break;
-      case 'wallpaper': case 'wall': cycleWall(); print(['wallpaper diganti 🖼']); break;
+      case 'wallpaper': case 'wall': cycleWall(); print(['background polos ikut tema, tanpa gambar — lebih ringan']); break;
       case 'game': case 'snake': openApp('snake'); print(['snake dibuka 🐍']); break;
       case 'apps': print(['aplikasi: editor · calc · music · files · snake', 'contoh: open editor']); break;
       case 'lock': setLocked(true); print(['layar dikunci 🔒']); break;
@@ -294,7 +285,7 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
 
   return (
     <div onClick={() => inputRef.current?.focus()} className="cursor-text flex flex-col flex-1 min-h-0">
-      <div ref={boxRef} className="font-mono2 text-[12.5px] md:text-[13.5px] leading-[1.85] flex-1 md:flex-none min-h-[86px] md:min-h-[64px] md:max-h-[220px] overflow-y-auto pr-1 [scrollbar-width:thin]">
+      <div ref={boxRef} className="font-mono2 text-[12.5px] md:text-[13.5px] leading-[1.85] flex-1 min-h-[86px] md:min-h-[64px] overflow-y-auto pr-1 [scrollbar-width:thin]">
         {lines.map((l, i) => (
           <p key={i} className={l.t === 'gap' ? 'h-3' : 'whitespace-pre-wrap break-words'}>
             {l.t === 'in'
@@ -571,37 +562,84 @@ function CalcApp() {
   );
 }
 
+
+const TRACKS = [
+  { title: 'Midnight Bass', meta: '140 BPM · F minor' },
+  { title: 'Bogor Nights', meta: '152 BPM · D minor' },
+  { title: 'No Sleep', meta: '128 BPM · G minor' },
+];
+let audioEl = null, trackIdx = 0, trackPlaying = false, trackLoading = false;
+const playerSubs = new Set();
+const playerState = () => ({ idx: trackIdx, playing: trackPlaying, loading: trackLoading });
+const emitPlayer = () => playerSubs.forEach((f) => f(playerState()));
+async function loadTrack(idx) {
+  trackLoading = true; emitPlayer();
+  const mod = await import('./tracks-data.js');
+  if (!audioEl) {
+    audioEl = new Audio();
+    audioEl.preload = 'auto';
+    audioEl.addEventListener('ended', () => playTrack((trackIdx + 1) % TRACKS.length));
+    audioEl.addEventListener('pause', () => { trackPlaying = false; emitPlayer(); });
+    audioEl.addEventListener('play', () => { trackPlaying = true; emitPlayer(); });
+  }
+  trackIdx = idx;
+  audioEl.src = mod.TRACK_DATA[idx];
+  trackLoading = false; emitPlayer();
+}
+async function playTrack(idx) {
+  if (!audioEl || trackIdx !== idx || !audioEl.src) await loadTrack(idx);
+  trackIdx = idx;
+  await audioEl.play();
+  emitPlayer();
+}
+async function toggleTrack() {
+  if (audioEl && trackPlaying) { audioEl.pause(); return; }
+  await playTrack(trackIdx);
+}
+function usePlayer() {
+  const [st, setSt] = useState(playerState);
+  useEffect(() => { playerSubs.add(setSt); setSt(playerState()); return () => playerSubs.delete(setSt); }, []);
+  return st;
+}
+function PlayerControls({ compact = false }) {
+  const st = usePlayer();
+  const cur = TRACKS[st.idx];
+  return (
+    <div className="font-mono2">
+      <p className="text-[13px] font-semibold">{cur.title} — farhan</p>
+      <p className="text-[12px] text-white/50 mt-0.5">{st.loading ? 'memuat…' : st.playing ? 'now playing' : 'sample pack'} · {cur.meta}</p>
+      <div className="flex items-center justify-center gap-6 mt-3 text-[18px]">
+        <button type="button" aria-label="Track sebelumnya" onClick={() => playTrack((st.idx + TRACKS.length - 1) % TRACKS.length)} className="text-white/70 hover:text-white">⏮</button>
+        <button type="button" aria-label={st.playing ? 'Pause musik' : 'Putar musik'} onClick={toggleTrack} className="w-10 h-10 rounded-full bg-white text-black grid place-items-center text-[15px]">{st.playing ? '⏸' : '▶'}</button>
+        <button type="button" aria-label="Track berikutnya" onClick={() => playTrack((st.idx + 1) % TRACKS.length)} className="text-white/70 hover:text-white">⏭</button>
+      </div>
+      {!compact && (
+        <ul className="mt-4 space-y-1 text-left">
+          {TRACKS.map((t, i) => (
+            <li key={t.title}>
+              <button type="button" onClick={() => playTrack(i)}
+                className={`w-full flex justify-between gap-3 rounded-md px-3 py-2 text-[12.5px] hover:bg-white/[0.09] ${i === st.idx ? 'bg-white/[0.09] text-white' : 'text-white/60'}`}>
+                <span>{i === st.idx && st.playing ? '▶ ' : ''}{t.title}</span><span className="text-white/40">{t.meta}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function MusicApp() {
-  const [playing, setPlaying] = useState(false);
-  const ctxRef = useRef(null); const timerRef = useRef(null);
-  const notes = [262, 330, 392, 523, 392, 330, 294, 392, 440, 523, 659, 523, 440, 392, 330, 294];
-  const toggle = () => {
-    if (playing) {
-      clearInterval(timerRef.current); ctxRef.current?.close(); setPlaying(false); return;
-    }
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    ctxRef.current = ctx; let i = 0;
-    const play = () => {
-      const o = ctx.createOscillator(); const g = ctx.createGain();
-      o.type = 'square'; o.frequency.value = notes[i % notes.length]; i++;
-      g.gain.setValueAtTime(0.05, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
-      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.25);
-    };
-    play(); timerRef.current = setInterval(play, 260); setPlaying(true);
-  };
-  useEffect(() => () => { clearInterval(timerRef.current); ctxRef.current?.close(); }, []);
+  const st = usePlayer();
   return (
     <div className="font-mono2 text-center py-2">
-      <motion.div animate={playing ? { rotate: 360 } : { rotate: 0 }}
-        transition={playing ? { duration: 3, repeat: Infinity, ease: 'linear' } : { duration: 0.6 }}
+      <motion.div animate={st.playing ? { rotate: 360 } : { rotate: 0 }}
+        transition={st.playing ? { duration: 3, repeat: Infinity, ease: 'linear' } : { duration: 0.6 }}
         className="mx-auto w-24 h-24 rounded-full border-[3px] flex items-center justify-center text-[30px]"
         style={{ borderColor: 'var(--accent)' }}>♪</motion.div>
-      <p className="mt-4 font-semibold">chiptune-loop.mp3</p>
-      <p className="text-white/45 text-[12px]">mpd · radio farhan</p>
-      <button type="button" onClick={toggle}
-        className="mt-5 rounded-lg px-6 py-2.5 font-semibold text-black hover:-translate-y-[2px]"
-        style={{ background: 'var(--accent)' }}>{playing ? '⏸ pause' : '▶ play'}</button>
+      <p className="mt-4 font-semibold">sample-pack-hangxn</p>
+      <p className="text-white/45 text-[12px] mb-4">mpd · 3 track buatan farhan</p>
+      <PlayerControls />
     </div>
   );
 }
@@ -654,7 +692,7 @@ function MIcon({ name, size = 22 }) {
   );
 }
 
-function Sddm({ done, wallImg, lockMode = false }) {
+function Sddm({ done, bg = '#000', lockMode = false }) {
   const [pw, setPw] = useState('');
   const [err, setErr] = useState('');
   const [shake, setShake] = useState(0);
@@ -679,9 +717,7 @@ function Sddm({ done, wallImg, lockMode = false }) {
   const tgl = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' });
   return (
     <motion.div exit={{ opacity: 0, scale: 1.04 }} transition={{ duration: 0.35, ease: EASE }}
-      className="fixed inset-0 z-[400] overflow-hidden bg-black text-white font-mono2" role="dialog" aria-label="SDDM login Arch Linux">
-      <img src={wallImg} alt="" className="absolute inset-0 h-full w-full object-cover grayscale opacity-70 scale-105" />
-      <div className="absolute inset-0 bg-black/55" />
+      className="fixed inset-0 z-[400] overflow-hidden text-white font-mono2" style={{ background: bg }} role="dialog" aria-label="SDDM login Arch Linux">
       <div className="relative z-10 flex items-center justify-between px-4 md:px-6 h-9 text-[11.5px] text-white/75 bg-black/35 backdrop-blur-md border-b border-white/10">
         <label className="flex items-center gap-2">sesi
           <select value={session} onChange={(e) => setSession(e.target.value)} aria-label="Pilih sesi desktop"
@@ -883,19 +919,13 @@ function AlbumFoto() {
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onTouchStart={() => setPaused(true)} onTouchEnd={() => setPaused(false)}
       onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
-      <div className="relative overflow-hidden rounded-[6px] border border-white/12 h-[260px] md:h-[248px] bg-black/40 isolate">
+      <div className="relative overflow-hidden rounded-[6px] border border-white/12 h-[260px] md:h-auto md:flex-1 md:min-h-[248px] bg-black/40 isolate">
         {photos.map(([src, cap], n) => (
           <img key={cap} src={src} alt={cap} loading={n === 0 ? 'eager' : 'lazy'}
             className="absolute inset-0 h-full w-full object-cover grayscale transition-opacity duration-700"
             style={{ opacity: n === i ? 1 : 0 }} />
         ))}
         <span aria-hidden="true" className="absolute inset-0 pointer-events-none" style={{ background: 'var(--accent)', mixBlendMode: 'color', opacity: 0.22 }} />
-        <span className="absolute left-3 bottom-3 font-mono2 text-[11.5px] bg-black/65 backdrop-blur px-2.5 py-1 rounded-md">{photos[i][1]}</span>
-        <span className="absolute right-3 top-3 font-mono2 text-[11px] bg-black/65 backdrop-blur px-2 py-1 rounded-md tabular-nums">{i + 1}/{photos.length}</span>
-        <button type="button" aria-label="Foto sebelumnya" onClick={() => setI((i + photos.length - 1) % photos.length)}
-          className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 backdrop-blur text-white hover:bg-black/85">‹</button>
-        <button type="button" aria-label="Foto berikutnya" onClick={() => setI((i + 1) % photos.length)}
-          className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 backdrop-blur text-white hover:bg-black/85">›</button>
         {!paused && <span key={i} aria-hidden="true" className="album-progress absolute left-0 bottom-0 h-[3px]" style={{ background: 'var(--accent)' }} />}
       </div>
       <div className="flex items-center gap-2 mt-3">
@@ -931,7 +961,6 @@ export default function App() {
   const [notif, setNotif] = useState(false);
   const [palette, setPalette] = useState(false);
   const [matrix, setMatrix] = useState(false);
-  const [wall, setWall] = useState(0);
   const [customAccent, setCustomAccent] = useState(null);
   const [booted, setBooted] = useState(() => { try { const q = new URLSearchParams(location.search); if (q.has('sddm')) return false; return q.has('noboot') || !!sessionStorage.getItem('farhan-sddm'); } catch { return false; } });
   const [locked, setLocked] = useState(false);
@@ -994,7 +1023,7 @@ export default function App() {
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
   };
   const [query, setQuery] = useState('');
-  const cycleWall = () => setWall((w) => (w + 1) % WALLPAPERS.length);
+  const cycleWall = () => showToast('background polos ikut tema — tanpa gambar, lebih ringan');
   const cycleTheme = () => {
     const next = THEME_KEYS[(THEME_KEYS.indexOf(theme) + 1) % THEME_KEYS.length];
     setTheme(next); showToast(`tema → ${THEMES[next].label}`);
@@ -1146,18 +1175,9 @@ export default function App() {
 
   return (
     <div data-theme={theme} className="relative min-h-screen text-white font-body overflow-x-clip selection:bg-[var(--accent)] transition-colors duration-300"
-      style={{ '--accent': customAccent || th.accent, '--accent2': th.accent2, '--panel': th.panel, '--tint': th.tint, '--gray': th.gray, '--page-zoom': pageZoom, '--blur': th.blur || '7px', '--font-theme': th.font }}>
-      {/* WALLPAPER */}
-      <div className="fixed inset-0 -z-10">
-        <img key={wall} ref={wallRef} src={WALLPAPERS[wall][1]} alt="" className="wall-parallax h-full w-full object-cover will-change-transform" style={{ filter: 'grayscale(var(--gray))', transform: `translate3d(${-(ws - 1) * 22}px,0,0) scale(1.09)` }} />
-        <div className="absolute inset-0" style={{ background: 'var(--tint)' }} />
-        <motion.div aria-hidden="true"
-          animate={{ x: [0, 80, 0], y: [0, -50, 0] }} transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
-          style={{ background: th.blob1 }} className="absolute top-[10%] left-[6%] w-[420px] h-[420px] rounded-full blur-[44px] hidden md:block" />
-        <motion.div aria-hidden="true"
-          animate={{ x: [0, -70, 0], y: [0, 60, 0] }} transition={{ duration: 24, repeat: Infinity, ease: 'easeInOut' }}
-          style={{ background: th.blob2 }} className="absolute bottom-[6%] right-[5%] w-[460px] h-[460px] rounded-full blur-[44px] hidden md:block" />
-      </div>
+      style={{ background: th.bg, '--bg': th.bg, '--accent': customAccent || th.accent, '--accent2': th.accent2, '--panel': th.panel, '--tint': th.tint, '--gray': th.gray, '--page-zoom': pageZoom, '--blur': th.blur || '7px', '--font-theme': th.font }}>
+      {/* BACKGROUND POLOS IKUT TEMA — tanpa gambar, lebih ringan */}
+      <div aria-hidden="true" className="fixed inset-0 -z-10" style={{ background: th.bg }} />
 
       <MatrixRain on={matrix} />
       {/* WAYBAR — minimalis */}
@@ -1315,7 +1335,7 @@ export default function App() {
           <div className="tile-masonry tile-grid-2 mt-7">
             {PROJECTS.map((p, i) => (
               <Tile key={p.name} title={`~/projects/${p.name}`} delay={i * 0.07} style={{ order: orders.project.indexOf(p.name) }} onSwap={() => swapIn('project', p.name)} dragGroup="project" dragKey={p.name} onDrop={dropSwap}>
-                <div className="relative h-[150px] md:h-[138px] -mx-4 md:-mx-6 -mt-4 md:-mt-6 mb-4 overflow-hidden">
+                <div className="relative h-[150px] md:h-[190px] -mx-4 md:-mx-6 -mt-4 md:-mt-6 mb-4 overflow-hidden">
                   <motion.img src={p.img} alt="" loading="lazy" whileHover={{ scale: 1.07 }}
                     transition={{ duration: 0.35, ease: EASE }} className="h-full w-full object-cover" />
                   <span className="absolute top-3.5 left-3.5 font-mono2 text-[11.5px] font-bold rounded-md px-2.5 py-1 text-black" style={{ background: p.color }}>
@@ -1460,7 +1480,7 @@ export default function App() {
                 </button>
                 <button type="button" onClick={cycleWall}
                   className="rounded-lg px-4 py-2.5 font-semibold bg-white/[0.08] border border-white/15 hover:-translate-y-[2px]">
-                  ganti wallpaper ({WALLPAPERS[wall][0]})
+                  background polos ikut tema
                 </button>
                 <label className="flex items-center gap-2.5 rounded-lg px-4 py-2.5 font-semibold bg-white/[0.08] border border-white/15 cursor-pointer hover:-translate-y-[2px]">
                   aksen custom
@@ -1508,7 +1528,7 @@ export default function App() {
                 </button>
               </div>
               <p className="font-mono2 text-[12px] text-white/45 mt-4 leading-[1.8]">
-                perintah terminal: apps · open editor/calc/music/files/snake · layout tiling/fokus/lebar · lock · matrix · wallpaper · jendela bisa di-resize dari pojok kanan bawah
+                perintah terminal: apps · open editor/calc/music/files/snake · layout tiling/fokus/lebar · lock · matrix · jendela bisa di-resize dari pojok kanan bawah
               </p>
           </Tile>
           <Tile title="~/fun/cowsay" sizeKey="cowsay" delay={0.2} style={{ order: 4 }}>
@@ -1625,9 +1645,9 @@ export default function App() {
 
 
 
-      <AnimatePresence>{!booted && <Sddm wallImg={WALLPAPERS[wall][1]} done={() => setBooted(true)} />}</AnimatePresence>
+      <AnimatePresence>{!booted && <Sddm bg={th.bg} done={() => setBooted(true)} />}</AnimatePresence>
       <AnimatePresence>
-        {locked && <Sddm lockMode wallImg={WALLPAPERS[wall][1]} done={() => setLocked(false)} />}
+        {locked && <Sddm lockMode bg={th.bg} done={() => setLocked(false)} />}
       </AnimatePresence>
 
       {/* FIREFLIES */}
@@ -1716,10 +1736,10 @@ export default function App() {
         {notif && (
           <>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[205] bg-black/40" onClick={() => setNotif(false)} />
+              className="fixed inset-0 z-[205] bg-black/20" onClick={() => setNotif(false)} />
             <motion.aside initial={{ x: 340 }} animate={{ x: 0 }} exit={{ x: 340 }}
               transition={{ type: 'spring', stiffness: 300, damping: 32 }}
-              className="fixed top-11 right-0 bottom-0 z-[206] w-[320px] max-w-[86vw] bg-black/95 border-l border-white/12 p-5 font-mono2 overflow-y-auto">
+              className="fixed top-11 right-0 bottom-0 z-[206] w-[320px] max-w-[86vw] bg-black/35 backdrop-blur-2xl border-l border-white/15 p-5 font-mono2 overflow-y-auto shadow-[-24px_0_60px_rgba(0,0,0,.45)]">
               <div className="flex items-center justify-between">
                 <p className="text-[14px] font-semibold">Notifications</p>
                 <button type="button" onClick={() => setNotif(false)} className="text-[12px] border border-white/20 rounded px-2 py-1 text-white/60 hover:text-white">Clear All</button>
@@ -1728,20 +1748,14 @@ export default function App() {
                 <span>Do Not Disturb</span>
                 <span className="w-9 h-5 rounded-full bg-white/[0.12] relative"><span className="absolute right-[3px] top-[3px] w-3.5 h-3.5 rounded-full bg-white" /></span>
               </div>
-              <div className="mt-6 rounded-[8px] border border-white/12 bg-white/[0.04] p-4">
-                <p className="text-[13px] font-semibold">chiptune — farhan</p>
-                <p className="text-[12px] text-white/45 mt-0.5">now playing</p>
-                <div className="flex items-center justify-center gap-6 mt-4 text-[18px]">
-                  <button type="button" aria-label="Sebelumnya" className="text-white/60 hover:text-white">⏮</button>
-                  <button type="button" aria-label="Putar musik" onClick={() => { openApp('music'); setNotif(false); }} className="w-10 h-10 rounded-full bg-white text-black grid place-items-center text-[15px]">▶</button>
-                  <button type="button" aria-label="Berikutnya" className="text-white/60 hover:text-white">⏭</button>
-                </div>
+              <div className="mt-6 rounded-[8px] border border-white/15 bg-white/[0.07] backdrop-blur-xl p-4">
+                <PlayerControls />
               </div>
-              <div className="mt-4 rounded-[8px] border border-white/12 bg-white/[0.04] p-4 flex justify-between gap-3">
+              <div className="mt-4 rounded-[8px] border border-white/15 bg-white/[0.07] backdrop-blur-xl p-4 flex justify-between gap-3">
                 <p className="text-[13px]">Screenshot copied</p>
                 <p className="text-[11px] text-white/40 shrink-0">baru aja</p>
               </div>
-              <div className="mt-3 rounded-[8px] border border-white/12 bg-white/[0.04] p-4 flex justify-between gap-3">
+              <div className="mt-3 rounded-[8px] border border-white/15 bg-white/[0.07] backdrop-blur-xl p-4 flex justify-between gap-3">
                 <p className="text-[13px]">btw i use arch linux</p>
                 <p className="text-[11px] text-white/40 shrink-0">selalu</p>
               </div>
