@@ -1024,7 +1024,7 @@ export default function App() {
       {/* FLOATING WINDOWS */}
       <AnimatePresence>
       {wins.filter((w) => !w.min).map((w) => (
-        <motion.section key={w.id} drag dragMomentum={false} dragElastic={0.04} dragConstraints={screenRef}
+        <motion.section key={w.id} drag dragMomentum={false} dragElastic={0} dragConstraints={screenRef}
           initial={{ opacity: 0, scale: 0.92, y: 24 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 260, damping: 28, mass: 0.9 }}
