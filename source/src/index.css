@@ -57,3 +57,5 @@ a:active, button:active { transform:scale(.97); }
 .ws-page::-webkit-scrollbar { display: none; }
 @media (min-width: 768px) { .ws-page { padding: 68px 20px 84px; } }
 .ws-inner { margin-inline: auto; transition: max-width .7s cubic-bezier(.22,.61,.21,1); }
+
+.ws-main, .ws-page, .ws-main * { touch-action: pan-y; }

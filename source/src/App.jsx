@@ -535,13 +535,19 @@ export default function App() {
   const [customAccent, setCustomAccent] = useState(null);
   const [booted, setBooted] = useState(false);
   const [locked, setLocked] = useState(false);
-  const [heroOrder, setHeroOrder] = useState(() => { try { return JSON.parse(localStorage.getItem('hangxn-hero-order')) || ['terminal', 'fastfetch', 'halo']; } catch { return ['terminal', 'fastfetch', 'halo']; } });
-  const swapHero = (key) => setHeroOrder((o) => {
-    const i = o.indexOf(key); const j = (i + 1) % o.length;
-    const next = [...o]; [next[i], next[j]] = [next[j], next[i]];
-    try { localStorage.setItem('hangxn-hero-order', JSON.stringify(next)); } catch {}
+  const [orders, setOrders] = useState(() => {
+    const def = { hero: ['terminal', 'fastfetch', 'halo'], project: PROJECTS.map((p) => p.name), kerja: ['pengalaman', 'keahlian', 'pendidikan'], fun: ['snake', 'typing', 'rice'] };
+    try { return { ...def, ...JSON.parse(localStorage.getItem('hangxn-orders') || '{}') }; } catch { return def; }
+  });
+  const swapIn = (group, key) => setOrders((all) => {
+    const o = [...all[group]]; const i = o.indexOf(key); const j = (i + 1) % o.length;
+    [o[i], o[j]] = [o[j], o[i]];
+    const next = { ...all, [group]: o };
+    try { localStorage.setItem('hangxn-orders', JSON.stringify(next)); } catch {}
     return next;
   });
+  const heroOrder = orders.hero;
+  const swapHero = (key) => swapIn('hero', key);
   const [layout, setLayoutState] = useState(() => { try { return localStorage.getItem('hangxn-layout') || 'tiling'; } catch { return 'tiling'; } });
   const setLayout = (v) => { setLayoutState(v); try { localStorage.setItem('hangxn-layout', v); } catch {} };
   const LAYOUTS = { tiling: 1240, fokus: 860, lebar: 1560 };
@@ -633,15 +639,18 @@ export default function App() {
   };
   const pageDrag = useRef(null);
   const onPageDown = (e) => {
-    if (e.pointerType !== 'mouse') return;
-    if (e.target.closest('button, a, input, textarea, select, [data-nodrag]')) return;
-    pageDrag.current = { x: e.clientX, left: mainRef.current.scrollLeft, moved: false };
+    if (e.target.closest('input, textarea, select, [data-nodrag]')) return;
+    pageDrag.current = { x: e.clientX, y: e.clientY, left: mainRef.current.scrollLeft, moved: false, horiz: null, t: Date.now() };
   };
   const onPageMove = (e) => {
     const d = pageDrag.current; if (!d) return;
-    const dx = e.clientX - d.x;
-    if (Math.abs(dx) > 4) d.moved = true;
-    if (d.moved) { mainRef.current.style.scrollSnapType = 'none'; mainRef.current.scrollLeft = d.left - dx; }
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (d.horiz === null && Math.hypot(dx, dy) > 10) d.horiz = Math.abs(dx) > Math.abs(dy) * 1.2;
+    if (d.horiz) {
+      d.moved = true;
+      mainRef.current.style.scrollSnapType = 'none';
+      mainRef.current.scrollLeft = d.left - dx;
+    }
   };
   const onPageUp = () => {
     const d = pageDrag.current; pageDrag.current = null;
@@ -816,7 +825,7 @@ export default function App() {
           <p className="font-mono2 text-[13px] text-white/55 mt-2">$ ls ~/projects — 4 aplikasi, semuanya live. Atau ketik "open gebukara" di terminal.</p>
           <div className="grid md:grid-cols-2 gap-3 mt-7">
             {PROJECTS.map((p, i) => (
-              <Tile key={p.name} title={`~/projects/${p.name}`} delay={i * 0.07}>
+              <Tile key={p.name} title={`~/projects/${p.name}`} delay={i * 0.07} style={{ order: orders.project.indexOf(p.name) }} onSwap={() => swapIn('project', p.name)}>
                 <div className="relative h-[180px] -mx-6 md:-mx-7 -mt-6 md:-mt-7 mb-6 overflow-hidden">
                   <motion.img src={p.img} alt="" loading="lazy" whileHover={{ scale: 1.07 }}
                     transition={{ duration: 0.9, ease: EASE }} className="h-full w-full object-cover" />
@@ -860,7 +869,7 @@ export default function App() {
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
         {/* KERJA + SKILL */}
         <div className="grid lg:grid-cols-[1.15fr_.85fr] gap-3 mt-3 items-start">
-          <Tile id="kerja" title="cat pengalaman.log">
+          <Tile id="kerja" title="cat pengalaman.log" style={{ order: orders.kerja.indexOf('pengalaman') }} onSwap={() => swapIn('kerja', 'pengalaman')}>
             <div className="space-y-7">
               {JOBS.map((j, i) => (
                 <motion.article key={j.title}
@@ -875,8 +884,7 @@ export default function App() {
               ))}
             </div>
           </Tile>
-          <div className="grid gap-3">
-            <Tile title="pacman -Qe | keahlian" delay={0.08}>
+          <Tile title="pacman -Qe | keahlian" delay={0.08} style={{ order: orders.kerja.indexOf('keahlian') }} onSwap={() => swapIn('kerja', 'keahlian')}>
               <ul className="flex flex-wrap gap-2">
                 {SKILLS.map((s, i) => (
                   <motion.li key={s}
@@ -889,14 +897,13 @@ export default function App() {
                 ))}
               </ul>
             </Tile>
-            <Tile title="cat pendidikan.txt" delay={0.16}>
+            <Tile title="cat pendidikan.txt" delay={0.16} style={{ order: orders.kerja.indexOf('pendidikan') }} onSwap={() => swapIn('kerja', 'pendidikan')}>
               <ul className="font-mono2 text-[13.5px] leading-[2.1] text-white/82">
                 <li><span className="text-[var(--accent)]">▸</span> SMA Negeri 1 Cipanas — IPS <span className="text-white/45">2017—2019</span></li>
                 <li><span className="text-[var(--accent)]">▸</span> sertifikat K3 Keselamatan Kerja</li>
                 <li><span className="text-[var(--accent)]">▸</span> sertifikat Microsoft Office</li>
               </ul>
-            </Tile>
-          </div>
+          </Tile>
         </div>
 
           </div>
@@ -905,14 +912,13 @@ export default function App() {
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
         {/* FUN */}
         <div id="fun" className="grid lg:grid-cols-2 gap-3 mt-3 items-start scroll-mt-20">
-          <Tile title="~/fun/snake" active>
+          <Tile title="~/fun/snake" active style={{ order: orders.fun.indexOf('snake') }} onSwap={() => swapIn('fun', 'snake')}>
             <Snake />
           </Tile>
-          <div className="grid gap-3">
-            <Tile title="~/fun/typing-test" delay={0.08}>
+          <Tile title="~/fun/typing-test" delay={0.08} style={{ order: orders.fun.indexOf('typing') }} onSwap={() => swapIn('fun', 'typing')}>
               <TypingTest />
             </Tile>
-            <Tile title="~/fun/rice-control" delay={0.16}>
+            <Tile title="~/fun/rice-control" delay={0.16} style={{ order: orders.fun.indexOf('rice') }} onSwap={() => swapIn('fun', 'rice')}>
               <div className="flex flex-wrap gap-2.5 font-mono2 text-[13px]">
                 <button type="button" onClick={() => setMatrix((v) => !v)}
                   className="rounded-lg px-4 py-2.5 font-semibold bg-white/[0.08] border border-white/15 hover:-translate-y-[2px]">
@@ -960,8 +966,7 @@ export default function App() {
               <p className="font-mono2 text-[12px] text-white/45 mt-4 leading-[1.8]">
                 perintah terminal: apps · open editor/calc/music/files/snake · layout tiling/fokus/lebar · lock · matrix · wallpaper · jendela bisa di-resize dari pojok kanan bawah
               </p>
-            </Tile>
-          </div>
+          </Tile>
         </div>
 
           </div>
