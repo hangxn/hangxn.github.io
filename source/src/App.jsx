@@ -709,7 +709,7 @@ export default function App() {
 
       <MatrixRain on={matrix} />
       {/* WAYBAR — minimalis */}
-      <header className="fixed top-0 left-0 right-0 z-[100] flex items-center gap-3 md:gap-4 px-3 md:px-6 h-11 bg-black/70 backdrop-blur-[var(--blur)] border-b border-white/[0.08] font-mono2 text-[12.5px]">
+      <header className="fixed top-0 left-0 right-0 z-[300] flex items-center gap-3 md:gap-4 px-3 md:px-6 h-11 bg-black border-b border-white/[0.08] font-mono2 text-[12.5px]">
         <a href="#atas" aria-label="hangxn@arch" className="text-[var(--accent)] text-[15px] leading-none shrink-0">▲</a>
         <nav className="flex items-center gap-3.5" aria-label="Workspace">
           {workspaces.map(([n, href], i) => (
@@ -738,7 +738,7 @@ export default function App() {
         </span>
       </header>
 
-      <main id="atas" ref={mainRef} onWheel={onMainWheel} onPointerDown={onPageDown} onPointerMove={onPageMove} onPointerUp={onPageUp} onPointerLeave={onPageUp} className="ws-main relative h-[100dvh] overflow-hidden">
+      <main id="atas" ref={mainRef} onWheel={onMainWheel} onPointerDown={onPageDown} onPointerMove={onPageMove} onPointerUp={onPageUp} onPointerLeave={onPageUp} className="ws-main relative overflow-hidden" style={{ height: 'calc(100dvh - 44px)', marginTop: 44 }}>
         <div ref={trackRef} className="ws-track flex h-full" style={{ transform: `translate3d(${-(ws - 1) * 100}%,0,0)` }}>
         <section data-ws="1" aria-label="Workspace 1 desktop" className="ws-page">
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
