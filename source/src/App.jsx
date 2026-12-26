@@ -95,6 +95,7 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
     try { const all = JSON.parse(localStorage.getItem('hangxn-tile-sizes-v42') || '{}'); all[sKey] = next; localStorage.setItem('hangxn-tile-sizes-v42', JSON.stringify(all)); } catch {}
   };
   const startTileResize = (e) => {
+    if (!e.isPrimary) return;
     e.preventDefault(); e.stopPropagation();
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
     const startY = e.clientY;
@@ -102,7 +103,7 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
     const startH = tileH || el?.offsetHeight || 240;
     let lastH = startH;
     const save = (h) => { try { const all = JSON.parse(localStorage.getItem('hangxn-tile-heights-v42') || '{}'); all[sKey] = h; localStorage.setItem('hangxn-tile-heights-v42', JSON.stringify(all)); } catch {} };
-    const move = (ev) => { lastH = Math.max(120, Math.min(900, startH + ev.clientY - startY)); setTileH(lastH); save(lastH); };
+    const move = (ev) => { if (ev.pointerId !== e.pointerId) return; lastH = Math.max(120, Math.min(900, startH + ev.clientY - startY)); setTileH(lastH); save(lastH); };
     const up = () => {
       window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
       save(lastH);
@@ -120,7 +121,13 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
     window.dispatchEvent(new CustomEvent('hangxn-focus-tile', { detail: sKey }));
   };
   const controls = useDragControls();
+  const dragCancelled = useRef(false);
   const [dragging, setDragging] = useState(false);
+  useEffect(() => {
+    const onSecond = (e) => { if (dragging && !e.isPrimary) { dragCancelled.current = true; try { controls.cancel(); } catch {} setDragging(false); window.dispatchEvent(new CustomEvent('hangxn-drag-target', { detail: null })); } };
+    window.addEventListener('pointerdown', onSecond, true);
+    return () => window.removeEventListener('pointerdown', onSecond, true);
+  }, [dragging, controls]);
   const [dropTarget, setDropTarget] = useState(false);
   useEffect(() => {
     const onTarget = (e) => setDropTarget(e.detail === `${dragGroup}:${dragKey}`);
@@ -130,7 +137,7 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
   const targetAt = (x, y) => document.elementsFromPoint(x, y)
     .map((n) => n.closest?.('[data-drag-group]'))
     .find((n) => n && n.dataset.dragGroup === dragGroup && n.dataset.dragKey !== dragKey);
-  const onDragStart = () => { setDragging(true); focusTile(); };
+  const onDragStart = () => { dragCancelled.current = false; setDragging(true); focusTile(); };
   const onDragMove = (e, info) => {
     const el = targetAt(info.point.x, info.point.y);
     window.dispatchEvent(new CustomEvent('hangxn-drag-target', { detail: el ? `${dragGroup}:${el.dataset.dragKey}` : null }));
@@ -138,7 +145,7 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
   const onDragEnd = (e, info) => {
     setDragging(false);
     window.dispatchEvent(new CustomEvent('hangxn-drag-target', { detail: null }));
-    if (!onDrop) return;
+    if (!onDrop || dragCancelled.current) return;
     const el = targetAt(info.point.x, info.point.y);
     if (el) onDrop(dragGroup, dragKey, el.dataset.dragKey);
   };
@@ -153,8 +160,8 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
       viewport={{ once: true, margin: '-4% 0px' }}
       transition={{ layout: { type: 'spring', stiffness: 420, damping: 36, mass: 0.7 }, type: 'spring', stiffness: 320, damping: 30, mass: 0.7, delay: delay * 0.35 }}
       className={`${win === 'max' ? 'fixed inset-x-2 bottom-2 top-14 md:inset-x-4 md:bottom-4 z-[180] overflow-y-auto' : `relative overflow-hidden ${TILE_SPAN[size] || TILE_SPAN.M}`} tile-glass rounded-[4px] border border-white/[0.16] scroll-mt-20 min-w-0 ${focused || win === 'max' ? 'hypr-border' : ''} ${className}`}>
-      <div data-nodrag={onDrop ? true : undefined} className={`flex items-center gap-1.5 px-3 py-2 bg-white/[0.03] border-b border-white/[0.08] ${onDrop ? 'cursor-grab active:cursor-grabbing touch-none select-none' : ''}`}
-        onPointerDown={(e) => { if (onDrop) { e.stopPropagation(); if (!e.target.closest('button')) controls.start(e); } }}>
+      <div data-nodrag={onDrop ? true : undefined} className={`flex items-center gap-1.5 px-3 py-2 bg-white/[0.03] border-b border-white/[0.08] ${onDrop ? 'cursor-grab active:cursor-grabbing tile-drag-header select-none' : ''}`}
+        onPointerDown={(e) => { if (onDrop) { e.stopPropagation(); if (e.isPrimary && !e.target.closest('button')) controls.start(e); } }}>
         <span className="hidden sm:block w-2.5 h-2.5 rounded-full shrink-0" style={{ background: focused ? 'var(--accent)' : '#3a4152' }} />
         <span className={`font-mono2 text-[11.5px] md:text-[12.5px] truncate min-w-0 ${focused ? 'text-white font-semibold' : 'text-white/70'}`}>{title}</span>
         <span className="ml-auto flex items-center gap-1.5 shrink-0">
@@ -985,8 +992,8 @@ export default function App() {
   });
   const heroOrder = orders.hero;
   const swapHero = (key) => swapIn('hero', key);
-  const [pageZoom, setPageZoom] = useState(() => { try { return +localStorage.getItem('hangxn-zoom') || 1; } catch { return 1; } });
-  const setZoom = (z) => { setPageZoom(z); try { localStorage.setItem('hangxn-zoom', z); } catch {} };
+  const [pageZoom, setPageZoom] = useState(() => { try { return +localStorage.getItem('hangxn-zoom-v43') || 1; } catch { return 1; } });
+  const setZoom = (z) => { setPageZoom(z); try { localStorage.setItem('hangxn-zoom-v43', z); } catch {} };
   const [layout, setLayoutState] = useState(() => { try { return localStorage.getItem('hangxn-layout') || 'tiling'; } catch { return 'tiling'; } });
   const setLayout = (v) => { setLayoutState(v); try { localStorage.setItem('hangxn-layout', v); } catch {} };
   const LAYOUTS = { tiling: 1240, fokus: 860, lebar: 1560 };
@@ -1070,8 +1077,34 @@ export default function App() {
     else document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' });
   };
   const pageDrag = useRef(null);
+  const activePointers = useRef(new Set());
+  const multiTouch = useRef(false);
   const suppressClick = useRef(0);
+  const cancelPageDragForPinch = () => {
+    const d = pageDrag.current; pageDrag.current = null;
+    if (d?.raf) cancelAnimationFrame(d.raf);
+    const tr = trackRef.current;
+    if (tr) { tr.style.transition = ''; tr.style.transform = `translate3d(${-(ws - 1) * 100}%,0,0)`; }
+    const wl = wallRef.current;
+    if (wl) { wl.style.transition = ''; wl.style.transform = `translate3d(${-(ws - 1) * 22}px,0,0) scale(1.09)`; }
+  };
+  const trackPointerDown = (e) => {
+    if (e.pointerType === 'mouse') return;
+    activePointers.current.add(e.pointerId);
+    if (activePointers.current.size > 1) { multiTouch.current = true; cancelPageDragForPinch(); }
+  };
+  const trackPointerEnd = (e) => {
+    activePointers.current.delete(e.pointerId);
+    if (activePointers.current.size === 0) multiTouch.current = false;
+  };
+  useEffect(() => {
+    const end = (e) => trackPointerEnd(e);
+    window.addEventListener('pointerup', end, true);
+    window.addEventListener('pointercancel', end, true);
+    return () => { window.removeEventListener('pointerup', end, true); window.removeEventListener('pointercancel', end, true); };
+  }, []);
   const onPageDown = (e) => {
+    if (multiTouch.current || !e.isPrimary) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (e.target.closest('input, textarea, select, [data-nodrag]')) return;
     pageDrag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, horiz: null, dx: 0, raf: 0,
@@ -1079,6 +1112,7 @@ export default function App() {
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
   };
   const onPageMove = (e) => {
+    if (multiTouch.current) return;
     const d = pageDrag.current; if (!d || e.pointerId !== d.id) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
     if (d.horiz === null) {
@@ -1117,8 +1151,8 @@ export default function App() {
     if (!cancelled && (d.dx < -threshold || (flick && velocity < 0))) goWs(ws);
     else if (!cancelled && (d.dx > threshold || (flick && velocity > 0))) goWs(ws - 2);
   };
-  const onPageUp = (e) => finishPageDrag(e, false);
-  const onPageCancel = (e) => finishPageDrag(e, true);
+  const onPageUp = (e) => { trackPointerEnd(e); if (!multiTouch.current) finishPageDrag(e, false); };
+  const onPageCancel = (e) => { trackPointerEnd(e); finishPageDrag(e, true); };
   const onPageClickCapture = (e) => {
     if (Date.now() - suppressClick.current < 350) { e.preventDefault(); e.stopPropagation(); }
   };
@@ -1188,7 +1222,7 @@ export default function App() {
         </span>
       </header>
 
-      <main id="atas" ref={mainRef} onWheel={onMainWheel} onPointerDown={onPageDown} onPointerMove={onPageMove} onPointerUp={onPageUp} onPointerCancel={onPageCancel} onClickCapture={onPageClickCapture} className="ws-main relative overflow-hidden" style={{ height: 'calc(100dvh - 32px)', marginTop: 32 }}>
+      <main id="atas" ref={mainRef} onWheel={onMainWheel} onPointerDownCapture={trackPointerDown} onPointerDown={onPageDown} onPointerMove={onPageMove} onPointerUp={onPageUp} onPointerCancel={onPageCancel} onClickCapture={onPageClickCapture} className="ws-main relative overflow-hidden" style={{ height: 'calc(100dvh - 32px)', marginTop: 32 }}>
         <div ref={trackRef} className="ws-track flex h-full" style={{ transform: `translate3d(${-(ws - 1) * 100}%,0,0)` }}>
         <section data-ws="1" aria-label="Workspace 1 desktop" className="ws-page">
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>

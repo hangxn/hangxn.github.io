@@ -58,7 +58,7 @@ a:active, button:active { transform:scale(.97); }
 @media (min-width: 768px) { .ws-page { padding: 20px 20px 84px; } }
 .ws-inner { margin-inline: auto; transition: max-width .3s cubic-bezier(.22,.61,.21,1); }
 
-.ws-main, .ws-page, .ws-main * { touch-action: pan-y; }
+.ws-main, .ws-page, .ws-main * { touch-action: pan-y pinch-zoom; }
 
 .ws-track { transition: transform .32s cubic-bezier(.16,.84,.24,1); will-change: transform; }
 .ws-main { overscroll-behavior-x: none; }
@@ -104,7 +104,7 @@ a:active, button:active { transform:scale(.97); }
 /* v40 fix: border cuma tile fokus/klik, tile lain tanpa border */
 .tile-item { border-color: transparent !important; box-shadow: none; }
 .tile-item[data-focused] { border-color: var(--accent) !important; box-shadow: 0 0 0 1px var(--accent), 0 10px 34px rgba(0,0,0,.45); }
-.resize-handle { touch-action: none !important; }
+.resize-handle { touch-action: pinch-zoom !important; }
 .sddm-avatar { align-self: center !important; margin-inline: auto; }
 
 /* v40: font hacker beda tiap tema */
@@ -121,3 +121,12 @@ h1, h2, h3 { font-family: var(--font-theme, "JetBrains Mono", monospace); letter
 /* v42: tile selalu penuh sel grid, sejajar atas-bawah, tidak melayang */
 .tile-masonry { align-items: stretch; }
 .tile-masonry > section.tile-item { height: 100% !important; align-self: stretch; }
+
+/* v43: pinch zoom Chrome + mobile scale 1 readable */
+html, body { touch-action: pan-x pan-y pinch-zoom; }
+.tile-drag-header { touch-action: pinch-zoom; }
+@media (max-width:767px){
+  .ws-inner { zoom: min(var(--page-zoom, 1), 1) !important; }
+  .tile-grid-2 { grid-template-columns: minmax(0,1fr); }
+  .tile-item h3 { font-size: clamp(17px, 5vw, 20px) !important; }
+}
