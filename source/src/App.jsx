@@ -81,7 +81,7 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
       initial={{ opacity: 0, y: 36, scale: 0.98 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} whileHover={{ y: -3 }}
       viewport={{ once: true, margin: '-4% 0px' }}
       transition={{ type: 'spring', stiffness: 82, damping: 18, mass: 0.9, delay }}
-      className={`${win === 'max' ? 'fixed inset-2 md:inset-4 z-[180] overflow-y-auto' : 'relative overflow-hidden'} rounded-[14px] bg-[var(--panel)]/95 backdrop-blur-[var(--blur)] border border-white/10 scroll-mt-20 ${active || win === 'max' ? 'hypr-border' : ''} ${className}`}>
+      className={`${win === 'max' ? 'fixed inset-x-2 bottom-2 top-14 md:inset-x-4 md:bottom-4 z-[180] overflow-y-auto' : 'relative overflow-hidden'} rounded-[14px] bg-[var(--panel)]/95 backdrop-blur-[var(--blur)] border border-white/10 scroll-mt-20 ${active || win === 'max' ? 'hypr-border' : ''} ${className}`}>
       <div className="flex items-center gap-2 px-4 py-2.5 bg-white/[0.04] border-b border-white/[0.07]">
         <span className="w-2.5 h-2.5 rounded-full" style={{ background: active ? ARCH : '#3a4152' }} />
         <span className="font-mono2 text-[12.5px] text-white/70">{title}</span>
