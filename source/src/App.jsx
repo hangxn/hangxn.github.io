@@ -11,7 +11,7 @@ const THEMES = {
   nord:    { label: 'nord',       accent: '#88c0d0', accent2: '#81a1c1', panel: '#2e3440', tint: 'rgba(46,52,64,.80)', gray: 0.3, blob1: 'rgba(136,192,208,.26)', blob2: 'rgba(129,161,193,.26)' },
   tokyo:   { label: 'tokyo-night', accent: '#7aa2f7', accent2: '#bb9af7', panel: '#1a1b26', tint: 'rgba(26,27,38,.78)', gray: 0.2, blob1: 'rgba(122,162,247,.28)', blob2: 'rgba(187,154,247,.28)' },
   dracula: { label: 'dracula',    accent: '#bd93f9', accent2: '#ff79c6', panel: '#282a36', tint: 'rgba(40,42,54,.80)', gray: 0.25, blob1: 'rgba(189,147,249,.28)', blob2: 'rgba(255,121,198,.24)' },
-  glass:   { label: 'glass',      accent: '#ffffff', accent2: '#c9d4ff', panel: 'rgba(16,18,26,.42)', tint: 'rgba(8,10,18,.30)', gray: 0, blob1: 'rgba(140,170,255,.34)', blob2: 'rgba(255,160,220,.26)', blur: '16px' },
+  glass:   { label: 'glass',      accent: '#ffffff', accent2: '#c9d4ff', panel: 'rgba(16,18,26,.42)', tint: 'rgba(8,10,18,.30)', gray: 0, blob1: 'rgba(140,170,255,.34)', blob2: 'rgba(255,160,220,.26)', blur: '10px' },
   matrix:  { label: 'matrix',     accent: '#00ff41', accent2: '#008f11', panel: '#031207', tint: 'rgba(0,10,2,.85)', gray: 0.9, blob1: 'rgba(0,255,65,.16)', blob2: 'rgba(0,143,17,.16)' },
 };
 const THEME_KEYS = Object.keys(THEMES);
@@ -622,42 +622,35 @@ export default function App() {
   };
   const mainRef = useRef(null);
   const screenRef = useRef(null);
-  const goWs = (i) => {
-    const el = mainRef.current; if (!el) return;
-    el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
-    setWs(i + 1);
-  };
+  const trackRef = useRef(null);
+  const goWs = (i) => setWs(Math.max(0, Math.min(4, i)) + 1);
   const go = (id) => {
     const map = { '#atas': 0, '#tentang': 0, '#project': 1, '#kerja': 2, '#fun': 3, '#kontak': 4 };
     if (id in map) goWs(map[id]);
     else document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' });
   };
-  const onMainScroll = (e) => {
-    const el = e.currentTarget;
-    const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
-    if (i + 1 !== ws) setWs(i + 1);
-  };
   const pageDrag = useRef(null);
   const onPageDown = (e) => {
     if (e.target.closest('input, textarea, select, [data-nodrag]')) return;
-    pageDrag.current = { x: e.clientX, y: e.clientY, left: mainRef.current.scrollLeft, moved: false, horiz: null, t: Date.now() };
+    pageDrag.current = { x: e.clientX, y: e.clientY, moved: false, horiz: null, dx: 0, t: Date.now() };
   };
   const onPageMove = (e) => {
     const d = pageDrag.current; if (!d) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
     if (d.horiz === null && Math.hypot(dx, dy) > 10) d.horiz = Math.abs(dx) > Math.abs(dy) * 1.2;
     if (d.horiz) {
-      d.moved = true;
-      mainRef.current.style.scrollSnapType = 'none';
-      mainRef.current.scrollLeft = d.left - dx;
+      d.moved = true; d.dx = dx;
+      const tr = trackRef.current;
+      if (tr) { tr.style.transition = 'none'; tr.style.transform = `translate3d(calc(${-(ws - 1) * 100}% + ${dx}px),0,0)`; }
     }
   };
   const onPageUp = () => {
     const d = pageDrag.current; pageDrag.current = null;
     if (!d || !d.moved) return;
-    const el = mainRef.current;
-    el.style.scrollSnapType = '';
-    goWs(Math.max(0, Math.min(4, Math.round(el.scrollLeft / el.clientWidth))));
+    const tr = trackRef.current;
+    if (tr) { tr.style.transition = ''; tr.style.transform = ''; }
+    const w = window.innerWidth;
+    if (d.dx < -w * 0.16) goWs(ws); else if (d.dx > w * 0.16) goWs(ws - 2);
   };
   const wheelLock = useRef(0);
   const onMainWheel = (e) => {
@@ -683,10 +676,10 @@ export default function App() {
         <div className="absolute inset-0" style={{ background: 'var(--tint)' }} />
         <motion.div aria-hidden="true"
           animate={{ x: [0, 80, 0], y: [0, -50, 0] }} transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
-          style={{ background: th.blob1 }} className="absolute top-[10%] left-[6%] w-[420px] h-[420px] rounded-full blur-[120px]" />
+          style={{ background: th.blob1 }} className="absolute top-[10%] left-[6%] w-[420px] h-[420px] rounded-full blur-[70px]" />
         <motion.div aria-hidden="true"
           animate={{ x: [0, -70, 0], y: [0, 60, 0] }} transition={{ duration: 24, repeat: Infinity, ease: 'easeInOut' }}
-          style={{ background: th.blob2 }} className="absolute bottom-[6%] right-[5%] w-[460px] h-[460px] rounded-full blur-[130px]" />
+          style={{ background: th.blob2 }} className="absolute bottom-[6%] right-[5%] w-[460px] h-[460px] rounded-full blur-[70px]" />
       </div>
 
       <MatrixRain on={matrix} />
@@ -718,7 +711,8 @@ export default function App() {
       <motion.div aria-hidden="true" style={{ scaleX: ws / 5, background: 'var(--accent)' }}
         className="fixed top-11 left-0 right-0 h-[2px] origin-left z-[99] opacity-80" />
 
-      <main id="atas" ref={mainRef} onScroll={onMainScroll} onWheel={onMainWheel} onPointerDown={onPageDown} onPointerMove={onPageMove} onPointerUp={onPageUp} onPointerLeave={onPageUp} className="ws-main relative flex h-[100dvh] overflow-x-auto overflow-y-hidden snap-x snap-mandatory">
+      <main id="atas" ref={mainRef} onWheel={onMainWheel} onPointerDown={onPageDown} onPointerMove={onPageMove} onPointerUp={onPageUp} onPointerLeave={onPageUp} className="ws-main relative h-[100dvh] overflow-hidden">
+        <div ref={trackRef} className="ws-track flex h-full" style={{ transform: `translate3d(${-(ws - 1) * 100}%,0,0)` }}>
         <section data-ws="1" aria-label="Workspace 1 desktop" className="ws-page">
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
         {/* THEME PICKER (mobile) */}
@@ -996,6 +990,7 @@ export default function App() {
         </Tile>
           </div>
         </section>
+        </div>
       </main>
 
 
@@ -1017,7 +1012,7 @@ export default function App() {
 
       {/* FIREFLIES */}
       <div aria-hidden="true" className="fixed inset-0 z-[5] pointer-events-none overflow-hidden">
-        {Array.from({ length: 22 }, (_, i) => (
+        {Array.from({ length: 10 }, (_, i) => (
           <motion.span key={i} className="absolute rounded-full bg-white"
             style={{ left: `${(i * 41) % 100}%`, top: `${(i * 29) % 100}%`, width: 2 + (i % 3), height: 2 + (i % 3), opacity: 0.25 }}
             animate={{ y: [0, -26 - (i % 5) * 8, 0], x: [0, (i % 2 ? 18 : -18), 0], opacity: [0.08, 0.75, 0.08] }}

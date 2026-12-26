@@ -59,3 +59,6 @@ a:active, button:active { transform:scale(.97); }
 .ws-inner { margin-inline: auto; transition: max-width .7s cubic-bezier(.22,.61,.21,1); }
 
 .ws-main, .ws-page, .ws-main * { touch-action: pan-y; }
+
+.ws-track { transition: transform .58s cubic-bezier(.22,.9,.24,1); will-change: transform; }
+.ws-page { flex: 0 0 100%; }
