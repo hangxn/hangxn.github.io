@@ -117,3 +117,7 @@ h1, h2, h3 { font-family: var(--font-theme, "JetBrains Mono", monospace); letter
 .tile-item[data-drop-target] { outline: 2px dashed var(--accent); outline-offset: -6px; background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
 @keyframes album-progress { from { width: 0; } to { width: 100%; } }
 .album-progress { animation: album-progress 3.2s linear forwards; }
+
+/* v42: tile selalu penuh sel grid, sejajar atas-bawah, tidak melayang */
+.tile-masonry { align-items: stretch; }
+.tile-masonry > section.tile-item { height: 100% !important; align-self: stretch; }

@@ -84,15 +84,15 @@ const TILE_SPAN = { S: 'tile-item', M: 'tile-item', L: 'tile-item tile-wide' };
 function Tile({ title, children, className = '', delay = 0, id, active = false, style, onSwap, dragGroup, dragKey, onDrop, sizeKey, defaultSize = 'M' }) {
   const [win, setWin] = useState('normal');
   const sKey = sizeKey || dragKey || title;
-  const [size, setSize] = useState(() => { try { return JSON.parse(localStorage.getItem('hangxn-tile-sizes') || '{}')[sKey] || defaultSize; } catch { return defaultSize; } });
-  const [tileH, setTileH] = useState(() => { try { return JSON.parse(localStorage.getItem('hangxn-tile-heights') || '{}')[sKey] || null; } catch { return null; } });
+  const [size, setSize] = useState(() => { try { return JSON.parse(localStorage.getItem('hangxn-tile-sizes-v42') || '{}')[sKey] || defaultSize; } catch { return defaultSize; } });
+  const [tileH, setTileH] = useState(() => { try { return JSON.parse(localStorage.getItem('hangxn-tile-heights-v42') || '{}')[sKey] || null; } catch { return null; } });
   const cycleSize = () => {
     const next = size === 'S' ? 'M' : size === 'M' ? 'L' : 'S';
     setSize(next);
     const presetH = next === 'S' ? 240 : next === 'L' ? 540 : null;
     setTileH(presetH);
-    try { const allH = JSON.parse(localStorage.getItem('hangxn-tile-heights') || '{}'); if (presetH) allH[sKey] = presetH; else delete allH[sKey]; localStorage.setItem('hangxn-tile-heights', JSON.stringify(allH)); } catch {}
-    try { const all = JSON.parse(localStorage.getItem('hangxn-tile-sizes') || '{}'); all[sKey] = next; localStorage.setItem('hangxn-tile-sizes', JSON.stringify(all)); } catch {}
+    try { const allH = JSON.parse(localStorage.getItem('hangxn-tile-heights-v42') || '{}'); if (presetH) allH[sKey] = presetH; else delete allH[sKey]; localStorage.setItem('hangxn-tile-heights-v42', JSON.stringify(allH)); } catch {}
+    try { const all = JSON.parse(localStorage.getItem('hangxn-tile-sizes-v42') || '{}'); all[sKey] = next; localStorage.setItem('hangxn-tile-sizes-v42', JSON.stringify(all)); } catch {}
   };
   const startTileResize = (e) => {
     e.preventDefault(); e.stopPropagation();
@@ -101,7 +101,7 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
     const el = e.currentTarget.closest('section');
     const startH = tileH || el?.offsetHeight || 240;
     let lastH = startH;
-    const save = (h) => { try { const all = JSON.parse(localStorage.getItem('hangxn-tile-heights') || '{}'); all[sKey] = h; localStorage.setItem('hangxn-tile-heights', JSON.stringify(all)); } catch {} };
+    const save = (h) => { try { const all = JSON.parse(localStorage.getItem('hangxn-tile-heights-v42') || '{}'); all[sKey] = h; localStorage.setItem('hangxn-tile-heights-v42', JSON.stringify(all)); } catch {} };
     const move = (ev) => { lastH = Math.max(120, Math.min(900, startH + ev.clientY - startY)); setTileH(lastH); save(lastH); };
     const up = () => {
       window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
@@ -143,7 +143,7 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
     if (el) onDrop(dragGroup, dragKey, el.dataset.dragKey);
   };
   return (
-    <motion.section id={id} layout="position" onPointerDownCapture={focusTile} onFocusCapture={focusTile} data-focused={focused || undefined} style={{ ...style, ...(win === 'normal' && tileH ? { '--tile-h': tileH + 'px', height: tileH + 'px', minHeight: tileH + 'px' } : {}) }} data-drag-group={dragGroup} data-drag-key={dragKey} data-tile-size={size}
+    <motion.section id={id} layout="position" onPointerDownCapture={focusTile} onFocusCapture={focusTile} data-focused={focused || undefined} style={{ ...style, ...(win === 'normal' && tileH ? { '--tile-h': tileH + 'px', minHeight: tileH + 'px' } : {}) }} data-drag-group={dragGroup} data-drag-key={dragKey} data-tile-size={size}
       drag={!!onDrop && win === 'normal'} dragListener={false} dragControls={controls}
       dragMomentum={false} dragElastic={0} dragSnapToOrigin
       onDragStart={onDragStart} onDrag={onDragMove} onDragEnd={onDragEnd}
@@ -790,8 +790,8 @@ function Pipes() {
     return () => clearInterval(t);
   }, [seed]);
   return (
-    <div>
-      <canvas ref={ref} aria-hidden="true" className="w-full h-[190px] md:h-[220px] rounded-[8px] border border-white/10 block" />
+    <div className="flex flex-col flex-1 min-h-0">
+      <canvas ref={ref} aria-hidden="true" className="w-full flex-1 min-h-[190px] md:min-h-[220px] rounded-[8px] border border-white/10 block" />
       <div className="flex items-center gap-3 mt-3 font-mono2 text-[12px] text-white/50">
         <span>pipes.sh — screensaver legendaris</span>
         <button type="button" onClick={() => setSeed((v) => v + 1)} className="ml-auto rounded-md px-3 py-1.5 bg-white/[0.08] border border-white/15 text-white/80 hover:-translate-y-[1px]">↻ ulang</button>
