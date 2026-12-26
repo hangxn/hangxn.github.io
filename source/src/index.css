@@ -31,7 +31,7 @@ body { background:#07040f; color:#fff; font-family:var(--font-sans); overflow-x:
 .hypr-border::before { content:""; position:absolute; inset:0; border-radius:14px; padding:2px;
   background:var(--accent,#e8e8e8); -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
   -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none;
-  transition:background .25s ease; }
+  transition:none; }
 @keyframes hyprShift { from{background-position:0% 50%} to{background-position:100% 50%} }
 
 /* v20 — transisi sehalus mungkin */
@@ -173,3 +173,7 @@ body { background: #000; }
   section[data-ws="1"] .ws-inner > .tile-masonry:first-of-type { flex: 1.55 1 auto; }
   section[data-ws="1"] .ws-inner > .tile-masonry:last-of-type { flex: 1 1 auto; }
 }
+
+/* v47: border fokus SATU tile, warna aksen tema, instan tanpa transisi */
+.tile-item { transition: none !important; border-color: transparent !important; box-shadow: none !important; }
+.tile-item[data-focused] { border-color: var(--accent) !important; box-shadow: 0 0 0 1px var(--accent), 0 10px 34px rgba(0,0,0,.45) !important; }

@@ -81,7 +81,7 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
     };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   };
-  const [focused, setFocused] = useState(() => { try { return (localStorage.getItem('hangxn-focused-tile') || (active ? sKey : '')) === sKey; } catch { return active; } });
+  const [focused, setFocused] = useState(() => { try { return (localStorage.getItem('hangxn-focused-tile') || 'terminal') === sKey; } catch { return sKey === 'terminal'; } });
   useEffect(() => {
     const onFocusTile = (e) => setFocused(e.detail === sKey);
     window.addEventListener('hangxn-focus-tile', onFocusTile);
@@ -121,7 +121,7 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
     if (el) onDrop(dragGroup, dragKey, el.dataset.dragKey);
   };
   return (
-    <motion.section id={id} layout="position" onPointerDownCapture={focusTile} onFocusCapture={focusTile} data-focused={focused || undefined} style={{ ...style, ...(win === 'normal' && tileH ? { '--tile-h': tileH + 'px', minHeight: tileH + 'px' } : {}) }} data-drag-group={dragGroup} data-drag-key={dragKey} data-tile-size={size}
+    <motion.section id={id} layout="position" onPointerDownCapture={focusTile} onFocusCapture={focusTile} data-focused={focused || win === 'max' || undefined} style={{ ...style, ...(win === 'normal' && tileH ? { '--tile-h': tileH + 'px', minHeight: tileH + 'px' } : {}) }} data-drag-group={dragGroup} data-drag-key={dragKey} data-tile-size={size}
       drag={!!onDrop && win === 'normal'} dragListener={false} dragControls={controls}
       dragMomentum={false} dragElastic={0} dragSnapToOrigin
       onDragStart={onDragStart} onDrag={onDragMove} onDragEnd={onDragEnd}
@@ -130,7 +130,7 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
       initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-4% 0px' }}
       transition={{ layout: { type: 'spring', stiffness: 420, damping: 36, mass: 0.7 }, type: 'spring', stiffness: 320, damping: 30, mass: 0.7, delay: delay * 0.35 }}
-      className={`${win === 'max' ? 'fixed inset-x-2 bottom-2 top-14 md:inset-x-4 md:bottom-4 z-[180] overflow-y-auto' : `relative overflow-hidden ${TILE_SPAN[size] || TILE_SPAN.M}`} tile-glass rounded-[4px] border border-white/[0.16] scroll-mt-20 min-w-0 ${focused || win === 'max' ? 'hypr-border' : ''} ${className}`}>
+      className={`${win === 'max' ? 'fixed inset-x-2 bottom-2 top-14 md:inset-x-4 md:bottom-4 z-[180] overflow-y-auto' : `relative overflow-hidden ${TILE_SPAN[size] || TILE_SPAN.M}`} tile-glass rounded-[4px] border border-white/[0.16] scroll-mt-20 min-w-0 ${className}`}>
       <div data-nodrag={onDrop ? true : undefined} className={`flex items-center gap-1.5 px-3 py-2 bg-white/[0.03] border-b border-white/[0.08] ${onDrop ? 'cursor-grab active:cursor-grabbing tile-drag-header select-none' : ''}`}
         onPointerDown={(e) => { if (onDrop) { e.stopPropagation(); if (e.isPrimary && !e.target.closest('button')) controls.start(e); } }}>
         <span className="hidden sm:block w-2.5 h-2.5 rounded-full shrink-0" style={{ background: focused ? 'var(--accent)' : '#3a4152' }} />
@@ -1155,16 +1155,20 @@ export default function App() {
   const [theme, setThemeState] = useState(() => {
     try { const q = new URLSearchParams(location.search).get('theme'); if (THEMES[q]) return q; const t = localStorage.getItem('hangxn-theme'); return THEMES[t] ? t : 'rice'; } catch { return 'rice'; }
   });
+  const [customAccent, setCustomAccent] = useState(null);
   const setTheme = (t) => {
     setThemeState(t);
+    setCustomAccent(null);
     try { localStorage.setItem('hangxn-theme', t); } catch { /* abaikan */ }
   };
   const th = THEMES[theme];
   const [overview, setOverview] = useState(false);
   const [notif, setNotif] = useState(false);
+  const [dnd, setDndState] = useState(() => { try { return localStorage.getItem('hangxn-dnd') === '1'; } catch { return false; } });
+  const setDnd = (v) => { setDndState(v); try { localStorage.setItem('hangxn-dnd', v ? '1' : '0'); } catch {} if (v) setToast(''); };
+  const [notifList, setNotifList] = useState([]);
   const [palette, setPalette] = useState(false);
   const [matrix, setMatrix] = useState(false);
-  const [customAccent, setCustomAccent] = useState(null);
   const [booted, setBooted] = useState(() => { try { const q = new URLSearchParams(location.search); if (q.has('sddm')) return false; return q.has('noboot') || !!sessionStorage.getItem('farhan-sddm'); } catch { return false; } });
   const [locked, setLocked] = useState(false);
   const [orders, setOrders] = useState(() => {
@@ -1245,7 +1249,7 @@ export default function App() {
   useEffect(() => {
     const onKey = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPalette((v) => !v); return; }
-      if (e.key === 'Escape') { setPalette(false); return; }
+      if (e.key === 'Escape') { setPalette(false); setNotif(false); setOverview(false); return; }
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       const idx = ['1', '2', '3', '4', '5'].indexOf(e.key);
@@ -1256,6 +1260,8 @@ export default function App() {
   }, []);
 
   const showToast = (msg) => {
+    if (dnd) return;
+    setNotifList((l) => [{ msg, at: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) }, ...l].slice(0, 12));
     setToast(msg);
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(''), 3200);
@@ -1941,30 +1947,41 @@ export default function App() {
       <AnimatePresence>
         {notif && (
           <>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[205] bg-black/20" onClick={() => setNotif(false)} />
+            <motion.button type="button" aria-label="Tutup panel notifikasi" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[205] bg-black/20 cursor-pointer" onClick={() => setNotif(false)}>
+              <span className="absolute left-2 top-1/2 -translate-y-1/2 font-mono2 text-[11px] text-white/85 bg-black/55 border border-white/25 rounded-full px-2 py-3" style={{ writingMode: 'vertical-rl' }}>← ketuk buat kembali</span>
+            </motion.button>
             <motion.aside initial={{ x: 340 }} animate={{ x: 0 }} exit={{ x: 340 }}
               transition={{ type: 'spring', stiffness: 300, damping: 32 }}
               className="fixed top-11 right-0 bottom-0 z-[206] w-[320px] max-w-[86vw] bg-black/35 backdrop-blur-2xl border-l border-white/15 p-5 font-mono2 overflow-y-auto shadow-[-24px_0_60px_rgba(0,0,0,.45)]">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <p className="text-[14px] font-semibold">Notifications</p>
-                <button type="button" onClick={() => setNotif(false)} className="text-[12px] border border-white/20 rounded px-2 py-1 text-white/60 hover:text-white">Clear All</button>
+                <span className="flex items-center gap-2">
+                  <button type="button" onClick={() => setNotifList([])} disabled={!notifList.length}
+                    className="text-[12px] border border-white/20 rounded px-2 py-1 text-white/60 hover:text-white disabled:opacity-35">Clear All</button>
+                  <button type="button" onClick={() => setNotif(false)} aria-label="Tutup notifikasi" title="tutup"
+                    className="w-7 h-7 rounded border border-white/20 text-white/70 hover:text-white text-[14px] leading-none">✕</button>
+                </span>
               </div>
               <div className="flex items-center justify-between mt-5 text-[13px] text-white/70">
-                <span>Do Not Disturb</span>
-                <span className="w-9 h-5 rounded-full bg-white/[0.12] relative"><span className="absolute right-[3px] top-[3px] w-3.5 h-3.5 rounded-full bg-white" /></span>
+                <span>Do Not Disturb <span className="text-white/40">· {dnd ? 'aktif, toast dimatikan' : 'mati'}</span></span>
+                <button type="button" role="switch" aria-checked={dnd} aria-label="Do Not Disturb" onClick={() => setDnd(!dnd)}
+                  className="w-11 h-6 rounded-full relative shrink-0 border border-white/20 transition-colors"
+                  style={{ background: dnd ? 'var(--accent)' : 'rgba(255,255,255,.12)' }}>
+                  <span className="absolute top-[2px] w-[18px] h-[18px] rounded-full bg-white shadow transition-all" style={{ left: dnd ? 22 : 2 }} />
+                </button>
               </div>
               <div className="mt-6 rounded-[8px] border border-white/15 bg-white/[0.07] backdrop-blur-xl p-4">
                 <PlayerControls />
               </div>
-              <div className="mt-4 rounded-[8px] border border-white/15 bg-white/[0.07] backdrop-blur-xl p-4 flex justify-between gap-3">
-                <p className="text-[13px]">Screenshot copied</p>
-                <p className="text-[11px] text-white/40 shrink-0">baru aja</p>
-              </div>
-              <div className="mt-3 rounded-[8px] border border-white/15 bg-white/[0.07] backdrop-blur-xl p-4 flex justify-between gap-3">
-                <p className="text-[13px]">btw i use arch linux</p>
-                <p className="text-[11px] text-white/40 shrink-0">selalu</p>
-              </div>
+              {notifList.length === 0
+                ? <p className="mt-5 text-[12.5px] text-white/40 leading-[1.8]">Tidak ada notifikasi. {dnd ? 'Do Not Disturb aktif, yang masuk ditahan.' : 'Notifikasi baru bakal muncul di sini.'}</p>
+                : notifList.map((n, i) => (
+                  <div key={i} className="mt-3 rounded-[8px] border border-white/15 bg-white/[0.07] backdrop-blur-xl p-4 flex justify-between gap-3">
+                    <p className="text-[13px]">{n.msg}</p>
+                    <p className="text-[11px] text-white/40 shrink-0">{n.at}</p>
+                  </div>
+                ))}
             </motion.aside>
           </>
         )}
