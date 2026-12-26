@@ -1104,7 +1104,7 @@ export default function App() {
         <motion.button type="button" onClick={() => setLocked(true)} aria-label="Kunci layar" title="lock"
           whileHover={{ scale: 1.22, y: -6 }} whileTap={{ scale: 0.92 }}
           transition={{ type: 'spring', stiffness: 380, damping: 16 }}
-          className="w-11 h-11 rounded-[12px] bg-white/[0.07] text-[17px] flex items-center justify-center">🔒</motion.button>
+          className="w-11 h-11 rounded-[12px] bg-white/[0.07] flex items-center justify-center"><MIcon name="lock" size={24} /></motion.button>
       </nav>
 
       {/* DOCK MOBILE */}
