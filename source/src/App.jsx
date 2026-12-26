@@ -101,6 +101,16 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
     };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
   };
+  const [focused, setFocused] = useState(() => { try { return (localStorage.getItem('hangxn-focused-tile') || (active ? sKey : '')) === sKey; } catch { return active; } });
+  useEffect(() => {
+    const onFocusTile = (e) => setFocused(e.detail === sKey);
+    window.addEventListener('hangxn-focus-tile', onFocusTile);
+    return () => window.removeEventListener('hangxn-focus-tile', onFocusTile);
+  }, [sKey]);
+  const focusTile = () => {
+    try { localStorage.setItem('hangxn-focused-tile', sKey); } catch {}
+    window.dispatchEvent(new CustomEvent('hangxn-focus-tile', { detail: sKey }));
+  };
   const controls = useDragControls();
   const onDragEnd = (e) => {
     if (!onDrop) return;
@@ -110,18 +120,18 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
     if (el && el.dataset.dragGroup === dragGroup && el.dataset.dragKey !== dragKey) onDrop(dragGroup, dragKey, el.dataset.dragKey);
   };
   return (
-    <motion.section id={id} layout style={{ ...style, ...(win === 'normal' && tileH ? { '--tile-h': tileH + 'px' } : {}) }} data-drag-group={dragGroup} data-drag-key={dragKey} data-tile-size={size}
+    <motion.section id={id} layout onPointerDownCapture={focusTile} onFocusCapture={focusTile} data-focused={focused || undefined} style={{ ...style, ...(win === 'normal' && tileH ? { '--tile-h': tileH + 'px' } : {}) }} data-drag-group={dragGroup} data-drag-key={dragKey} data-tile-size={size}
       drag={!!onDrop && win === 'normal'} dragListener={false} dragControls={controls}
       dragMomentum={false} dragElastic={0.12} dragSnapToOrigin onDragEnd={onDragEnd}
       whileDrag={{ scale: 1.02, zIndex: 60, boxShadow: '0 34px 80px rgba(0,0,0,.7)' }}
       initial={{ opacity: 0, y: 16, scale: 0.99 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} whileHover={{ y: -3 }}
       viewport={{ once: true, margin: '-4% 0px' }}
       transition={{ type: 'spring', stiffness: 300, damping: 30, mass: 0.7, delay: delay * 0.35 }}
-      className={`${win === 'max' ? 'fixed inset-x-2 bottom-2 top-14 md:inset-x-4 md:bottom-4 z-[180] overflow-y-auto' : `relative overflow-hidden ${TILE_SPAN[size] || TILE_SPAN.M}`} rounded-[8px] bg-[var(--panel)]/95 backdrop-blur-[var(--blur)] border border-white/10 scroll-mt-20 min-w-0 ${active || win === 'max' ? 'hypr-border' : ''} ${className}`}>
+      className={`${win === 'max' ? 'fixed inset-x-2 bottom-2 top-14 md:inset-x-4 md:bottom-4 z-[180] overflow-y-auto' : `relative overflow-hidden ${TILE_SPAN[size] || TILE_SPAN.M}`} rounded-[8px] bg-[var(--panel)]/95 backdrop-blur-[var(--blur)] border border-white/10 scroll-mt-20 min-w-0 ${focused || win === 'max' ? 'hypr-border' : ''} ${className}`}>
       <div data-nodrag={onDrop ? true : undefined} className={`flex items-center gap-1.5 px-3 py-2 bg-white/[0.04] border-b border-white/[0.07] ${onDrop ? 'cursor-grab active:cursor-grabbing touch-none select-none' : ''}`}
         onPointerDown={(e) => { if (onDrop) { e.stopPropagation(); if (!e.target.closest('button')) controls.start(e); } }}>
-        <span className="hidden sm:block w-2.5 h-2.5 rounded-full shrink-0" style={{ background: active ? ARCH : '#3a4152' }} />
-        <span className="font-mono2 text-[11.5px] md:text-[12.5px] text-white/70 truncate min-w-0">{title}</span>
+        <span className="hidden sm:block w-2.5 h-2.5 rounded-full shrink-0" style={{ background: focused ? 'var(--accent)' : '#3a4152' }} />
+        <span className={`font-mono2 text-[11.5px] md:text-[12.5px] truncate min-w-0 ${focused ? 'text-white font-semibold' : 'text-white/70'}`}>{title}</span>
         <span className="ml-auto flex items-center gap-1.5 shrink-0">
           {onSwap && <button type="button" onClick={onSwap} aria-label={`Pindah posisi ${title}`} title="tukar posisi tile"
             className="font-mono2 text-[12px] text-white/45 hover:text-white bg-white/[0.06] hover:bg-white/[0.14] rounded-md px-1.5 md:px-2 py-[2px] transition-colors">⇅<span className="hidden md:inline"> pindah</span></button>}
@@ -185,12 +195,18 @@ function CavaClock() {
 
 function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openApp, setLocked, setLayout }) {
   const [lines, setLines] = useState([
-    { t: 'out', s: 'farhan@arch — kitty. Ketik "help" · ganti tema: theme gruvbox' },
+    { t: 'out', s: 'farhan@arch — kitty · ketik "help"' },
+    { t: 'gap', s: '' },
     { t: 'in', s: 'ls ~/projects' },
-    { t: 'out', s: 'gebukara/  lintara/  indxgams/  trendara/' },
+    { t: 'out', s: 'gebukara/   lintara/' },
+    { t: 'out', s: 'indxgams/   trendara/' },
+    { t: 'gap', s: '' },
     { t: 'in', s: 'cat status.txt' },
-    { t: 'out', s: 'bogor · lagi cari kerja / project · 4 project live' },
-    { t: 'out', s: 'tips: drag header tile buat tukar posisi, atau tombol ⇅ pindah' },
+    { t: 'out', s: 'bogor · lagi cari kerja / project' },
+    { t: 'out', s: '4 project live' },
+    { t: 'gap', s: '' },
+    { t: 'out', s: 'tips: drag header tile buat tukar posisi,' },
+    { t: 'out', s: 'atau pakai tombol ⇅ pindah' },
   ]);
   const [input, setInput] = useState('');
   const [hist, setHist] = useState([]);
@@ -282,12 +298,12 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
 
   return (
     <div onClick={() => inputRef.current?.focus()} className="cursor-text flex flex-col flex-1 min-h-0">
-      <div ref={boxRef} className="font-mono2 text-[11.5px] md:text-[13px] leading-[1.7] flex-1 min-h-[86px] overflow-y-auto pr-1 [scrollbar-width:thin]">
+      <div ref={boxRef} className="font-mono2 text-[12.5px] md:text-[13.5px] leading-[1.85] flex-1 min-h-[86px] overflow-y-auto pr-1 [scrollbar-width:thin]">
         {lines.map((l, i) => (
-          <p key={i} className="whitespace-pre-wrap break-words">
+          <p key={i} className={l.t === 'gap' ? 'h-3' : 'whitespace-pre-wrap break-words'}>
             {l.t === 'in'
               ? <><span className="text-[var(--accent)] font-semibold">farhan@arch</span><span className="text-white/50"> ~ </span><span className="text-[#7ef0b2]">❯</span> <span className="text-white">{l.s}</span></>
-              : <span className="text-white/75">{l.s}</span>}
+              : <span className="text-white/90">{l.s}</span>}
           </p>
         ))}
         <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); run(input); setInput(''); }}>
@@ -921,27 +937,54 @@ export default function App() {
     else document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' });
   };
   const pageDrag = useRef(null);
+  const suppressClick = useRef(0);
   const onPageDown = (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (e.target.closest('input, textarea, select, [data-nodrag]')) return;
-    pageDrag.current = { x: e.clientX, y: e.clientY, moved: false, horiz: null, dx: 0, t: Date.now() };
+    pageDrag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, horiz: null, dx: 0, raf: 0,
+      samples: [{ x: e.clientX, t: performance.now() }] };
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
   };
   const onPageMove = (e) => {
-    const d = pageDrag.current; if (!d) return;
+    const d = pageDrag.current; if (!d || e.pointerId !== d.id) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
-    if (d.horiz === null && Math.hypot(dx, dy) > 10) d.horiz = Math.abs(dx) > Math.abs(dy) * 1.2;
-    if (d.horiz) {
-      d.moved = true; d.dx = dx;
-      const tr = trackRef.current;
-      if (tr) { tr.style.transition = 'none'; tr.style.transform = `translate3d(calc(${-(ws - 1) * 100}% + ${dx}px),0,0)`; }
+    if (d.horiz === null) {
+      if (Math.hypot(dx, dy) < 8) return;
+      d.horiz = Math.abs(dx) >= Math.abs(dy);
+      if (!d.horiz) { pageDrag.current = null; return; }
     }
+    d.dx = dx;
+    const now = performance.now();
+    d.samples.push({ x: e.clientX, t: now });
+    while (d.samples.length > 2 && now - d.samples[0].t > 80) d.samples.shift();
+    if (!d.raf) d.raf = requestAnimationFrame(() => {
+      d.raf = 0;
+      const tr = trackRef.current;
+      if (tr) { tr.style.transition = 'none'; tr.style.transform = `translate3d(calc(${-(ws - 1) * 100}% + ${d.dx}px),0,0)`; }
+    });
   };
-  const onPageUp = () => {
-    const d = pageDrag.current; pageDrag.current = null;
-    if (!d || !d.moved) return;
+  const finishPageDrag = (e, cancelled) => {
+    const d = pageDrag.current; if (!d || (e && e.pointerId !== d.id)) return;
+    pageDrag.current = null;
+    if (d.raf) cancelAnimationFrame(d.raf);
     const tr = trackRef.current;
     if (tr) { tr.style.transition = ''; tr.style.transform = ''; }
-    const w = window.innerWidth;
-    if (d.dx < -w * 0.16) goWs(ws); else if (d.dx > w * 0.16) goWs(ws - 2);
+    if (!d.horiz) return;
+    if (Math.abs(d.dx) > 12) suppressClick.current = Date.now();
+    if (e && typeof e.clientX === 'number') d.samples.push({ x: e.clientX, t: performance.now() });
+    while (d.samples.length > 3 && d.samples[d.samples.length - 1].t - d.samples[0].t > 80) d.samples.shift();
+    const first = d.samples[0], last = d.samples[d.samples.length - 1];
+    const velocity = last.t > first.t ? (last.x - first.x) / (last.t - first.t) : 0;
+    const threshold = Math.min(32, window.innerWidth * 0.08);
+    if (tr) tr.dataset.lastSwipe = `${Math.round(d.dx)},${velocity.toFixed(3)}`;
+    const flick = Math.abs(velocity) > 0.12 && Math.abs(d.dx) > 18 && Math.sign(velocity) === Math.sign(d.dx);
+    if (!cancelled && (d.dx < -threshold || (flick && velocity < 0))) goWs(ws);
+    else if (!cancelled && (d.dx > threshold || (flick && velocity > 0))) goWs(ws - 2);
+  };
+  const onPageUp = (e) => finishPageDrag(e, false);
+  const onPageCancel = (e) => finishPageDrag(e, true);
+  const onPageClickCapture = (e) => {
+    if (Date.now() - suppressClick.current < 350) { e.preventDefault(); e.stopPropagation(); }
   };
   const wheelLock = useRef(0);
   const onMainWheel = (e) => {
@@ -1009,7 +1052,7 @@ export default function App() {
         </span>
       </header>
 
-      <main id="atas" ref={mainRef} onWheel={onMainWheel} onPointerDown={onPageDown} onPointerMove={onPageMove} onPointerUp={onPageUp} onPointerLeave={onPageUp} className="ws-main relative overflow-hidden" style={{ height: 'calc(100dvh - 44px)', marginTop: 44 }}>
+      <main id="atas" ref={mainRef} onWheel={onMainWheel} onPointerDown={onPageDown} onPointerMove={onPageMove} onPointerUp={onPageUp} onPointerCancel={onPageCancel} onClickCapture={onPageClickCapture} className="ws-main relative overflow-hidden" style={{ height: 'calc(100dvh - 44px)', marginTop: 44 }}>
         <div ref={trackRef} className="ws-track flex h-full" style={{ transform: `translate3d(${-(ws - 1) * 100}%,0,0)` }}>
         <section data-ws="1" aria-label="Workspace 1 desktop" className="ws-page">
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
@@ -1057,10 +1100,7 @@ export default function App() {
               </div>
             </Tile>
             <Tile title="halo.txt" delay={0.18} style={{ order: heroOrder.indexOf('halo') }} onSwap={() => swapHero('halo')} dragGroup="hero" dragKey="halo" onDrop={dropSwap}>
-              <h1 className="font-mono2 font-extrabold text-[clamp(30px,6vw,60px)] leading-[1.02]">
-                Farhan<span className="text-[var(--accent)]">.</span>
-              </h1>
-              <p className="mt-2 font-semibold text-[17px]">Halo, saya Farhan.</p>
+              <h1 className="font-semibold text-[26px] md:text-[34px] leading-[1.15]">Halo, saya Farhan.</h1>
               <p className="mt-3 text-white/70 leading-[1.65] text-[13.5px] md:text-[15px]">
                 Tinggal di Bogor. Dulu servis HP, sempat mimpin tim housekeeping, terakhir jadi waiter
                 di BBQ Plaza. Di sela-sela itu saya belajar bikin web sendiri — game, aplikasi kecil,
@@ -1106,7 +1146,6 @@ export default function App() {
             <button type="button" onClick={() => go('#project')} className={`${btn} bg-[var(--accent)] text-black`}>./project</button>
             <button type="button" onClick={() => go('#kontak')} className={`${btn} bg-white/[0.08] border border-white/15`}>./kontak</button>
           </div>
-          <p className="font-mono2 text-[11.5px] text-white/40 mt-auto pt-4 leading-[1.8]">tips: tombol ⤢S/M/L di tiap jendela buat atur lebar, tarik pojok kanan bawah buat atur tinggi. tersimpan otomatis.</p>
         </Tile>
         </div>
 

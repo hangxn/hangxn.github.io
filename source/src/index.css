@@ -60,7 +60,8 @@ a:active, button:active { transform:scale(.97); }
 
 .ws-main, .ws-page, .ws-main * { touch-action: pan-y; }
 
-.ws-track { transition: transform .38s cubic-bezier(.16,.84,.24,1); will-change: transform; }
+.ws-track { transition: transform .32s cubic-bezier(.16,.84,.24,1); will-change: transform; }
+.ws-main { overscroll-behavior-x: none; }
 .ws-page { flex: 0 0 100%; }
 
 .ws-inner { zoom: var(--page-zoom, 1); }
@@ -83,3 +84,7 @@ a:active, button:active { transform:scale(.97); }
 @media (min-width: 768px) { .portrait-tint-wrap { width: 128px; } }
 .portrait-tint-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; image-rendering: pixelated; filter: grayscale(1) contrast(1.12) brightness(1.04); }
 .portrait-tint-wrap .portrait-tint { position: absolute; inset: 0; background: var(--accent); mix-blend-mode: color; opacity: .88; pointer-events: none; transition: background .3s ease; }
+
+/* v39: border jendela fokus ala Hyprland */
+.tile-item { transition: border-color .18s ease, box-shadow .22s ease; }
+.tile-item[data-focused] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 10px 34px rgba(0,0,0,.45); }
