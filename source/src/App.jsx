@@ -44,6 +44,8 @@ const PROJECTS = [
     repo: 'https://github.com/hangxn/trendara-forex-saham' },
 ];
 const JOBS = [
+  { years: 'Jul 2025—Okt 2026', title: 'Waiter', place: 'BBQ Plaza',
+    desc: 'Melayani tamu dengan ramah dan sigap, memastikan pesanan akurat dan tersaji tepat waktu, serta berkoordinasi dengan tim dapur dan layanan di jam sibuk agar pengalaman makan tamu tetap nyaman.' },
   { years: '2023—2025', title: 'Captain Housekeeping', place: "D'Sawah Resto & Resort",
     desc: 'Memimpin tim housekeeping, bagi tugas harian, jaga standar operasional, awasi inventaris resort.' },
   { years: '2022—2023', title: 'Finishing Produk', place: 'Next Conveksi Sablon',
@@ -208,8 +210,8 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
     switch (c) {
       case 'help':
         print(['perintah: help · whoami · neofetch · ls · projects · skills · contact',
-          '          open <project> · goto <bagian> · theme <nama> · date · clear',
-          'contoh  : open gebukara   ·   goto kontak']); break;
+          '          cat pengalaman.log · open <project> · goto <bagian> · theme <nama>',
+          'contoh  : cat pengalaman.log   ·   open gebukara']); break;
       case 'whoami':
         print(['muhamad-farhanudin — developer & pembuat produk, Bogor, Indonesia.', 'status: open to work']); break;
       case 'neofetch': case 'fastfetch':
@@ -217,7 +219,12 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
           'Shell: zsh', 'Terminal: kitty', 'Stack: react · tailwind · framer-motion',
           'Projects: 4 live', 'AI skills: 324']); break;
       case 'ls':
-        print(['gebukara/  lintara/  indxgams/  trendara/  cv-hangxn.pdf  tentang.md']); break;
+        print(['gebukara/  lintara/  indxgams/  trendara/  cv-hangxn.pdf  tentang.md  pengalaman.log']); break;
+      case 'cat':
+        if (arg === 'pengalaman.log' || arg === 'pengalaman')
+          print(JOBS.flatMap((j) => [`[${j.years}] ${j.title} — ${j.place}`, `  ${j.desc}`]));
+        else print([`cat: ${arg || ''}: tidak ada. coba: cat pengalaman.log`]);
+        break;
       case 'projects': case 'project':
         print(PROJECTS.map((p) => `${p.name.padEnd(11)} ${p.kind} — ${p.href}`)); break;
       case 'skills': case 'skill':
