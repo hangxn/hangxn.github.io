@@ -75,7 +75,7 @@ const ARCH_LOGO = [
   ' .`                                 `/',
 ].join('\n');
 
-const TILE_SPAN = { S: 'col-span-1 lg:col-span-1', M: 'col-span-1 lg:col-span-2', L: 'col-span-2 lg:col-span-4' };
+const TILE_SPAN = { S: 'col-span-1 lg:col-span-1', M: 'col-span-2 md:col-span-1 lg:col-span-2', L: 'col-span-2 lg:col-span-4' };
 function Tile({ title, children, className = '', delay = 0, id, active = false, style, onSwap, dragGroup, dragKey, onDrop, sizeKey, defaultSize = 'M' }) {
   const [win, setWin] = useState('normal');
   const sKey = sizeKey || dragKey || title;
@@ -108,13 +108,13 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
     if (el && el.dataset.dragGroup === dragGroup && el.dataset.dragKey !== dragKey) onDrop(dragGroup, dragKey, el.dataset.dragKey);
   };
   return (
-    <motion.section id={id} layout style={{ ...style, ...(win === 'normal' && tileH ? { minHeight: tileH } : {}) }} data-drag-group={dragGroup} data-drag-key={dragKey} data-tile-size={size}
+    <motion.section id={id} layout style={{ ...style, ...(win === 'normal' && tileH ? { '--tile-h': tileH + 'px' } : {}) }} data-drag-group={dragGroup} data-drag-key={dragKey} data-tile-size={size}
       drag={!!onDrop && win === 'normal'} dragListener={false} dragControls={controls}
       dragMomentum={false} dragElastic={0.12} dragSnapToOrigin onDragEnd={onDragEnd}
       whileDrag={{ scale: 1.02, zIndex: 60, boxShadow: '0 34px 80px rgba(0,0,0,.7)' }}
-      initial={{ opacity: 0, y: 36, scale: 0.98 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} whileHover={{ y: -3 }}
+      initial={{ opacity: 0, y: 16, scale: 0.99 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} whileHover={{ y: -3 }}
       viewport={{ once: true, margin: '-4% 0px' }}
-      transition={{ type: 'spring', stiffness: 82, damping: 18, mass: 0.9, delay }}
+      transition={{ type: 'spring', stiffness: 300, damping: 30, mass: 0.7, delay: delay * 0.35 }}
       className={`${win === 'max' ? 'fixed inset-x-2 bottom-2 top-14 md:inset-x-4 md:bottom-4 z-[180] overflow-y-auto' : `relative overflow-hidden ${TILE_SPAN[size] || TILE_SPAN.M}`} rounded-[8px] bg-[var(--panel)]/95 backdrop-blur-[var(--blur)] border border-white/10 scroll-mt-20 min-w-0 ${active || win === 'max' ? 'hypr-border' : ''} ${className}`}>
       <div data-nodrag={onDrop ? true : undefined} className={`flex items-center gap-1.5 px-3 py-2 bg-white/[0.04] border-b border-white/[0.07] ${onDrop ? 'cursor-grab active:cursor-grabbing touch-none select-none' : ''}`}
         onPointerDown={(e) => { if (onDrop) { e.stopPropagation(); if (!e.target.closest('button')) controls.start(e); } }}>
@@ -152,7 +152,7 @@ function Counter({ to, suffix = '' }) {
   const [val, setVal] = useState(0);
   useEffect(() => {
     if (!inView) return;
-    const c = animate(0, to, { duration: 1.4, ease: EASE, onUpdate: (v) => setVal(Math.round(v)) });
+    const c = animate(0, to, { duration: 0.8, ease: EASE, onUpdate: (v) => setVal(Math.round(v)) });
     return () => c.stop();
   }, [inView, to]);
   return <span ref={ref}>{val}{suffix}</span>;
@@ -270,7 +270,7 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
 
   return (
     <div onClick={() => inputRef.current?.focus()} className="cursor-text">
-      <div ref={boxRef} className="font-mono2 text-[11.5px] md:text-[13px] leading-[1.7] h-[175px] md:h-[300px] overflow-y-auto pr-1 [scrollbar-width:thin]">
+      <div ref={boxRef} className="font-mono2 text-[11.5px] md:text-[13px] leading-[1.7] h-[150px] md:h-[240px] lg:h-[300px] overflow-y-auto pr-1 [scrollbar-width:thin]">
         {lines.map((l, i) => (
           <p key={i} className="whitespace-pre-wrap break-words">
             {l.t === 'in'
@@ -592,7 +592,7 @@ function BootScreen({ done }) {
     return () => clearInterval(t);
   }, []);
   return (
-    <motion.div exit={{ opacity: 0 }} transition={{ duration: 0.7, ease: EASE }}
+    <motion.div exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: EASE }}
       onClick={done}
       className="fixed inset-0 z-[300] bg-black flex items-center justify-center px-6 cursor-pointer">
       <div className="font-mono2 text-[13px] md:text-[14px] leading-[2] text-white/85 w-full max-w-[560px]">
@@ -778,18 +778,18 @@ export default function App() {
   const btn = 'inline-block rounded-lg px-3.5 md:px-5 py-[9px] md:py-[11px] font-mono2 font-semibold text-[13px] transition-all hover:-translate-y-[2px]';
 
   return (
-    <div className="relative min-h-screen text-white font-body overflow-x-clip selection:bg-[var(--accent)] transition-colors duration-700"
+    <div className="relative min-h-screen text-white font-body overflow-x-clip selection:bg-[var(--accent)] transition-colors duration-300"
       style={{ '--accent': customAccent || th.accent, '--accent2': th.accent2, '--panel': th.panel, '--tint': th.tint, '--gray': th.gray, '--page-zoom': pageZoom }}>
       {/* WALLPAPER */}
       <div className="fixed inset-0 -z-10">
-        <motion.img key={wall} src={WALLPAPERS[wall][1]} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.1, ease: EASE }} alt="" className="h-full w-full object-cover will-change-transform" style={{ filter: 'grayscale(var(--gray))', y: wallY, scale: wallScale }} />
+        <motion.img key={wall} src={WALLPAPERS[wall][1]} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45, ease: EASE }} alt="" className="h-full w-full object-cover will-change-transform" style={{ filter: 'grayscale(var(--gray))', y: wallY, scale: wallScale }} />
         <div className="absolute inset-0" style={{ background: 'var(--tint)' }} />
         <motion.div aria-hidden="true"
           animate={{ x: [0, 80, 0], y: [0, -50, 0] }} transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
-          style={{ background: th.blob1 }} className="absolute top-[10%] left-[6%] w-[420px] h-[420px] rounded-full blur-[70px]" />
+          style={{ background: th.blob1 }} className="absolute top-[10%] left-[6%] w-[420px] h-[420px] rounded-full blur-[44px] hidden md:block" />
         <motion.div aria-hidden="true"
           animate={{ x: [0, -70, 0], y: [0, 60, 0] }} transition={{ duration: 24, repeat: Infinity, ease: 'easeInOut' }}
-          style={{ background: th.blob2 }} className="absolute bottom-[6%] right-[5%] w-[460px] h-[460px] rounded-full blur-[70px]" />
+          style={{ background: th.blob2 }} className="absolute bottom-[6%] right-[5%] w-[460px] h-[460px] rounded-full blur-[44px] hidden md:block" />
       </div>
 
       <MatrixRain on={matrix} />
@@ -939,7 +939,7 @@ export default function App() {
         {/* PROJECT */}
         <div id="project" className="mt-12 scroll-mt-20">
           <motion.h2 initial={{ opacity: 0, y: 32 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-            transition={{ type: 'spring', stiffness: 95, damping: 16 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
             className="font-mono2 font-extrabold text-[clamp(34px,6vw,72px)] leading-[1.05]">
             <span className="text-[var(--accent)]">~/</span>projects
           </motion.h2>
@@ -947,9 +947,9 @@ export default function App() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-7 items-start">
             {PROJECTS.map((p, i) => (
               <Tile key={p.name} title={`~/projects/${p.name}`} delay={i * 0.07} style={{ order: orders.project.indexOf(p.name) }} onSwap={() => swapIn('project', p.name)} dragGroup="project" dragKey={p.name} onDrop={dropSwap}>
-                <div className="relative h-[92px] md:h-[170px] -mx-4 md:-mx-6 -mt-4 md:-mt-6 mb-4 overflow-hidden">
+                <div className="relative h-[150px] md:h-[170px] -mx-4 md:-mx-6 -mt-4 md:-mt-6 mb-4 overflow-hidden">
                   <motion.img src={p.img} alt="" loading="lazy" whileHover={{ scale: 1.07 }}
-                    transition={{ duration: 0.9, ease: EASE }} className="h-full w-full object-cover" />
+                    transition={{ duration: 0.35, ease: EASE }} className="h-full w-full object-cover" />
                   <span className="absolute top-3.5 left-3.5 font-mono2 text-[11.5px] font-bold rounded-md px-2.5 py-1 text-black" style={{ background: p.color }}>
                     {p.kind}
                   </span>
@@ -974,7 +974,7 @@ export default function App() {
           <AnimatePresence>
             {live && (
               <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.7, ease: EASE }} className="overflow-hidden">
+                transition={{ duration: 0.3, ease: EASE }} className="overflow-hidden">
                 <div className="mt-3 rounded-[14px] overflow-hidden border border-white/12">
                   <iframe title="Preview live indxgams" loading="lazy" src="https://hangxn.github.io/indxgams/"
                     className="w-full h-[560px] md:h-[640px] border-0 block bg-white" />
@@ -995,7 +995,7 @@ export default function App() {
               {JOBS.map((j, i) => (
                 <motion.article key={j.title}
                   initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
-                  transition={{ type: 'spring', stiffness: 100, damping: 16, delay: i * 0.1 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 30, delay: i * 0.04 }}
                   className="border-l-2 border-[var(--accent)] pl-3 md:pl-5">
                   <p className="font-mono2 text-[12px] tracking-[2px] text-white/45">{j.years}</p>
                   <h3 className="font-bold text-[17px] md:text-[22px] mt-1">{j.title}</h3>
@@ -1161,7 +1161,7 @@ export default function App() {
       <AnimatePresence>
         {locked && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            transition={{ duration: 0.6, ease: EASE }}
+            transition={{ duration: 0.3, ease: EASE }}
             className="fixed inset-0 z-[290] bg-black/55 backdrop-blur-[var(--blur)] flex flex-col items-center justify-center px-6 text-center">
             <p className="font-mono2 text-[56px] font-extrabold tabular-nums">{clock}</p>
             <p className="font-mono2 text-white/60 mt-1">hangxn@arch · terkunci</p>
@@ -1302,7 +1302,7 @@ export default function App() {
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3 w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
               {[['1','desktop','terminal · fastfetch'],['2','project','gebukara · lintara · indxgams · trendara'],['3','kerja','pengalaman · keahlian'],['4','fun','snake · typing · rice'],['5','kontak','email · whatsapp · cv']].map(([n,label,desc],i) => (
                 <motion.button key={n} type="button" initial={{ opacity: 0, y: 24, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ type: 'spring', stiffness: 260, damping: 24, delay: i * 0.06 }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 24, delay: i * 0.03 }}
                   onClick={() => { goWs(i); setOverview(false); }}
                   className={`text-left rounded-[14px] p-4 border transition-colors ${ws === i + 1 ? 'hypr-border bg-white/[0.1]' : 'border-white/12 bg-white/[0.05] hover:bg-white/[0.1]'}`}>
                   <span className="font-mono2 font-extrabold text-[26px]" style={{ color: 'var(--accent)' }}>{n}</span>
