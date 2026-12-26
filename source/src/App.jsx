@@ -172,15 +172,21 @@ function Counter({ to, suffix = '' }) {
 }
 
 function CavaClock() {
-  const [bars, setBars] = useState(() => Array.from({ length: 40 }, () => 20));
+  const st = usePlayer();
+  const [bars, setBars] = useState(() => Array.from({ length: 40 }, () => 6));
   const [now, setNow] = useState('--:--');
   useEffect(() => {
-    const t = setInterval(() => {
-      setBars(Array.from({ length: 40 }, (_, i) => 12 + Math.abs(Math.sin(Date.now() / 380 + i * 0.55)) * 78 * (0.5 + Math.random() * 0.6)));
-      setNow(new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).replace('.', ':'));
-    }, 140);
+    const tick = () => setNow(new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).replace('.', ':'));
+    tick(); const t = setInterval(tick, 10000);
     return () => clearInterval(t);
   }, []);
+  useEffect(() => {
+    if (!st.playing) { setBars(Array.from({ length: 40 }, () => 6)); return; }
+    const t = setInterval(() => {
+      setBars(Array.from({ length: 40 }, (_, i) => 12 + Math.abs(Math.sin(Date.now() / 380 + i * 0.55)) * 78 * (0.5 + Math.random() * 0.6)));
+    }, 140);
+    return () => clearInterval(t);
+  }, [st.playing]);
   return (
     <div className="flex flex-col items-start gap-3 md:flex-1 md:min-h-0 md:w-full">
       <div className="cava-bars flex items-end gap-[3px] h-[118px] md:h-auto md:flex-1 md:min-h-[150px] w-full overflow-hidden" aria-hidden="true">
@@ -188,7 +194,7 @@ function CavaClock() {
       </div>
       <div>
         <p className="cava-clock font-mono2 font-extrabold text-[24px] md:text-[64px] leading-none tabular-nums">{now}</p>
-        <p className="font-mono2 text-[12px] text-white/45 mt-1">bogor · wib · cava — sample-pack farhan · mpd</p>
+        <p className="font-mono2 text-[12px] text-white/45 mt-1">{st.playing ? `bogor · wib · cava — ${TRACKS[st.idx].title}` : 'bogor · wib · cava diam · putar musik dulu'}</p>
       </div>
     </div>
   );
