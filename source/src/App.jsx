@@ -77,7 +77,7 @@ const ARCH_LOGO = [
   ' .`                                 `/',
 ].join('\n');
 
-const TILE_SPAN = { S: 'col-span-1 lg:col-span-1', M: 'col-span-2 md:col-span-1 lg:col-span-2', L: 'col-span-2 lg:col-span-4' };
+const TILE_SPAN = { S: 'tile-item', M: 'tile-item', L: 'tile-item tile-wide' };
 function Tile({ title, children, className = '', delay = 0, id, active = false, style, onSwap, dragGroup, dragKey, onDrop, sizeKey, defaultSize = 'M' }) {
   const [win, setWin] = useState('normal');
   const sKey = sizeKey || dragKey || title;
@@ -213,7 +213,7 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
           '          cat pengalaman.log · open <project> · goto <bagian> · theme <nama>',
           'contoh  : cat pengalaman.log   ·   open gebukara']); break;
       case 'whoami':
-        print(['muhamad-farhanudin — developer & pembuat produk, Bogor, Indonesia.', 'status: open to work']); break;
+        print(['MUHAMAD FARHANUDIN — developer & pembuat produk, Bogor, Indonesia.', 'status: open to work']); break;
       case 'neofetch': case 'fastfetch':
         print(['farhan@arch', '-----------', 'OS: Arch Linux x86_64', 'WM: Hyprland (Wayland)',
           'Shell: zsh', 'Terminal: kitty', 'Stack: react · tailwind · framer-motion',
@@ -277,7 +277,7 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
 
   return (
     <div onClick={() => inputRef.current?.focus()} className="cursor-text">
-      <div ref={boxRef} className="font-mono2 text-[11.5px] md:text-[13px] leading-[1.7] h-[150px] md:h-[240px] lg:h-[300px] overflow-y-auto pr-1 [scrollbar-width:thin]">
+      <div ref={boxRef} className="font-mono2 text-[11.5px] md:text-[13px] leading-[1.7] h-[86px] md:h-[128px] lg:h-[160px] overflow-y-auto pr-1 [scrollbar-width:thin]">
         {lines.map((l, i) => (
           <p key={i} className="whitespace-pre-wrap break-words">
             {l.t === 'in'
@@ -618,7 +618,7 @@ export default function App() {
   const [clock, setClock] = useState('--:--');
   const [ws, setWs] = useState(1);
   const [theme, setThemeState] = useState(() => {
-    try { const t = localStorage.getItem('hangxn-theme'); return THEMES[t] ? t : 'rice'; } catch { return 'rice'; }
+    try { const q = new URLSearchParams(location.search).get('theme'); if (THEMES[q]) return q; const t = localStorage.getItem('hangxn-theme'); return THEMES[t] ? t : 'rice'; } catch { return 'rice'; }
   });
   const setTheme = (t) => {
     setThemeState(t);
@@ -791,6 +791,10 @@ export default function App() {
       <div className="fixed inset-0 -z-10">
         <motion.img key={wall} src={WALLPAPERS[wall][1]} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45, ease: EASE }} alt="" className="h-full w-full object-cover will-change-transform" style={{ filter: 'grayscale(var(--gray))', y: wallY, scale: wallScale }} />
         <div className="absolute inset-0" style={{ background: 'var(--tint)' }} />
+        <div aria-hidden="true" className="portrait-bg">
+          <img src={farhanImg} alt="" />
+          <span className="portrait-tint" />
+        </div>
         <motion.div aria-hidden="true"
           animate={{ x: [0, 80, 0], y: [0, -50, 0] }} transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
           style={{ background: th.blob1 }} className="absolute top-[10%] left-[6%] w-[420px] h-[420px] rounded-full blur-[44px] hidden md:block" />
@@ -852,7 +856,7 @@ export default function App() {
           </div>
         </div>
         {/* WORKSPACE 1 — tiling hero */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 items-start">
+        <div className="tile-masonry">
           <Tile title="kitty — terminal" active style={{ order: heroOrder.indexOf('terminal') }} onSwap={() => swapHero('terminal')} dragGroup="hero" dragKey="terminal" onDrop={dropSwap}>
             <Terminal go={go} showToast={showToast} setTheme={setTheme} theme={theme} setMatrix={setMatrix} cycleWall={cycleWall} openApp={openApp} setLocked={setLocked} setLayout={setLayout} />
           </Tile>
@@ -864,7 +868,7 @@ export default function App() {
                   <p className="text-white/40">-------------------</p>
                   <p><span className="text-[var(--accent)] font-semibold">OS</span> Arch Linux x86_64</p>
                   <p><span className="text-[var(--accent)] font-semibold">WM</span> Hyprland</p>
-                  <p><span className="text-[var(--accent)] font-semibold">Nama</span> Farhan</p>
+                  <p><span className="text-[var(--accent)] font-semibold">Nama</span> MUHAMAD FARHANUDIN</p>
                   <p><span className="text-[var(--accent)] font-semibold">Kota</span> Bogor, Indonesia</p>
                   <p><span className="text-[var(--accent)] font-semibold">Lagi belajar</span> react · tailwind</p>
                   <p><span className="text-[var(--accent)] font-semibold">Tema</span> {th.label}</p>
@@ -899,7 +903,7 @@ export default function App() {
         </div>
 
         {/* TENTANG */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3 items-start">
+        <div className="tile-masonry mt-3">
         <Tile id="tentang" title="nvim — tentang.md" sizeKey="tentang">
           <p className="font-mono2 text-[12px] text-white/40 mb-4">1  # tentang saya</p>
           <p className="text-[15px] md:text-[19px] leading-[1.7] text-white/85">
@@ -912,7 +916,7 @@ export default function App() {
         </Tile>
         <Tile title="whoami — ringkas" sizeKey="whoami" delay={0.08}>
           <p className="font-mono2 text-[12px] md:text-[13px] leading-[2] text-white/80 break-words">
-            <span className="text-[var(--accent)] font-semibold">nama</span> Farhan<br />
+            <span className="text-[var(--accent)] font-semibold">nama</span> MUHAMAD FARHANUDIN<br />
             <span className="text-[var(--accent)] font-semibold">kota</span> Bogor, Indonesia<br />
             <span className="text-[var(--accent)] font-semibold">status</span> lagi cari kerja / project<br />
             <span className="text-[var(--accent)] font-semibold">suka</span> bikin web, game kecil, utak-atik linux
@@ -937,7 +941,7 @@ export default function App() {
             <span className="text-[var(--accent)]">~/</span>projects
           </motion.h2>
           <p className="font-mono2 text-[13px] text-white/55 mt-2">empat project yang sudah jadi dan bisa dibuka. klik aja, nggak usah sungkan.</p>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-7 items-start">
+          <div className="tile-masonry mt-7">
             {PROJECTS.map((p, i) => (
               <Tile key={p.name} title={`~/projects/${p.name}`} delay={i * 0.07} style={{ order: orders.project.indexOf(p.name) }} onSwap={() => swapIn('project', p.name)} dragGroup="project" dragKey={p.name} onDrop={dropSwap}>
                 <div className="relative h-[150px] md:h-[170px] -mx-4 md:-mx-6 -mt-4 md:-mt-6 mb-4 overflow-hidden">
@@ -982,7 +986,7 @@ export default function App() {
         <section data-ws="3" aria-label="Workspace 3 kerja" className="ws-page">
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
         {/* KERJA + SKILL */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3 items-start">
+        <div className="tile-masonry mt-3">
           <Tile id="kerja" title="cat pengalaman.log" style={{ order: orders.kerja.indexOf('pengalaman') }} onSwap={() => swapIn('kerja', 'pengalaman')} dragGroup="kerja" dragKey="pengalaman" onDrop={dropSwap}>
             <div className="space-y-7">
               {JOBS.map((j, i) => (
@@ -1033,7 +1037,7 @@ export default function App() {
         <section data-ws="4" aria-label="Workspace 4 fun" className="ws-page">
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
         {/* FUN */}
-        <div id="fun" className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3 items-start scroll-mt-20">
+        <div id="fun" className="tile-masonry mt-3 scroll-mt-20">
           <Tile title="~/fun/snake" active style={{ order: orders.fun.indexOf('snake') }} onSwap={() => swapIn('fun', 'snake')} dragGroup="fun" dragKey="snake" onDrop={dropSwap}>
             <Snake />
           </Tile>
@@ -1109,7 +1113,7 @@ export default function App() {
         <section data-ws="5" aria-label="Workspace 5 kontak" className="ws-page">
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
         {/* KONTAK */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3 items-start">
+        <div className="tile-masonry mt-3">
         <Tile id="kontak" title="mutt — pesan baru" active sizeKey="kontak">
           <h2 className="font-mono2 font-extrabold text-[clamp(24px,5.6vw,52px)] leading-[1.05]">
             ngobrol <span className="text-[var(--accent)]">aja dulu.</span>
