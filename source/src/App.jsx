@@ -4,6 +4,7 @@ import farhanImg from './farhan-pixel.webp?inline';
 import album1 from './album-1.webp?inline';
 import album2 from './album-2.webp?inline';
 import album3 from './album-3.webp?inline';
+import { newGame, legalMoves, makeMove, gameStatus, moveNotation, bestMove, sqName } from './chess.js';
 
 const EASE = [0.22, 0.61, 0.21, 1];
 const ARCH = 'var(--accent)';
@@ -248,7 +249,7 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
         else print([`open: "${arg || ''}" tidak ada. coba: open gebukara · open github · open cv`]); break;
       }
       case 'goto': case 'cd': {
-        const map = { tentang: '#tentang', project: '#project', kerja: '#kerja', pengalaman: '#kerja', kontak: '#kontak', home: '#atas' };
+        const map = { tentang: '#tentang', project: '#project', kerja: '#kerja', pengalaman: '#kerja', kontak: '#kontak', home: '#atas', fun: '#fun', catur: '#fun' };
         if (map[arg]) { print([`pindah workspace → ${arg}`]); go(map[arg]); }
         else print(['goto: tujuan tidak dikenal. pilihan: tentang · project · kerja · kontak']); break;
       }
@@ -269,6 +270,7 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
       case 'matrix': setMatrix((v) => !v); print(['matrix rain: toggle 🟢 ketik lagi buat matikan']); break;
       case 'wallpaper': case 'wall': cycleWall(); print(['background polos ikut tema, tanpa gambar — lebih ringan']); break;
       case 'game': case 'snake': openApp('snake'); print(['snake dibuka 🐍']); break;
+      case 'catur': case 'chess': print(['catur ada di workspace 4 (fun) — musuhnya sulit banget ♞']); go('#fun'); break;
       case 'apps': print(['aplikasi: editor · calc · music · files · snake', 'contoh: open editor']); break;
       case 'lock': setLocked(true); print(['layar dikunci 🔒']); break;
       case 'layout':
@@ -461,6 +463,207 @@ function Snake() {
         <button type="button" aria-label="Kanan" onClick={() => { turn([1, 0]); setPlaying(true); }} className="rounded-lg bg-white/[0.08] py-2.5">▶</button>
       </div>
       <p className="font-mono2 text-[11.5px] text-white/40 mt-3 text-center hidden md:block">klik papan lalu WASD / panah</p>
+    </div>
+  );
+}
+
+const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+function ChessGame() {
+  const [history, setHistory] = useState(() => [newGame()]);
+  const [notations, setNotations] = useState([]);
+  const [player, setPlayer] = useState('w');
+  const [flip, setFlip] = useState(false);
+  const [sel, setSel] = useState(null);
+  const [promo, setPromo] = useState(null);
+  const [thinking, setThinking] = useState(false);
+  const [last, setLast] = useState(null);
+  const [info, setInfo] = useState('');
+  const workerRef = useRef(null);
+  const reqRef = useRef(0);
+  const state = history[history.length - 1];
+  const status = gameStatus(state);
+  const legal = status.over ? [] : legalMoves(state);
+  const myTurn = !status.over && state.turn === player && !thinking;
+  const selMoves = sel == null ? [] : legal.filter((m) => m.from === sel);
+
+  const applyMove = (s, m) => {
+    setNotations((n) => [...n, moveNotation(s, m)]);
+    setHistory((h) => [...h, makeMove(s, m)]);
+    setLast({ from: m.from, to: m.to });
+    setSel(null); setPromo(null);
+  };
+  // giliran musuh: hitung di worker biar UI tidak freeze
+  useEffect(() => {
+    if (status.over || state.turn === player) return;
+    setThinking(true);
+    const id = ++reqRef.current;
+    const s = state;
+    let done = false;
+    const finish = (res, ms) => {
+      if (done || reqRef.current !== id) return;
+      done = true;
+      setThinking(false);
+      if (res?.move) {
+        setInfo(`musuh mikir ${(ms / 1000).toFixed(1)} dtk · depth ${res.depth}`);
+        applyMove(s, res.move);
+      }
+    };
+    let timer = null;
+    try {
+      if (!workerRef.current) workerRef.current = new Worker(new URL('./chess-worker.js', import.meta.url), { type: 'module' });
+      const wk = workerRef.current;
+      wk.onmessage = (e) => { if (e.data.id === id) finish(e.data.res, e.data.ms); };
+      wk.onerror = () => { const t0 = Date.now(); finish(bestMove(s, { maxDepth: 3, timeMs: 900 }), Date.now() - t0); };
+      wk.postMessage({ state: s, id });
+      timer = setTimeout(() => { const t0 = Date.now(); finish(bestMove(s, { maxDepth: 3, timeMs: 900 }), Date.now() - t0); }, 6000);
+    } catch {
+      const t0 = Date.now();
+      timer = setTimeout(() => finish(bestMove(s, { maxDepth: 3, timeMs: 900 }), Date.now() - t0), 30);
+    }
+    return () => { if (timer) clearTimeout(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [history, player]);
+
+  const reset = (color) => {
+    reqRef.current++;
+    setPlayer(color); setFlip(color === 'b');
+    setHistory([newGame()]); setNotations([]); setSel(null); setPromo(null);
+    setLast(null); setThinking(false); setInfo('');
+  };
+  const undo = () => {
+    if (history.length <= 1) return;
+    reqRef.current++; setThinking(false); setSel(null); setPromo(null);
+    let cut = history.length - 1;
+    // mundur sampai giliran pemain lagi (biasanya 2 langkah)
+    while (cut > 0 && history[cut].turn !== player) cut--;
+    if (cut === history.length - 1 && cut > 0) cut--;
+    setHistory(history.slice(0, cut + 1));
+    setNotations(notations.slice(0, cut));
+    setLast(null);
+  };
+  const tap = (i) => {
+    if (!myTurn || promo) return;
+    const p = state.board[i];
+    if (sel != null) {
+      const targets = selMoves.filter((m) => m.to === i);
+      if (targets.length > 1) { setPromo(targets); return; }
+      if (targets.length === 1) { applyMove(state, targets[0]); return; }
+    }
+    if (p && (p === p.toUpperCase() ? 'w' : 'b') === player) setSel(i === sel ? null : i);
+    else setSel(null);
+  };
+  // bidak yang sudah dimakan
+  const startCount = { p: 8, n: 2, b: 2, r: 2, q: 1 };
+  const nowCount = { w: {}, b: {} };
+  for (const p of state.board) if (p) { const c = p === p.toUpperCase() ? 'w' : 'b'; const t = p.toLowerCase(); nowCount[c][t] = (nowCount[c][t] || 0) + 1; }
+  const capturedBy = (c) => {
+    const enemy = c === 'w' ? 'b' : 'w'; const out = [];
+    for (const t of ['q', 'r', 'b', 'n', 'p']) {
+      const missing = Math.max(0, startCount[t] - (nowCount[enemy][t] || 0));
+      for (let k = 0; k < missing; k++) out.push(t);
+    }
+    return out;
+  };
+  const capVal = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+  const matDiff = capturedBy('w').reduce((a, t) => a + capVal[t], 0) - capturedBy('b').reduce((a, t) => a + capVal[t], 0);
+  const statusText = status.over
+    ? status.reason === 'skakmat'
+      ? (state.turn === player ? 'SKAKMAT. Lu kalah, musuhnya memang galak.' : 'SKAKMAT! Lu menang, gila sih.')
+      : `Remis — ${status.reason}.`
+    : thinking ? 'Musuh lagi mikir…'
+    : myTurn ? (status.check ? 'SKAK! Giliran lu, selamatkan raja.' : 'Giliran lu. Ketuk bidak, ketuk tujuan.')
+    : 'Giliran musuh.';
+  const orient = flip ? 'b' : 'w';
+  const squares = Array.from({ length: 64 }, (_, k) => (orient === 'w' ? k : 63 - k));
+  const kingIdx = state.board.indexOf(state.turn === 'w' ? 'K' : 'k');
+  const btn = 'rounded-lg px-3 py-2 font-semibold bg-white/[0.08] border border-white/15 hover:-translate-y-[1px] disabled:opacity-40';
+  return (
+    <div className="font-mono2" data-nodrag>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
+        <span className="font-bold" style={{ color: 'var(--accent)' }}>♞ catur vs musuh sulit banget</span>
+        <span className="text-white/45">depth 4 · alpha-beta</span>
+        <span className="ml-auto text-white/55">{matDiff > 0 ? `lu +${matDiff}` : matDiff < 0 ? `musuh +${-matDiff}` : 'materi imbang'}</span>
+      </div>
+      <p className="text-[12.5px] mt-1.5" aria-live="polite">{statusText}</p>
+      <div className="flex items-center gap-1 mt-2 min-h-[20px] text-[17px] leading-none" aria-label="Bidak musuh yang lu makan">
+        {capturedBy(player).map((t, i) => (
+          <span key={i} style={{ color: player === 'w' ? '#151515' : '#f5f5f5', textShadow: player === 'w' ? '0 0 2px rgba(255,255,255,.8)' : '0 1px 2px #000' }}>{GLYPH[t]}</span>
+        ))}
+        <span className="text-[11px] text-white/40 ml-1">musuh</span>
+      </div>
+      <div className="relative w-full max-w-[372px] mx-auto mt-1">
+        <div className="grid grid-cols-8 rounded-lg overflow-hidden border border-white/20" style={{ touchAction: 'pinch-zoom' }}>
+          {squares.map((i) => {
+            const p = state.board[i];
+            const light = ((i % 8) + Math.floor(i / 8)) % 2 === 0;
+            const isSel = sel === i;
+            const target = selMoves.find((m) => m.to === i);
+            const isLast = last && (last.from === i || last.to === i);
+            const isCheckSq = status.check && i === kingIdx;
+            return (
+              <button key={i} type="button" onClick={() => tap(i)}
+                aria-label={`${sqName(i)}${p ? ' ' + p : ''}`}
+                className="relative aspect-square flex items-center justify-center select-none"
+                style={{
+                  background: isCheckSq ? '#c0392b' : isSel ? 'var(--accent)' : isLast
+                    ? (light ? '#cfcf9a' : '#8a8a5c') : light ? '#e6e6e6' : '#5a5a5a',
+                }}>
+                <span className="text-[clamp(24px,7.4vw,36px)] leading-none pointer-events-none"
+                  style={p ? {
+                    color: p === p.toUpperCase() ? '#ffffff' : '#111111',
+                    textShadow: p === p.toUpperCase() ? '0 1px 2px #000, 0 0 3px rgba(0,0,0,.65)' : '0 1px 1px rgba(255,255,255,.45)',
+                  } : undefined}>
+                  {p ? GLYPH[p.toLowerCase()] : ''}
+                </span>
+                {target && (
+                  <span className="absolute rounded-full pointer-events-none"
+                    style={target.captured
+                      ? { inset: '4%', border: '3px solid rgba(20,120,60,.85)' }
+                      : { width: '30%', height: '30%', background: 'rgba(20,120,60,.75)' }} />
+                )}
+                {(orient === 'w' ? i % 8 === 0 : i % 8 === 7) && (
+                  <span className="absolute top-[2px] left-[3px] text-[9px] pointer-events-none" style={{ color: light ? '#555' : '#ddd' }}>{8 - Math.floor(i / 8)}</span>
+                )}
+                {(orient === 'w' ? Math.floor(i / 8) === 7 : Math.floor(i / 8) === 0) && (
+                  <span className="absolute bottom-[2px] right-[3px] text-[9px] pointer-events-none" style={{ color: light ? '#555' : '#ddd' }}>{'abcdefgh'[i % 8]}</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+        {promo && (
+          <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center gap-3 rounded-lg z-10">
+            <p className="text-[13px]">Promosi jadi apa?</p>
+            <div className="flex gap-2">
+              {promo.map((m) => (
+                <button key={m.promotion} type="button" onClick={() => applyMove(state, m)}
+                  className="w-14 h-14 rounded-lg bg-white text-black text-[36px] leading-none" aria-label={`Promosi ${m.promotion}`}>
+                  {GLYPH[m.promotion.toLowerCase()]}
+                </button>
+              ))}
+            </div>
+            <button type="button" onClick={() => setPromo(null)} className="text-[12px] text-white/60 underline">batal</button>
+          </div>
+        )}
+      </div>
+      <div className="flex items-center gap-1 mt-2 min-h-[20px] text-[17px] leading-none" aria-label="Bidak lu yang dimakan musuh">
+        {capturedBy(player === 'w' ? 'b' : 'w').map((t, i) => (
+          <span key={i} style={{ color: player === 'w' ? '#f5f5f5' : '#151515', textShadow: player === 'w' ? '0 1px 2px #000' : '0 0 2px rgba(255,255,255,.8)' }}>{GLYPH[t]}</span>
+        ))}
+        <span className="text-[11px] text-white/40 ml-1">lu · {player === 'w' ? 'putih' : 'hitam'}</span>
+      </div>
+      <div className="flex flex-wrap gap-2 mt-3 text-[12.5px]">
+        <button type="button" className={btn} onClick={() => reset('w')}>↺ baru · putih</button>
+        <button type="button" className={btn} onClick={() => reset('b')}>main hitam</button>
+        <button type="button" className={btn} onClick={undo} disabled={history.length <= 1}>undo</button>
+        <button type="button" className={btn} onClick={() => setFlip((v) => !v)}>putar papan</button>
+      </div>
+      <p className="text-[11.5px] text-white/45 mt-3 leading-[1.8]">
+        {notations.length
+          ? notations.slice(-8).map((n, i) => `${notations.length - Math.min(8, notations.length) + i + 1}. ${n}`).join('  ')
+          : 'Rokade, en passant, promosi — semua legal. Berani?'}
+        {info ? ` · ${info}` : ''}
+      </p>
     </div>
   );
 }
@@ -965,7 +1168,7 @@ export default function App() {
   const [booted, setBooted] = useState(() => { try { const q = new URLSearchParams(location.search); if (q.has('sddm')) return false; return q.has('noboot') || !!sessionStorage.getItem('farhan-sddm'); } catch { return false; } });
   const [locked, setLocked] = useState(false);
   const [orders, setOrders] = useState(() => {
-    const def = { hero: ['terminal', 'fastfetch', 'halo'], project: PROJECTS.map((p) => p.name), kerja: ['pengalaman', 'keahlian', 'pendidikan'], fun: ['snake', 'cava', 'typing', 'rice'] };
+    const def = { hero: ['terminal', 'fastfetch', 'halo'], project: PROJECTS.map((p) => p.name), kerja: ['pengalaman', 'keahlian', 'pendidikan'], fun: ['snake', 'chess', 'cava', 'typing', 'rice'] };
     try {
       const saved = JSON.parse(localStorage.getItem('hangxn-orders') || '{}');
       const merged = { ...def };
@@ -1466,6 +1669,9 @@ export default function App() {
           <Tile title="~/fun/snake" active style={{ order: orders.fun.indexOf('snake') }} onSwap={() => swapIn('fun', 'snake')} dragGroup="fun" dragKey="snake" onDrop={dropSwap}>
             <Snake />
           </Tile>
+          <Tile title="~/fun/catur" delay={0.02} style={{ order: orders.fun.indexOf('chess') }} onSwap={() => swapIn('fun', 'chess')} dragGroup="fun" dragKey="chess" onDrop={dropSwap}>
+            <ChessGame />
+          </Tile>
           <Tile title="~/fun/cava" delay={0.04} style={{ order: orders.fun.indexOf('cava') }} onSwap={() => swapIn('fun', 'cava')} dragGroup="fun" dragKey="cava" onDrop={dropSwap}>
             <CavaClock />
           </Tile>
@@ -1531,10 +1737,10 @@ export default function App() {
                 perintah terminal: apps · open editor/calc/music/files/snake · layout tiling/fokus/lebar · lock · matrix · jendela bisa di-resize dari pojok kanan bawah
               </p>
           </Tile>
-          <Tile title="~/fun/cowsay" sizeKey="cowsay" delay={0.2} style={{ order: 4 }}>
+          <Tile title="~/fun/cowsay" sizeKey="cowsay" delay={0.2} style={{ order: 5 }}>
             <Cowsay />
           </Tile>
-          <Tile title="~/fun/wttr — bogor" sizeKey="weather" delay={0.24} style={{ order: 5 }}>
+          <Tile title="~/fun/wttr — bogor" sizeKey="weather" delay={0.24} style={{ order: 6 }}>
             <WeatherTile />
           </Tile>
         </div>
@@ -1772,7 +1978,7 @@ export default function App() {
             onClick={() => setOverview(false)}>
             <p className="font-mono2 text-[13px] text-white/60 mb-5">workspace overview — klik buat lompat</p>
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3 w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
-              {[['1','desktop','terminal · fastfetch'],['2','project','gebukara · lintara · indxgams · trendara'],['3','kerja','pengalaman · keahlian'],['4','fun','snake · typing · rice'],['5','kontak','email · whatsapp · cv']].map(([n,label,desc],i) => (
+              {[['1','desktop','terminal · fastfetch'],['2','project','gebukara · lintara · indxgams · trendara'],['3','kerja','pengalaman · keahlian'],['4','fun','snake · catur · typing · rice'],['5','kontak','email · whatsapp · cv']].map(([n,label,desc],i) => (
                 <motion.button key={n} type="button" initial={{ opacity: 0, y: 24, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ type: 'spring', stiffness: 260, damping: 24, delay: i * 0.03 }}
                   onClick={() => { goWs(i); setOverview(false); }}
