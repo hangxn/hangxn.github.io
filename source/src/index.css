@@ -111,3 +111,9 @@ a:active, button:active { transform:scale(.97); }
 .font-mono2 { font-family: var(--font-theme, "JetBrains Mono", monospace) !important; }
 h1, h2, h3 { font-family: var(--font-theme, "JetBrains Mono", monospace); letter-spacing: -0.01em; }
 [data-theme="matrix"] .font-mono2 { font-size: 1.18em; letter-spacing: .02em; }
+
+/* v41: drag halus + album foto */
+.tile-item[data-dragging] { cursor: grabbing; }
+.tile-item[data-drop-target] { outline: 2px dashed var(--accent); outline-offset: -6px; background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
+@keyframes album-progress { from { width: 0; } to { width: 100%; } }
+.album-progress { animation: album-progress 3.2s linear forwards; }

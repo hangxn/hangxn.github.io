@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useInView, animate, useScroll, useSpring, useTransform, useDragControls } from 'framer-motion';
 import farhanImg from './farhan-pixel.webp?inline';
+import album1 from './album-1.webp?inline';
+import album2 from './album-2.webp?inline';
+import album3 from './album-3.webp?inline';
 
 const EASE = [0.22, 0.61, 0.21, 1];
 const ARCH = 'var(--accent)';
@@ -117,21 +120,38 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
     window.dispatchEvent(new CustomEvent('hangxn-focus-tile', { detail: sKey }));
   };
   const controls = useDragControls();
-  const onDragEnd = (e) => {
+  const [dragging, setDragging] = useState(false);
+  const [dropTarget, setDropTarget] = useState(false);
+  useEffect(() => {
+    const onTarget = (e) => setDropTarget(e.detail === `${dragGroup}:${dragKey}`);
+    window.addEventListener('hangxn-drag-target', onTarget);
+    return () => window.removeEventListener('hangxn-drag-target', onTarget);
+  }, [dragGroup, dragKey]);
+  const targetAt = (x, y) => document.elementsFromPoint(x, y)
+    .map((n) => n.closest?.('[data-drag-group]'))
+    .find((n) => n && n.dataset.dragGroup === dragGroup && n.dataset.dragKey !== dragKey);
+  const onDragStart = () => { setDragging(true); focusTile(); };
+  const onDragMove = (e, info) => {
+    const el = targetAt(info.point.x, info.point.y);
+    window.dispatchEvent(new CustomEvent('hangxn-drag-target', { detail: el ? `${dragGroup}:${el.dataset.dragKey}` : null }));
+  };
+  const onDragEnd = (e, info) => {
+    setDragging(false);
+    window.dispatchEvent(new CustomEvent('hangxn-drag-target', { detail: null }));
     if (!onDrop) return;
-    const el = document.elementsFromPoint(e.clientX, e.clientY)
-      .map((n) => n.closest?.('[data-drag-group]'))
-      .find((n) => n && n.dataset.dragKey !== dragKey);
-    if (el && el.dataset.dragGroup === dragGroup && el.dataset.dragKey !== dragKey) onDrop(dragGroup, dragKey, el.dataset.dragKey);
+    const el = targetAt(info.point.x, info.point.y);
+    if (el) onDrop(dragGroup, dragKey, el.dataset.dragKey);
   };
   return (
-    <motion.section id={id} layout onPointerDownCapture={focusTile} onFocusCapture={focusTile} data-focused={focused || undefined} style={{ ...style, ...(win === 'normal' && tileH ? { '--tile-h': tileH + 'px', height: tileH + 'px', minHeight: tileH + 'px' } : {}) }} data-drag-group={dragGroup} data-drag-key={dragKey} data-tile-size={size}
+    <motion.section id={id} layout="position" onPointerDownCapture={focusTile} onFocusCapture={focusTile} data-focused={focused || undefined} style={{ ...style, ...(win === 'normal' && tileH ? { '--tile-h': tileH + 'px', height: tileH + 'px', minHeight: tileH + 'px' } : {}) }} data-drag-group={dragGroup} data-drag-key={dragKey} data-tile-size={size}
       drag={!!onDrop && win === 'normal'} dragListener={false} dragControls={controls}
-      dragMomentum={false} dragElastic={0.12} dragSnapToOrigin onDragEnd={onDragEnd}
-      whileDrag={{ scale: 1.02, zIndex: 60, boxShadow: '0 34px 80px rgba(0,0,0,.7)' }}
-      initial={{ opacity: 0, y: 16, scale: 0.99 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} whileHover={{ y: -3 }}
+      dragMomentum={false} dragElastic={0} dragSnapToOrigin
+      onDragStart={onDragStart} onDrag={onDragMove} onDragEnd={onDragEnd}
+      data-dragging={dragging || undefined} data-drop-target={dropTarget || undefined}
+      whileDrag={{ zIndex: 60, boxShadow: '0 34px 80px rgba(0,0,0,.7)' }}
+      initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-4% 0px' }}
-      transition={{ type: 'spring', stiffness: 300, damping: 30, mass: 0.7, delay: delay * 0.35 }}
+      transition={{ layout: { type: 'spring', stiffness: 420, damping: 36, mass: 0.7 }, type: 'spring', stiffness: 320, damping: 30, mass: 0.7, delay: delay * 0.35 }}
       className={`${win === 'max' ? 'fixed inset-x-2 bottom-2 top-14 md:inset-x-4 md:bottom-4 z-[180] overflow-y-auto' : `relative overflow-hidden ${TILE_SPAN[size] || TILE_SPAN.M}`} tile-glass rounded-[4px] border border-white/[0.16] scroll-mt-20 min-w-0 ${focused || win === 'max' ? 'hypr-border' : ''} ${className}`}>
       <div data-nodrag={onDrop ? true : undefined} className={`flex items-center gap-1.5 px-3 py-2 bg-white/[0.03] border-b border-white/[0.08] ${onDrop ? 'cursor-grab active:cursor-grabbing touch-none select-none' : ''}`}
         onPointerDown={(e) => { if (onDrop) { e.stopPropagation(); if (!e.target.closest('button')) controls.start(e); } }}>
@@ -309,13 +329,28 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
             className="flex-1 min-w-0 bg-transparent outline-none text-white placeholder:text-white/30 caret-white" />
         </form>
       </div>
-      <div className="flex flex-wrap gap-2 mt-auto pt-4">
-        {['help', 'neofetch', 'projects', 'theme list', 'contact'].map((c) => (
-          <button key={c} type="button" onClick={() => run(c)}
-            className="font-mono2 text-[11px] md:text-[12px] bg-white/[0.07] hover:bg-[var(--accent)]/30 border border-white/12 rounded-md px-2 md:px-3 py-1.5 transition-colors">
-            $ {c}
-          </button>
-        ))}
+      <div className="hidden md:flex gap-5 mt-4 border-t border-white/[0.08] pt-4 font-mono2">
+        <pre aria-hidden="true" className="text-[9px] leading-[1.25] text-[var(--accent)] opacity-80 shrink-0">{ARCH_LOGO}</pre>
+        <div className="text-[12px] leading-[2] text-white/65">
+          <p><span className="text-[var(--accent)] font-semibold">sesi</span> hyprland · workspace 1</p>
+          <p><span className="text-[var(--accent)] font-semibold">tema</span> {theme}</p>
+          <p><span className="text-[var(--accent)] font-semibold">project</span> gebukara · lintara · indxgams · trendara</p>
+          <p><span className="text-[var(--accent)] font-semibold">status</span> lagi cari kerja / project</p>
+          <p className="text-white/40">ketik perintah di atas, atau klik yang di bawah.</p>
+        </div>
+      </div>
+      <div className="mt-3 border-t border-white/[0.08] pt-3">
+        <p className="font-mono2 text-[10.5px] tracking-[2px] text-white/40 mb-2">PERINTAH CEPAT — KLIK AJA</p>
+        <div className="grid grid-cols-2 gap-1.5">
+          {[['help', 'semua perintah'], ['neofetch', 'info sistem'], ['projects', '4 project live'], ['cat pengalaman.log', 'riwayat kerja'], ['theme list', 'ganti tema'], ['contact', 'email + whatsapp'], ['whoami', 'siapa saya'], ['ls', 'isi folder rumah'], ['open gebukara', 'main game saya'], ['clear', 'bersihkan layar']].map(([c, d]) => (
+            <button key={c} type="button" onClick={() => run(c)}
+              className="text-left font-mono2 bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 rounded-md px-2.5 py-2 transition-colors min-w-0">
+              <span className="block text-[11.5px] md:text-[12px] font-semibold truncate"><span className="text-[var(--accent)]">$</span> {c}</span>
+              <span className="block text-[10.5px] text-white/45 truncate">{d}</span>
+            </button>
+          ))}
+        </div>
+        <p className="font-mono2 text-[10.5px] text-white/35 mt-2.5">zsh · kitty · bogor · btw i use arch</p>
       </div>
     </div>
   );
@@ -330,6 +365,8 @@ function Btop() {
     ['mem', 27 + Math.round(8 * Math.abs(Math.sin(tick * 0.4)))],
     ['gpu', 18 + Math.round(30 * Math.abs(Math.cos(tick * 0.7)))],
     ['net', 12 + Math.round(38 * Math.abs(Math.sin(tick * 1.3)))],
+    ['disk', 58 + Math.round(3 * Math.abs(Math.sin(tick * 0.2)))],
+    ['bat', 94 - (tick % 5)],
   ];
   return (
     <div className="font-mono2 text-[12.5px] flex flex-col flex-1 gap-2.5">
@@ -483,6 +520,11 @@ function TypingTest() {
         <button type="button" onClick={() => { setVal(''); setStart(null); setWpm(null); }}
           className="ml-auto text-white/60 underline underline-offset-4">ulang</button>
       </div>
+      <p className="text-[12px] text-white/45 leading-[1.8] mt-4">
+        Tes kecil-kecilan. Rata-rata orang ngetik 40 WPM, yang tiap hari ngoding bisa 70+.
+        Salah ketik warnanya jadi oranye, jadi kelihatan langsung.
+      </p>
+      <p className="font-mono2 text-[11.5px] text-white/35 mt-3">$ monkeytype — versi rumahan</p>
     </div>
   );
 }
@@ -749,7 +791,7 @@ function Pipes() {
   }, [seed]);
   return (
     <div>
-      <canvas ref={ref} aria-hidden="true" className="w-full h-[150px] rounded-[8px] border border-white/10 block" />
+      <canvas ref={ref} aria-hidden="true" className="w-full h-[190px] md:h-[220px] rounded-[8px] border border-white/10 block" />
       <div className="flex items-center gap-3 mt-3 font-mono2 text-[12px] text-white/50">
         <span>pipes.sh — screensaver legendaris</span>
         <button type="button" onClick={() => setSeed((v) => v + 1)} className="ml-auto rounded-md px-3 py-1.5 bg-white/[0.08] border border-white/15 text-white/80 hover:-translate-y-[1px]">↻ ulang</button>
@@ -765,11 +807,11 @@ function JournalLog() {
     'farhan: kopi diseduh, lanjut ngoding', 'git: commit baru di portofolio',
     'cava: visualizer jalan', 'pipewire: audio siap', 'network: wifi tersambung (bogor)',
   ];
-  const [lines, setLines] = useState(() => pool.slice(0, 5).map((m, i) => ({ m, t: i })));
+  const [lines, setLines] = useState(() => pool.slice(0, 8).map((m, i) => ({ m, t: i })));
   useEffect(() => {
-    let i = 5;
+    let i = 8;
     const t = setInterval(() => {
-      setLines((l) => [...l.slice(-5), { m: pool[i % pool.length], t: Date.now() + i }]);
+      setLines((l) => [...l.slice(-7), { m: pool[i % pool.length], t: Date.now() + i }]);
       i++;
     }, 2600);
     return () => clearInterval(t);
@@ -839,6 +881,54 @@ function CalClock() {
             style={d === today ? { background: 'var(--accent)' } : undefined}>{d || ''}</span>
         ))}
       </div>
+    </div>
+  );
+}
+
+function AlbumFoto() {
+  const photos = [
+    [album1, 'bareng tim — foto 1'],
+    [album2, 'bareng tim — foto 2'],
+    [album3, 'bareng tim — foto 3'],
+  ];
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (paused || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setInterval(() => setI((v) => (v + 1) % photos.length), 3200);
+    return () => clearInterval(t);
+  }, [paused]);
+  return (
+    <div className="flex flex-col flex-1"
+      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
+      onTouchStart={() => setPaused(true)} onTouchEnd={() => setPaused(false)}
+      onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+      <div className="relative overflow-hidden rounded-[6px] border border-white/12 h-[260px] md:h-[300px] bg-black/40 isolate">
+        {photos.map(([src, cap], n) => (
+          <img key={cap} src={src} alt={cap} loading={n === 0 ? 'eager' : 'lazy'}
+            className="absolute inset-0 h-full w-full object-cover grayscale transition-opacity duration-700"
+            style={{ opacity: n === i ? 1 : 0 }} />
+        ))}
+        <span aria-hidden="true" className="absolute inset-0 pointer-events-none" style={{ background: 'var(--accent)', mixBlendMode: 'color', opacity: 0.22 }} />
+        <span className="absolute left-3 bottom-3 font-mono2 text-[11.5px] bg-black/65 backdrop-blur px-2.5 py-1 rounded-md">{photos[i][1]}</span>
+        <span className="absolute right-3 top-3 font-mono2 text-[11px] bg-black/65 backdrop-blur px-2 py-1 rounded-md tabular-nums">{i + 1}/{photos.length}</span>
+        <button type="button" aria-label="Foto sebelumnya" onClick={() => setI((i + photos.length - 1) % photos.length)}
+          className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 backdrop-blur text-white hover:bg-black/85">‹</button>
+        <button type="button" aria-label="Foto berikutnya" onClick={() => setI((i + 1) % photos.length)}
+          className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 backdrop-blur text-white hover:bg-black/85">›</button>
+        {!paused && <span key={i} aria-hidden="true" className="album-progress absolute left-0 bottom-0 h-[3px]" style={{ background: 'var(--accent)' }} />}
+      </div>
+      <div className="flex items-center gap-2 mt-3">
+        {photos.map(([src, cap], n) => (
+          <button key={cap} type="button" aria-label={`Lihat ${cap}`} onClick={() => setI(n)}
+            className="h-2 rounded-full transition-all" style={{ width: n === i ? 26 : 8, background: n === i ? 'var(--accent)' : 'rgba(255,255,255,.28)' }} />
+        ))}
+        <span className="ml-auto font-mono2 text-[11px] text-white/45">{paused ? 'jeda — lepas buat lanjut' : 'geser otomatis · sentuh buat jeda'}</span>
+      </div>
+      <p className="text-[12.5px] text-white/55 leading-[1.7] mt-3">
+        Kenangan kerja bareng tim. Kerja lapangan ngajarin saya satu hal: hasil bagus
+        hampir selalu kerja bareng-bareng, bukan sendirian.
+      </p>
     </div>
   );
 }
@@ -1137,6 +1227,9 @@ export default function App() {
                   <p><span className="text-[var(--accent)] font-semibold">GitHub</span> {gh}</p>
                   <p><span className="text-[var(--accent)] font-semibold">Shell</span> zsh · kitty</p>
                   <p><span className="text-[var(--accent)] font-semibold">Uptime</span> 1h 35m</p>
+                  <p><span className="text-[var(--accent)] font-semibold">Editor</span> vscode · nvim</p>
+                  <p><span className="text-[var(--accent)] font-semibold">Musik</span> mpd · cava</p>
+                  <p><span className="text-[var(--accent)] font-semibold">Project</span> 4 live, bisa dibuka</p>
                   <p className="flex gap-1.5 mt-2" aria-hidden="true">
                     {['#111111', '#3a3a3a', '#5c5c5c', '#8a8a8a', 'var(--accent)', 'var(--accent2)', '#c9c9c9', '#ffffff'].map((c) => (
                       <span key={c} className="w-4 h-4 rounded-[4px] border border-white/20" style={{ background: c }} />
@@ -1152,6 +1245,11 @@ export default function App() {
                 di BBQ Plaza. Di sela-sela itu saya belajar bikin web sendiri — game, aplikasi kecil,
                 apa aja yang kepikiran. Ini hasilnya, silakan diutak-atik.
               </p>
+              <ul className="font-mono2 text-[12px] md:text-[12.5px] leading-[2] text-white/60 mt-4">
+                <li><span className="text-[var(--accent)]">▸</span> lagi fokus: react + tailwind</li>
+                <li><span className="text-[var(--accent)]">▸</span> basis bogor, bisa remote</li>
+                <li><span className="text-[var(--accent)]">▸</span> 4 project live di workspace 2</li>
+              </ul>
               <div className="flex flex-wrap gap-2.5 mt-auto pt-6">
                 <button type="button" onClick={() => go('#project')} className={`${btn} bg-[var(--accent)] text-black`}>lihat project</button>
                 <a className={`${btn} bg-white/[0.08] border border-white/15`} href="/assets/cv-hangxn.pdf" download>cv saya</a>
@@ -1183,9 +1281,12 @@ export default function App() {
             <span className="text-[var(--accent)] font-semibold">nama</span> MUHAMAD FARHANUDIN<br />
             <span className="text-[var(--accent)] font-semibold">kota</span> Bogor, Indonesia<br />
             <span className="text-[var(--accent)] font-semibold">status</span> lagi cari kerja / project<br />
-            <span className="text-[var(--accent)] font-semibold">suka</span> bikin web, game kecil, utak-atik linux
+            <span className="text-[var(--accent)] font-semibold">suka</span> bikin web, game kecil, utak-atik linux<br />
+            <span className="text-[var(--accent)] font-semibold">fokus</span> react · tailwind · game web<br />
+            <span className="text-[var(--accent)] font-semibold">github</span> github.com/hangxn<br />
+            <span className="text-[var(--accent)] font-semibold">balas</span> whatsapp, biasanya hari yang sama
           </p>
-          <div className="flex flex-wrap gap-2 mt-4">
+          <div className="flex flex-wrap gap-2 mt-auto pt-4">
             <button type="button" onClick={() => go('#project')} className={`${btn} bg-[var(--accent)] text-black`}>./project</button>
             <button type="button" onClick={() => go('#kontak')} className={`${btn} bg-white/[0.08] border border-white/15`}>./kontak</button>
           </div>
@@ -1197,10 +1298,10 @@ export default function App() {
         <section data-ws="2" aria-label="Workspace 2 project" className="ws-page">
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
         {/* PROJECT */}
-        <div id="project" className="mt-12 scroll-mt-20">
+        <div id="project" className="mt-2 scroll-mt-20">
           <motion.h2 initial={{ opacity: 0, y: 32 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
             transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-            className="font-mono2 font-extrabold text-[clamp(34px,6vw,72px)] leading-[1.05]">
+            className="font-mono2 font-extrabold text-[clamp(20px,3.2vw,30px)] leading-[1.05]">
             <span className="text-[var(--accent)]">~/</span>projects
           </motion.h2>
           <p className="font-mono2 text-[13px] text-white/55 mt-2">empat project yang sudah jadi dan bisa dibuka. klik aja, nggak usah sungkan.</p>
@@ -1216,7 +1317,8 @@ export default function App() {
                 </div>
                 <h3 className="font-mono2 font-extrabold text-[18px] md:text-[28px] leading-none break-words">./{p.name}</h3>
                 <p className="mt-2.5 leading-[1.6] text-white/72 text-[12.5px] md:text-[15px]">{p.desc}</p>
-                <ul className="flex flex-wrap gap-1.5 mt-3">
+                <p className="font-mono2 text-[11px] text-white/50 mt-3"><span className="text-[#2fd67a]">●</span> live · bisa langsung dibuka · gratis</p>
+                <ul className="flex flex-wrap gap-1.5 mt-2.5">
                   {p.tags.map((t) => (
                     <li key={t} className="font-mono2 text-[11.5px] font-semibold bg-white/[0.07] border border-white/12 rounded-md px-2.5 py-1">{t}</li>
                   ))}
@@ -1248,7 +1350,7 @@ export default function App() {
         </section>
         <section data-ws="3" aria-label="Workspace 3 kerja" className="ws-page">
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
-        <h2 className="font-mono2 font-extrabold text-[clamp(28px,5vw,52px)] leading-none mt-2"><span className="text-[var(--accent)]">~/</span>kerja</h2>
+        <h2 className="font-mono2 font-extrabold text-[clamp(20px,3.2vw,30px)] leading-none mt-2"><span className="text-[var(--accent)]">~/</span>kerja</h2>
         <p className="font-mono2 text-[12.5px] text-white/55 mt-2 mb-5">pengalaman, keahlian, dan target saya.</p>
         {/* KERJA + SKILL */}
         <div className="tile-masonry mt-3">
@@ -1279,6 +1381,23 @@ export default function App() {
                   </motion.li>
                 ))}
               </ul>
+              <div className="font-mono2 text-[12px] mt-5 space-y-2.5">
+                {[['javascript / react', 70], ['tailwind / css', 75], ['servis hp', 90], ['mimpin tim', 85], ['canva / figma', 65]].map(([n, v]) => (
+                  <div key={n} className="flex items-center gap-3">
+                    <span className="w-[132px] shrink-0 text-white/65 truncate">{n}</span>
+                    <span className="flex-1 h-[7px] rounded-sm bg-white/[0.08] overflow-hidden">
+                      <span className="block h-full rounded-sm" style={{ width: v + '%', background: 'var(--accent)' }} />
+                    </span>
+                    <span className="w-9 text-right text-white/50">{v}%</span>
+                  </div>
+                ))}
+              </div>
+              <p className="text-[12.5px] text-white/55 leading-[1.7] mt-5">
+                Angka di atas perkiraan jujur, bukan hasil tes. Yang paling lama saya pegang
+                justru kerja lapangan: servis HP, mimpin tim, melayani tamu. Web-nya menyusul,
+                belajar sendiri tiap malam.
+              </p>
+              <p className="font-mono2 text-[11.5px] text-white/40 mt-auto pt-4">$ pacman -Qe · 8 paket utama · sisanya nyusul</p>
             </Tile>
           <Tile title="journalctl -f" sizeKey="journal" delay={0.18} style={{ order: 3 }}>
             <JournalLog />
@@ -1289,7 +1408,10 @@ export default function App() {
               <li><span className="text-[var(--accent)]">▸</span> figma · canva</li>
               <li><span className="text-[var(--accent)]">▸</span> ai tools · 324 skills</li>
               <li><span className="text-[var(--accent)]">▸</span> arch linux · hyprland</li>
+              <li><span className="text-[var(--accent)]">▸</span> kitty · zsh · nvim</li>
+              <li><span className="text-[var(--accent)]">▸</span> git · github pages</li>
             </ul>
+            <p className="font-mono2 text-[11.5px] text-white/40 mt-auto pt-4">semua gratis / open source, kecuali kopinya.</p>
           </Tile>
           <Tile title="cat target.txt" sizeKey="target" delay={0.24} style={{ order: 5 }}>
             <ul className="font-mono2 text-[12px] md:text-[13px] leading-[2] text-white/82 break-words">
@@ -1297,7 +1419,12 @@ export default function App() {
               <li><span className="text-[var(--accent)]">▸</span> GEBUKARA rilis versi penuh</li>
               <li><span className="text-[var(--accent)]">▸</span> makin jago react, pelan-pelan</li>
               <li><span className="text-[var(--accent)]">▸</span> tetap di bogor, tetap ngoprek linux</li>
+              <li><span className="text-[var(--accent)]">▸</span> portofolio ini terus diutak-atik</li>
             </ul>
+            <p className="font-mono2 text-[11.5px] text-white/40 mt-auto pt-4">pelan-pelan aja, yang penting jalan terus.</p>
+          </Tile>
+          <Tile title="~/album-foto" sizeKey="album" delay={0.28} style={{ order: 6 }}>
+            <AlbumFoto />
           </Tile>
         </div>
 
@@ -1305,7 +1432,7 @@ export default function App() {
         </section>
         <section data-ws="4" aria-label="Workspace 4 fun" className="ws-page">
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
-        <h2 className="font-mono2 font-extrabold text-[clamp(28px,5vw,52px)] leading-none mt-2"><span className="text-[var(--accent)]">~/</span>fun</h2>
+        <h2 className="font-mono2 font-extrabold text-[clamp(20px,3.2vw,30px)] leading-none mt-2"><span className="text-[var(--accent)]">~/</span>fun</h2>
         <p className="font-mono2 text-[12.5px] text-white/55 mt-2 mb-5">main-main dulu, portofolio juga boleh seru.</p>
         {/* FUN */}
         <div id="fun" className="tile-masonry mt-3 scroll-mt-20">
@@ -1389,12 +1516,12 @@ export default function App() {
         </section>
         <section data-ws="5" aria-label="Workspace 5 kontak" className="ws-page">
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
-        <h2 className="font-mono2 font-extrabold text-[clamp(28px,5vw,52px)] leading-none mt-2"><span className="text-[var(--accent)]">~/</span>kontak</h2>
+        <h2 className="font-mono2 font-extrabold text-[clamp(20px,3.2vw,30px)] leading-none mt-2"><span className="text-[var(--accent)]">~/</span>kontak</h2>
         <p className="font-mono2 text-[12.5px] text-white/55 mt-2 mb-5">sertifikat, pendidikan, dan cara hubungi saya.</p>
         {/* KONTAK */}
         <div className="tile-masonry mt-3">
         <Tile id="kontak" title="mutt — pesan baru" active sizeKey="kontak">
-          <h2 className="font-mono2 font-extrabold text-[clamp(24px,5.6vw,52px)] leading-[1.05]">
+          <h2 className="font-mono2 font-extrabold text-[clamp(22px,4vw,34px)] leading-[1.05]">
             ngobrol <span className="text-[var(--accent)]">aja dulu.</span>
           </h2>
           <p className="mt-3 text-white/68">Lagi cari kerja atau project sampingan. Kalau ada yang cocok, kabarin aja — email atau WhatsApp sama-sama boleh.</p>
@@ -1409,18 +1536,32 @@ export default function App() {
             <a className={`${btn} bg-white/[0.08] border border-white/15`} href="/assets/cv-hangxn.pdf" download>download-cv.pdf</a>
             <button type="button" onClick={share} className={`${btn} bg-white/[0.14] border border-white/20`}>bagikan</button>
           </div>
-          <p className="font-mono2 text-[11.5px] text-white/40 mt-8 break-words">
+          <ul className="font-mono2 text-[12px] leading-[2] text-white/55 mt-6">
+            <li><span className="text-[var(--accent)]">▸</span> whatsapp paling cepat dibalas</li>
+            <li><span className="text-[var(--accent)]">▸</span> email buat lamaran resmi</li>
+            <li><span className="text-[var(--accent)]">▸</span> github buat lihat kode aslinya</li>
+          </ul>
+          <p className="font-mono2 text-[11.5px] text-white/40 mt-auto pt-6 break-words">
             © {new Date().getFullYear()} farhan · dibuat di bogor, diutak-atik terus
           </p>
         </Tile>
         <Tile title="status.txt" sizeKey="status" delay={0.08}>
-          <p className="font-mono2 text-[12px] md:text-[13px] leading-[2] text-white/80 break-words">
-            <span className="text-[#2fd67a]">●</span> lagi cari kerja<br />
+          <p className="font-mono2 text-[12px] md:text-[13px] leading-[2.05] text-white/80 break-words">
+            <span className="text-[#2fd67a]">●</span> lagi cari kerja / project<br />
             <span className="text-[var(--accent)] font-semibold">basis</span> Bogor, Indonesia<br />
-            <span className="text-[var(--accent)] font-semibold">balas</span> whatsapp paling cepat<br />
-            <span className="text-[var(--accent)] font-semibold">project</span> 4 aplikasi live
+            <span className="text-[var(--accent)] font-semibold">kerja</span> remote bisa, on-site sekitar bogor oke<br />
+            <span className="text-[var(--accent)] font-semibold">balas</span> whatsapp paling cepat, biasanya hari yang sama<br />
+            <span className="text-[var(--accent)] font-semibold">project</span> 4 aplikasi live, semua bisa dibuka<br />
+            <span className="text-[var(--accent)] font-semibold">bisa bikin</span> website, landing page, aplikasi web kecil, game browser<br />
+            <span className="text-[var(--accent)] font-semibold">pengalaman</span> waiter, housekeeping, servis hp, konveksi<br />
+            <span className="text-[var(--accent)] font-semibold">bahasa</span> indonesia · inggris dasar<br />
+            <span className="text-[var(--accent)] font-semibold">cv</span> siap kirim, ada tombol download di sebelah
           </p>
-          <div className="flex flex-wrap gap-2 mt-4">
+          <p className="text-[12.5px] text-white/55 leading-[1.7] mt-4">
+            Kalau ada lowongan atau project yang cocok, kabarin aja dulu. Ngobrol santai,
+            lihat-lihat portofolio ini, baru putuskan. Nggak usah sungkan.
+          </p>
+          <div className="flex flex-wrap gap-2 mt-auto pt-4">
             <a className={`${btn} bg-white text-black`} href="https://wa.me/62895803227792" target="_blank" rel="noopener">whatsapp ↗</a>
             <a className={`${btn} bg-white/[0.08] border border-white/15`} href="https://github.com/hangxn" target="_blank" rel="noopener">github ↗</a>
           </div>
@@ -1446,7 +1587,10 @@ export default function App() {
             <li className="text-white/50 pl-4">2017—2019</li>
             <li><span className="text-[var(--accent)]">▸</span> belajar web: otodidak, malam hari sepulang kerja</li>
             <li><span className="text-[var(--accent)]">▸</span> bahasa: indonesia · inggris dasar</li>
+            <li><span className="text-[var(--accent)]">▸</span> sertifikat: K3 · Microsoft Office</li>
+            <li><span className="text-[var(--accent)]">▸</span> sekarang: react · tailwind · game web</li>
           </ul>
+          <p className="font-mono2 text-[11.5px] text-white/40 mt-auto pt-4">ijazah + sertifikat asli siap dikirim buat lamaran.</p>
         </Tile>
         <Tile title="~/link.txt" sizeKey="link" delay={0.22}>
           <div className="grid gap-2.5 font-mono2 text-[13px]">
@@ -1455,12 +1599,15 @@ export default function App() {
                 className="rounded-[4px] border border-white/12 bg-white/[0.05] px-4 py-3 font-semibold hover:bg-white/[0.12] transition-colors">{label}</a>
             ))}
           </div>
+          <p className="font-mono2 text-[11.5px] text-white/40 mt-auto pt-4">semua link resmi saya, bukan akun orang lain.</p>
         </Tile>
         <Tile title="faq.txt" sizeKey="faq" delay={0.26}>
           <div className="space-y-4 text-[13.5px] md:text-[14.5px] leading-[1.65]">
             <p><strong className="font-mono2">bisa kerja remote?</strong><br /><span className="text-white/65">Bisa, basis saya di Bogor. On-site sekitar Bogor juga oke.</span></p>
             <p><strong className="font-mono2">project apa yang bisa dibikin?</strong><br /><span className="text-white/65">Website, landing page, aplikasi web kecil, game browser. Empat contohnya ada di workspace 2.</span></p>
             <p><strong className="font-mono2">balas chat berapa lama?</strong><br /><span className="text-white/65">WhatsApp paling cepat, biasanya hari yang sama.</span></p>
+            <p><strong className="font-mono2">cv-nya mana?</strong><br /><span className="text-white/65">Ada tombol download-cv.pdf di tile sebelah, tinggal klik.</span></p>
+            <p><strong className="font-mono2">portofolio ini dibikin pakai apa?</strong><br /><span className="text-white/65">React + Tailwind, tampilannya meniru desktop Arch Linux + Hyprland. Semua tile bisa digeser-geser, coba aja.</span></p>
           </div>
         </Tile>
         </div>
