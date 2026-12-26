@@ -130,3 +130,19 @@ html, body { touch-action: pan-x pan-y pinch-zoom; }
   .tile-grid-2 { grid-template-columns: minmax(0,1fr); }
   .tile-item h3 { font-size: clamp(17px, 5vw, 20px) !important; }
 }
+
+/* v44: desktop/landscape rapi — masonry padat, tile setinggi isinya, tanpa void.
+   Mobile (<768px) tidak disentuh sama sekali. */
+@media (min-width: 768px) {
+  .ws-page { padding: 16px 20px 76px; }
+  .tile-masonry { display: block; column-count: 2; column-gap: 8px; }
+  .tile-masonry > section.tile-item {
+    height: auto !important; align-self: auto;
+    break-inside: avoid; margin: 0 0 8px; width: 100%;
+  }
+  .tile-masonry > section.tile-wide { column-span: all; }
+  /* project tetap grid sejajar, tapi tile tidak dipaksa sama tinggi */
+  .tile-masonry.tile-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; align-items: start; }
+  .tile-masonry.tile-grid-2 > section.tile-item { margin: 0; }
+  .tile-body { padding: 20px; }
+}

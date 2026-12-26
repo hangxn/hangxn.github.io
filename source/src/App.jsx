@@ -58,27 +58,6 @@ const JOBS = [
     desc: 'Servis HP: ganti layar, baterai, urusan software. Dari sini saya mulai kenal dunia teknis.' },
 ];
 const SKILLS = ['javascript', 'react', 'tailwind', 'figma', 'canva', 'servis hp', 'ms office', 'mimpin tim'];
-const ARCH_LOGO = [
-  '                   -`',
-  '                  .o+`',
-  '                 `ooo/',
-  '                `+oooo:',
-  '               `+oooooo:',
-  '               -+oooooo+:',
-  '             `/:-:++oooo+:',
-  '            `/++++/+++++++:',
-  '           `/++++++++++++++:',
-  '          `/+++ooooooooooooo/`',
-  '         ./ooosssso++osssssso+`',
-  '        .oossssso-````/ossssss+`',
-  '       -osssssso.      :ssssssso.',
-  '      :osssssss/        osssso+++.',
-  '     /ossssssss/        +ssssooo/-',
-  '   `/ossssso+/:-        -:/+osssso+-',
-  '  `+sso+:-`                 `.-/+oso:',
-  ' `++:.                           `-/+/',
-  ' .`                                 `/',
-].join('\n');
 
 const TILE_SPAN = { S: 'tile-item', M: 'tile-item', L: 'tile-item tile-wide' };
 function Tile({ title, children, className = '', delay = 0, id, active = false, style, onSwap, dragGroup, dragKey, onDrop, sizeKey, defaultSize = 'M' }) {
@@ -166,7 +145,7 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
         <span className={`font-mono2 text-[11.5px] md:text-[12.5px] truncate min-w-0 ${focused ? 'text-white font-semibold' : 'text-white/70'}`}>{title}</span>
         <span className="ml-auto flex items-center gap-1.5 shrink-0">
           {onSwap && <button type="button" onClick={onSwap} aria-label={`Pindah posisi ${title}`} title="tukar posisi tile"
-            className="font-mono2 text-[12px] text-white/45 hover:text-white bg-white/[0.06] hover:bg-white/[0.14] rounded-md px-1.5 md:px-2 py-[2px] transition-colors">⇅<span className="hidden md:inline"> pindah</span></button>}
+            className="font-mono2 text-[12px] text-white/45 hover:text-white bg-white/[0.06] hover:bg-white/[0.14] rounded-md px-1.5 md:px-2 py-[2px] transition-colors">⇅<span className="hidden lg:inline"> pindah</span></button>}
           <button type="button" onClick={cycleSize} aria-label={`Ukuran jendela ${title}: ${size}, klik ganti S M L`} title="ukuran jendela: S kecil · M sedang · L lebar"
             className="font-mono2 text-[11px] font-bold text-white/55 hover:text-white bg-white/[0.06] hover:bg-white/[0.14] rounded-md px-1.5 py-[2px] transition-colors">⤢{size}</button>
           <button type="button" aria-label={`Minimize ${title}`} title="minimize"
@@ -175,7 +154,7 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
           <button type="button" aria-label={`Maximize ${title}`} title={win === 'max' ? 'kembalikan' : 'fullscreen window'}
             onClick={() => setWin(win === 'max' ? 'normal' : 'max')}
             className="w-6 h-6 rounded-md bg-white/[0.06] hover:bg-white/[0.16] text-white/70 text-[11px] leading-none transition-colors">{win === 'max' ? '❐' : '☐'}</button>
-          <span className="font-mono2 text-[11px] text-white/30 hidden sm:inline">hyprland</span>
+          <span className="font-mono2 text-[11px] text-white/30 hidden lg:inline">hyprland</span>
         </span>
       </div>
       {win !== 'min' && <div className={`tile-body ${size === 'S' ? 'p-3' : 'p-4 md:p-6'}`}>{children}</div>}
@@ -212,11 +191,11 @@ function CavaClock() {
   }, []);
   return (
     <div className="flex flex-col items-start gap-3">
-      <div className="flex items-end gap-[3px] h-[118px] md:h-[150px] w-full overflow-hidden" aria-hidden="true">
+      <div className="flex items-end gap-[3px] h-[118px] md:h-[104px] w-full overflow-hidden" aria-hidden="true">
         {bars.map((h, i) => <span key={i} className="flex-1 min-w-[3px] rounded-t-[2px] transition-all duration-150" style={{ height: `${Math.min(100, h)}%`, background: 'var(--accent)', opacity: 0.35 + (h / 140) }} />)}
       </div>
       <div>
-        <p className="font-mono2 font-extrabold text-[24px] md:text-[30px] md:text-[52px] leading-none tabular-nums">{now}</p>
+        <p className="font-mono2 font-extrabold text-[24px] md:text-[40px] leading-none tabular-nums">{now}</p>
         <p className="font-mono2 text-[12px] text-white/45 mt-1">bogor · wib · cava — chiptune-loop.mp3 · mpd</p>
       </div>
     </div>
@@ -315,7 +294,7 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
 
   return (
     <div onClick={() => inputRef.current?.focus()} className="cursor-text flex flex-col flex-1 min-h-0">
-      <div ref={boxRef} className="font-mono2 text-[12.5px] md:text-[13.5px] leading-[1.85] flex-1 min-h-[86px] overflow-y-auto pr-1 [scrollbar-width:thin]">
+      <div ref={boxRef} className="font-mono2 text-[12.5px] md:text-[13.5px] leading-[1.85] flex-1 md:flex-none min-h-[86px] md:min-h-[64px] md:max-h-[220px] overflow-y-auto pr-1 [scrollbar-width:thin]">
         {lines.map((l, i) => (
           <p key={i} className={l.t === 'gap' ? 'h-3' : 'whitespace-pre-wrap break-words'}>
             {l.t === 'in'
@@ -336,19 +315,13 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
             className="flex-1 min-w-0 bg-transparent outline-none text-white placeholder:text-white/30 caret-white" />
         </form>
       </div>
-      <div className="hidden md:flex gap-5 mt-4 border-t border-white/[0.08] pt-4 font-mono2">
-        <pre aria-hidden="true" className="text-[9px] leading-[1.25] text-[var(--accent)] opacity-80 shrink-0">{ARCH_LOGO}</pre>
-        <div className="text-[12px] leading-[2] text-white/65">
-          <p><span className="text-[var(--accent)] font-semibold">sesi</span> hyprland · workspace 1</p>
-          <p><span className="text-[var(--accent)] font-semibold">tema</span> {theme}</p>
-          <p><span className="text-[var(--accent)] font-semibold">project</span> gebukara · lintara · indxgams · trendara</p>
-          <p><span className="text-[var(--accent)] font-semibold">status</span> lagi cari kerja / project</p>
-          <p className="text-white/40">ketik perintah di atas, atau klik yang di bawah.</p>
-        </div>
+      <div className="hidden md:block mt-4 border-t border-white/[0.08] pt-3 font-mono2 text-[12px] leading-[1.9] text-white/60">
+        <p><span className="text-[var(--accent)] font-semibold">sesi</span> hyprland · workspace 1 · tema {theme} · <span className="text-[var(--accent)] font-semibold">status</span> lagi cari kerja / project</p>
+        <p className="text-white/40">ketik perintah di atas, atau klik yang di bawah.</p>
       </div>
       <div className="mt-3 border-t border-white/[0.08] pt-3">
         <p className="font-mono2 text-[10.5px] tracking-[2px] text-white/40 mb-2">PERINTAH CEPAT — KLIK AJA</p>
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-1.5">
           {[['help', 'semua perintah'], ['neofetch', 'info sistem'], ['projects', '4 project live'], ['cat pengalaman.log', 'riwayat kerja'], ['theme list', 'ganti tema'], ['contact', 'email + whatsapp'], ['whoami', 'siapa saya'], ['ls', 'isi folder rumah'], ['open gebukara', 'main game saya'], ['clear', 'bersihkan layar']].map(([c, d]) => (
             <button key={c} type="button" onClick={() => run(c)}
               className="text-left font-mono2 bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 rounded-md px-2.5 py-2 transition-colors min-w-0">
@@ -480,7 +453,7 @@ function Snake() {
           const m = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
           if (m[e.key]) { e.preventDefault(); turn(m[e.key]); if (!playing) setPlaying(true); }
         }}
-        className="mt-4 grid gap-[2px] outline-none focus:ring-2 rounded-lg p-1 w-full max-w-[250px] mx-auto" style={{ gridTemplateColumns: `repeat(${N},1fr)`, '--tw-ring-color': 'var(--accent)' }}>
+        className="mt-4 grid gap-[2px] outline-none focus:ring-2 rounded-lg p-1 w-full max-w-[250px] md:max-w-[228px] mx-auto" style={{ gridTemplateColumns: `repeat(${N},1fr)`, '--tw-ring-color': 'var(--accent)' }}>
         {Array.from({ length: N * N }, (_, i) => {
           const x = i % N, y = Math.floor(i / N);
           const isHead = snake[0][0] === x && snake[0][1] === y;
@@ -798,7 +771,7 @@ function Pipes() {
   }, [seed]);
   return (
     <div className="flex flex-col flex-1 min-h-0">
-      <canvas ref={ref} aria-hidden="true" className="w-full flex-1 min-h-[190px] md:min-h-[220px] rounded-[8px] border border-white/10 block" />
+      <canvas ref={ref} aria-hidden="true" className="w-full flex-1 min-h-[190px] md:min-h-[168px] rounded-[8px] border border-white/10 block" />
       <div className="flex items-center gap-3 mt-3 font-mono2 text-[12px] text-white/50">
         <span>pipes.sh — screensaver legendaris</span>
         <button type="button" onClick={() => setSeed((v) => v + 1)} className="ml-auto rounded-md px-3 py-1.5 bg-white/[0.08] border border-white/15 text-white/80 hover:-translate-y-[1px]">↻ ulang</button>
@@ -910,7 +883,7 @@ function AlbumFoto() {
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onTouchStart={() => setPaused(true)} onTouchEnd={() => setPaused(false)}
       onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
-      <div className="relative overflow-hidden rounded-[6px] border border-white/12 h-[260px] md:h-[300px] bg-black/40 isolate">
+      <div className="relative overflow-hidden rounded-[6px] border border-white/12 h-[260px] md:h-[248px] bg-black/40 isolate">
         {photos.map(([src, cap], n) => (
           <img key={cap} src={src} alt={cap} loading={n === 0 ? 'eager' : 'lazy'}
             className="absolute inset-0 h-full w-full object-cover grayscale transition-opacity duration-700"
@@ -1342,14 +1315,14 @@ export default function App() {
           <div className="tile-masonry tile-grid-2 mt-7">
             {PROJECTS.map((p, i) => (
               <Tile key={p.name} title={`~/projects/${p.name}`} delay={i * 0.07} style={{ order: orders.project.indexOf(p.name) }} onSwap={() => swapIn('project', p.name)} dragGroup="project" dragKey={p.name} onDrop={dropSwap}>
-                <div className="relative h-[150px] md:h-[170px] -mx-4 md:-mx-6 -mt-4 md:-mt-6 mb-4 overflow-hidden">
+                <div className="relative h-[150px] md:h-[138px] -mx-4 md:-mx-6 -mt-4 md:-mt-6 mb-4 overflow-hidden">
                   <motion.img src={p.img} alt="" loading="lazy" whileHover={{ scale: 1.07 }}
                     transition={{ duration: 0.35, ease: EASE }} className="h-full w-full object-cover" />
                   <span className="absolute top-3.5 left-3.5 font-mono2 text-[11.5px] font-bold rounded-md px-2.5 py-1 text-black" style={{ background: p.color }}>
                     {p.kind}
                   </span>
                 </div>
-                <h3 className="font-mono2 font-extrabold text-[18px] md:text-[28px] leading-none break-words">./{p.name}</h3>
+                <h3 className="font-mono2 font-extrabold text-[18px] md:text-[24px] leading-none break-words">./{p.name}</h3>
                 <p className="mt-2.5 leading-[1.6] text-white/72 text-[12.5px] md:text-[15px]">{p.desc}</p>
                 <p className="font-mono2 text-[11px] text-white/50 mt-3"><span className="text-[#2fd67a]">●</span> live · bisa langsung dibuka · gratis</p>
                 <ul className="flex flex-wrap gap-1.5 mt-2.5">
@@ -1389,7 +1362,7 @@ export default function App() {
         {/* KERJA + SKILL */}
         <div className="tile-masonry mt-3">
           <Tile id="kerja" title="cat pengalaman.log" style={{ order: orders.kerja.indexOf('pengalaman') }} onSwap={() => swapIn('kerja', 'pengalaman')} dragGroup="kerja" dragKey="pengalaman" onDrop={dropSwap}>
-            <div className="space-y-7">
+            <div className="space-y-7 md:space-y-5">
               {JOBS.map((j, i) => (
                 <motion.article key={j.title}
                   initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
