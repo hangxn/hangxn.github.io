@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useInView, animate, useScroll, useSpring, useTransform, useDragControls } from 'framer-motion';
 import farhanImg from './farhan-pixel.webp?inline';
-import album1 from './album-1.webp?inline';
-import album2 from './album-2.webp?inline';
-import album3 from './album-3.webp?inline';
 import { newGame, legalMoves, makeMove, gameStatus, moveNotation, bestMove, sqName } from './chess.js';
 
 const EASE = [0.22, 0.61, 0.21, 1];
@@ -1111,11 +1108,10 @@ function CalClock() {
 }
 
 function AlbumFoto() {
-  const photos = [
-    [album1, 'bareng tim — foto 1'],
-    [album2, 'bareng tim — foto 2'],
-    [album3, 'bareng tim — foto 3'],
-  ];
+  const caps = ['bareng tim — foto 1', 'bareng tim — foto 2', 'bareng tim — foto 3'];
+  const [srcs, setSrcs] = useState([]);
+  const photos = caps.map((cap, n) => [srcs[n] || '', cap]);
+  useEffect(() => { let on = true; import('./album-data.js').then((m) => { if (on) setSrcs(m.ALBUM_DATA); }).catch(() => {}); return () => { on = false; }; }, []);
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
@@ -1130,11 +1126,11 @@ function AlbumFoto() {
       onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
       <div className="relative overflow-hidden rounded-[6px] border border-white/12 h-[260px] md:h-auto md:flex-1 md:min-h-[248px] bg-black/40 isolate">
         {photos.map(([src, cap], n) => (
-          <img key={cap} src={src} alt={cap} loading={n === 0 ? 'eager' : 'lazy'}
+          src ? <img key={cap} src={src} alt={cap} loading={n === 0 ? 'eager' : 'lazy'} decoding="async" 
             className="absolute inset-0 h-full w-full object-cover grayscale transition-opacity duration-700"
-            style={{ opacity: n === i ? 1 : 0 }} />
+            style={{ opacity: n === i ? 1 : 0 }} /> : null
         ))}
-        <span aria-hidden="true" className="absolute inset-0 pointer-events-none" style={{ background: 'var(--accent)', mixBlendMode: 'color', opacity: 0.22 }} />
+        <span aria-hidden="true" className="absolute inset-0 pointer-events-none" style={{ background: 'var(--accent)', mixBlendMode: 'color', opacity: 0.12 }} />
         {!paused && <span key={i} aria-hidden="true" className="album-progress absolute left-0 bottom-0 h-[3px]" style={{ background: 'var(--accent)' }} />}
       </div>
       <div className="flex items-center gap-2 mt-3">
@@ -1159,7 +1155,7 @@ export default function App() {
   const [clock, setClock] = useState('--:--');
   const [ws, setWs] = useState(1);
   const [theme, setThemeState] = useState(() => {
-    try { const q = new URLSearchParams(location.search).get('theme'); if (THEMES[q]) return q; const t = localStorage.getItem('hangxn-theme'); return THEMES[t] ? t : 'rice'; } catch { return 'rice'; }
+    try { const q = new URLSearchParams(location.search).get('theme'); if (THEMES[q]) return q; const t = localStorage.getItem('hangxn-theme-v50'); return THEMES[t] ? t : 'rice'; } catch { return 'rice'; }
   });
   const [customAccent, setCustomAccent] = useState(null);
   const setTheme = (t) => {
@@ -1169,7 +1165,7 @@ export default function App() {
     root.classList.add('theme-switching');
     setThemeState(t);
     setCustomAccent(null);
-    try { localStorage.setItem('hangxn-theme', t); } catch { /* abaikan */ }
+    try { localStorage.setItem('hangxn-theme-v50', t); } catch { /* abaikan */ }
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')));
   };
   // v49: preload font SEMUA tema pas idle, biar ganti tema pertama kali
@@ -1480,7 +1476,6 @@ export default function App() {
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
         {/* THEME PICKER (mobile) */}
         <div className="md:hidden flex items-center gap-2 mb-3 px-1 font-mono2 text-[12px] text-white/60">
-          <span>tema:</span>
           <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
             {THEME_KEYS.map((k) => (
               <button key={k} type="button" onClick={() => setTheme(k)}
@@ -2000,7 +1995,6 @@ export default function App() {
           <>
             <motion.button type="button" aria-label="Tutup panel notifikasi" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="fixed inset-0 z-[205] bg-black/20 cursor-pointer" onClick={() => setNotif(false)}>
-              <span className="absolute left-2 top-1/2 -translate-y-1/2 font-mono2 text-[11px] text-white/85 bg-black/55 border border-white/25 rounded-full px-2 py-3" style={{ writingMode: 'vertical-rl' }}>← ketuk buat kembali</span>
             </motion.button>
             <motion.aside initial={{ x: 340 }} animate={{ x: 0 }} exit={{ x: 340 }}
               transition={{ type: 'spring', stiffness: 300, damping: 32 }}
