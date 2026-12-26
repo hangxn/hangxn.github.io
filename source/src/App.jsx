@@ -11,12 +11,13 @@ const THEMES = {
   nord:    { label: 'nord',       accent: '#88c0d0', accent2: '#81a1c1', panel: '#2e3440', tint: 'rgba(46,52,64,.80)', gray: 0.3, blob1: 'rgba(136,192,208,.26)', blob2: 'rgba(129,161,193,.26)' },
   tokyo:   { label: 'tokyo-night', accent: '#7aa2f7', accent2: '#bb9af7', panel: '#1a1b26', tint: 'rgba(26,27,38,.78)', gray: 0.2, blob1: 'rgba(122,162,247,.28)', blob2: 'rgba(187,154,247,.28)' },
   dracula: { label: 'dracula',    accent: '#bd93f9', accent2: '#ff79c6', panel: '#282a36', tint: 'rgba(40,42,54,.80)', gray: 0.25, blob1: 'rgba(189,147,249,.28)', blob2: 'rgba(255,121,198,.24)' },
-  glass:   { label: 'glass',      accent: '#ffffff', accent2: '#c9d4ff', panel: 'rgba(16,18,26,.42)', tint: 'rgba(8,10,18,.30)', gray: 0, blob1: 'rgba(140,170,255,.34)', blob2: 'rgba(255,160,220,.26)', blur: '10px' },
+  glass:   { label: 'glass',      accent: '#ffffff', accent2: '#c9d4ff', panel: 'rgba(14,16,24,.34)', tint: 'rgba(8,10,18,.30)', gray: 0, blob1: 'rgba(140,170,255,.34)', blob2: 'rgba(255,160,220,.26)', blur: '14px' },
   matrix:  { label: 'matrix',     accent: '#00ff41', accent2: '#008f11', panel: '#031207', tint: 'rgba(0,10,2,.85)', gray: 0.9, blob1: 'rgba(0,255,65,.16)', blob2: 'rgba(0,143,17,.16)' },
 };
 const THEME_KEYS = Object.keys(THEMES);
 const WALLPAPERS = [
   ['forest', '/assets/wall-forest.webp'],
+  ['hills', '/assets/wall-hills.webp'],
   ['moon', '/assets/wall-moon.webp'],
   ['particle', '/assets/aurora-particle-lite.webp'],
   ['plain', '/assets/aurora-plain-lite.webp'],
@@ -92,7 +93,7 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
       initial={{ opacity: 0, y: 36, scale: 0.98 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} whileHover={{ y: -3 }}
       viewport={{ once: true, margin: '-4% 0px' }}
       transition={{ type: 'spring', stiffness: 82, damping: 18, mass: 0.9, delay }}
-      className={`${win === 'max' ? 'fixed inset-x-2 bottom-2 top-14 md:inset-x-4 md:bottom-4 z-[180] overflow-y-auto' : 'relative overflow-hidden'} rounded-[14px] bg-[var(--panel)]/95 backdrop-blur-[var(--blur)] border border-white/10 scroll-mt-20 ${active || win === 'max' ? 'hypr-border' : ''} ${className}`}>
+      className={`${win === 'max' ? 'fixed inset-x-2 bottom-2 top-14 md:inset-x-4 md:bottom-4 z-[180] overflow-y-auto' : 'relative overflow-hidden'} rounded-[8px] bg-[var(--panel)]/95 backdrop-blur-[var(--blur)] border border-white/10 scroll-mt-20 ${active || win === 'max' ? 'hypr-border' : ''} ${className}`}>
       <div data-nodrag={onDrop ? true : undefined} className={`flex items-center gap-2 px-4 py-2.5 bg-white/[0.04] border-b border-white/[0.07] ${onDrop ? 'cursor-grab active:cursor-grabbing touch-none select-none' : ''}`}
         onPointerDown={(e) => { if (onDrop) { e.stopPropagation(); if (!e.target.closest('button')) controls.start(e); } }}>
         <span className="w-2.5 h-2.5 rounded-full" style={{ background: active ? ARCH : '#3a4152' }} />
@@ -124,6 +125,29 @@ function Counter({ to, suffix = '' }) {
     return () => c.stop();
   }, [inView, to]);
   return <span ref={ref}>{val}{suffix}</span>;
+}
+
+function CavaClock() {
+  const [bars, setBars] = useState(() => Array.from({ length: 28 }, () => 20));
+  const [now, setNow] = useState('--:--');
+  useEffect(() => {
+    const t = setInterval(() => {
+      setBars(Array.from({ length: 28 }, (_, i) => 12 + Math.abs(Math.sin(Date.now() / 380 + i * 0.55)) * 78 * (0.5 + Math.random() * 0.6)));
+      setNow(new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).replace('.', ':'));
+    }, 140);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="flex flex-wrap items-end gap-6">
+      <div className="flex items-end gap-[3px] h-[72px]" aria-hidden="true">
+        {bars.map((h, i) => <span key={i} className="w-[7px] rounded-sm transition-all duration-150" style={{ height: `${Math.min(100, h)}%`, background: 'var(--accent)', opacity: 0.35 + (h / 140) }} />)}
+      </div>
+      <div>
+        <p className="font-mono2 font-extrabold text-[56px] leading-none tabular-nums">{now}</p>
+        <p className="font-mono2 text-[12px] text-white/45 mt-1">bogor · wib · cava</p>
+      </div>
+    </div>
+  );
 }
 
 function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openApp, setLocked, setLayout }) {
@@ -224,7 +248,7 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
           </p>
         ))}
         <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); run(input); setInput(''); }}>
-          <span className="shrink-0"><span className="text-[var(--accent)] font-semibold">hangxn@arch</span><span className="text-white/50"> ~ </span><span className="text-[#7ef0b2]">❯</span></span>
+          <span className="shrink-0 flex items-center gap-1.5 bg-white/[0.08] rounded-full px-2.5 py-[3px] text-[12px]"><span className="text-[var(--accent)] font-semibold">hangxn</span><span className="text-white/40">~</span><span className="text-white/50">◷ {new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })}</span></span><span className="text-[#7ef0b2] shrink-0">❯</span>
           <input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'ArrowUp') { e.preventDefault(); const n = Math.min(hIdx + 1, hist.length - 1); if (hist[n]) { setHIdx(n); setInput(hist[n]); } }
@@ -564,6 +588,7 @@ export default function App() {
   };
   const th = THEMES[theme];
   const [overview, setOverview] = useState(false);
+  const [notif, setNotif] = useState(false);
   const [palette, setPalette] = useState(false);
   const [matrix, setMatrix] = useState(false);
   const [wall, setWall] = useState(0);
@@ -754,6 +779,11 @@ export default function App() {
           <button type="button" onClick={cycleTheme} aria-label={`Tema ${th.label}, klik ganti tema`} title={`tema: ${th.label}`}
             className="w-3.5 h-3.5 rounded-full border border-white/30 hover:scale-125 transition-transform"
             style={{ background: th.accent }} />
+          <span className="hidden lg:flex items-center gap-3 text-white/45 tabular-nums">
+            <span title="volume">♪ 35%</span><span title="baterai">▰ 94%</span><span title="wifi">⌁</span><span title="cpu">cpu 12%</span><span title="ram">ram 3.1G</span>
+          </span>
+          <button type="button" onClick={() => setNotif(true)} aria-label="Notifikasi" title="notifikasi"
+            className="text-white/60 hover:text-white transition-colors text-[15px] leading-none">◔</button>
           <span className="text-white/80 font-medium tabular-nums">{clock}</span>
         </span>
       </header>
@@ -1019,6 +1049,9 @@ export default function App() {
               </p>
           </Tile>
         </div>
+        <Tile title="~/fun/cava" delay={0.1} className="mt-3">
+          <CavaClock />
+        </Tile>
 
           </div>
         </section>
@@ -1148,6 +1181,45 @@ export default function App() {
         ))}
       </nav>
 
+      {/* NOTIFICATION PANEL */}
+      <AnimatePresence>
+        {notif && (
+          <>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[205] bg-black/40" onClick={() => setNotif(false)} />
+            <motion.aside initial={{ x: 340 }} animate={{ x: 0 }} exit={{ x: 340 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 32 }}
+              className="fixed top-11 right-0 bottom-0 z-[206] w-[320px] max-w-[86vw] bg-black/95 border-l border-white/12 p-5 font-mono2 overflow-y-auto">
+              <div className="flex items-center justify-between">
+                <p className="text-[14px] font-semibold">Notifications</p>
+                <button type="button" onClick={() => setNotif(false)} className="text-[12px] border border-white/20 rounded px-2 py-1 text-white/60 hover:text-white">Clear All</button>
+              </div>
+              <div className="flex items-center justify-between mt-5 text-[13px] text-white/70">
+                <span>Do Not Disturb</span>
+                <span className="w-9 h-5 rounded-full bg-white/[0.12] relative"><span className="absolute right-[3px] top-[3px] w-3.5 h-3.5 rounded-full bg-white" /></span>
+              </div>
+              <div className="mt-6 rounded-[8px] border border-white/12 bg-white/[0.04] p-4">
+                <p className="text-[13px] font-semibold">chiptune — hangxn</p>
+                <p className="text-[12px] text-white/45 mt-0.5">now playing</p>
+                <div className="flex items-center justify-center gap-6 mt-4 text-[18px]">
+                  <button type="button" aria-label="Sebelumnya" className="text-white/60 hover:text-white">⏮</button>
+                  <button type="button" aria-label="Putar musik" onClick={() => { openApp('music'); setNotif(false); }} className="w-10 h-10 rounded-full bg-white text-black grid place-items-center text-[15px]">▶</button>
+                  <button type="button" aria-label="Berikutnya" className="text-white/60 hover:text-white">⏭</button>
+                </div>
+              </div>
+              <div className="mt-4 rounded-[8px] border border-white/12 bg-white/[0.04] p-4 flex justify-between gap-3">
+                <p className="text-[13px]">Screenshot copied</p>
+                <p className="text-[11px] text-white/40 shrink-0">baru aja</p>
+              </div>
+              <div className="mt-3 rounded-[8px] border border-white/12 bg-white/[0.04] p-4 flex justify-between gap-3">
+                <p className="text-[13px]">btw i use arch linux</p>
+                <p className="text-[11px] text-white/40 shrink-0">selalu</p>
+              </div>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+
       {/* WORKSPACE OVERVIEW */}
       <AnimatePresence>
         {overview && (
@@ -1180,7 +1252,7 @@ export default function App() {
             <motion.div initial={{ opacity: 0, y: -18, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -18, scale: 0.97 }}
               transition={{ type: 'spring', stiffness: 320, damping: 26 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[520px] rounded-[14px] bg-[var(--panel)]/95 backdrop-blur-[var(--blur)] border border-white/15 shadow-[0_40px_100px_rgba(0,0,0,.7)] overflow-hidden font-mono2">
+              className="w-full max-w-[520px] rounded-[8px] bg-[var(--panel)]/95 backdrop-blur-[var(--blur)] border border-white/15 shadow-[0_40px_100px_rgba(0,0,0,.7)] overflow-hidden font-mono2">
               <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)}
                 placeholder="wofi — cari project, bagian, tema…"
                 aria-label="Cari project, bagian, atau tema"
