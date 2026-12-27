@@ -1,7 +1,7 @@
 {
   "name": "hangxn-portfolio",
   "private": true,
-  "version": "51.0.0",
+  "version": "50.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

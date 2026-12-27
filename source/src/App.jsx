@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence, useInView, animate, useScroll, useSpring, useTransform, useDragControls } from 'framer-motion';
+import { motion, AnimatePresence, MotionConfig, useInView, animate, useScroll, useSpring, useTransform, useDragControls } from 'framer-motion';
 import farhanImg from './farhan-pixel.webp?inline';
 import { newGame, legalMoves, makeMove, gameStatus, moveNotation, bestMove, sqName } from './chess.js';
 
@@ -17,6 +17,53 @@ const THEMES = {
   matrix:  { label: 'matrix', bg: '#010803', font: "'VT323',monospace",     accent: '#00ff41', accent2: '#008f11', panel: '#031207', tint: 'rgba(0,10,2,.85)', gray: 0.9, blob1: 'rgba(0,255,65,.16)', blob2: 'rgba(0,143,17,.16)' },
 };
 const THEME_KEYS = Object.keys(THEMES);
+
+// v50.3: hover cuma buat pointer presisi (mouse/trackpad), sentuh tidak nempel.
+const CAN_HOVER = typeof window !== 'undefined' && matchMedia('(hover: hover) and (pointer: fine)').matches;
+// v50.3: tandai komponen lagi di luar layar (workspace lain / bawah fold).
+// Interval-nya skip tick selama offscreen atau tab hidden, state tetap utuh,
+// jadi pas balik ke workspace-nya langsung lanjut mulus tanpa reset.
+function useOffscreenRef(margin = '80px') {
+  const ref = useRef(null);
+  const off = useRef(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(([e]) => { off.current = !e.isIntersecting; }, { rootMargin: margin });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [margin]);
+  return [ref, off];
+}
+const pausedNow = (off) => off.current || document.hidden;
+// v50.3: dialog beneran — fokus masuk pas buka, Tab muter di dalam,
+// fokus balik ke tombol pemicu pas tutup. Esc tetap ditangani handler global.
+function useDialogTrap(open, prevRef) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const prev = prevRef?.current || document.activeElement;
+    const el = ref.current;
+    const focusables = () => [...(el?.querySelectorAll('button:not([disabled]), input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])') || [])]
+      .filter((n) => n.offsetParent !== null || n === document.activeElement);
+    const first = focusables()[0];
+    if (first && !el.contains(document.activeElement)) first.focus({ preventScroll: true });
+    const onKey = (e) => {
+      if (e.key !== 'Tab') return;
+      const list = focusables();
+      if (!list.length) return;
+      const i = list.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); list[list.length - 1].focus({ preventScroll: true }); }
+      else if (!e.shiftKey && i === list.length - 1) { e.preventDefault(); list[0].focus({ preventScroll: true }); }
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('keydown', onKey, true);
+      if (prev && prev !== document.body && document.contains(prev)) prev.focus({ preventScroll: true });
+    };
+  }, [open]);
+  return ref;
+}
 
 const PROJECTS = [
   { name: 'gebukara', kind: 'game-web', color: '#f2f2f2', img: '/assets/proj-gebukara-bw.webp',
@@ -169,25 +216,27 @@ function Counter({ to, suffix = '' }) {
 }
 
 function CavaClock() {
+  const [rootRef, off] = useOffscreenRef();
   const st = usePlayer();
   const [bars, setBars] = useState(() => Array.from({ length: 40 }, () => 6));
   const [now, setNow] = useState('--:--');
   useEffect(() => {
     const tick = () => setNow(new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).replace('.', ':'));
-    tick(); const t = setInterval(tick, 10000);
+    tick(); const t = setInterval(() => { if (!pausedNow(off)) tick(); }, 10000);
     return () => clearInterval(t);
   }, []);
   useEffect(() => {
     if (!st.playing) { setBars(Array.from({ length: 40 }, () => 6)); return; }
     const t = setInterval(() => {
+      if (pausedNow(off)) return;
       setBars(Array.from({ length: 40 }, (_, i) => 12 + Math.abs(Math.sin(Date.now() / 380 + i * 0.55)) * 78 * (0.5 + Math.random() * 0.6)));
     }, 140);
     return () => clearInterval(t);
   }, [st.playing]);
   return (
-    <div className="flex flex-col items-start gap-3 md:flex-1 md:min-h-0 md:w-full">
+    <div ref={rootRef} className="flex flex-col items-start gap-3 md:flex-1 md:min-h-0 md:w-full">
       <div className="cava-bars flex items-end gap-[3px] h-[118px] md:h-auto md:flex-1 md:min-h-[150px] w-full overflow-hidden" aria-hidden="true">
-        {bars.map((h, i) => <span key={i} className="flex-1 min-w-[3px] rounded-t-[2px] transition-all duration-150" style={{ height: `${Math.min(100, h)}%`, background: 'var(--accent)', opacity: 0.35 + (h / 140) }} />)}
+        {bars.map((h, i) => <span key={i} className="flex-1 min-w-[3px] h-full origin-bottom rounded-t-[2px] transition-transform duration-150" style={{ transform: `scaleY(${Math.min(100, h) / 100})`, background: 'var(--accent)', opacity: 0.35 + (h / 140) }} />)}
       </div>
       <div>
         <p className="cava-clock font-mono2 font-extrabold text-[24px] md:text-[64px] leading-none tabular-nums">{now}</p>
@@ -334,8 +383,9 @@ function Terminal({ go, showToast, setTheme, theme, setMatrix, cycleWall, openAp
 
 
 function Btop() {
+  const [rootRef, off] = useOffscreenRef();
   const [tick, setTick] = useState(0);
-  useEffect(() => { const t = setInterval(() => setTick((v) => v + 1), 1400); return () => clearInterval(t); }, []);
+  useEffect(() => { const t = setInterval(() => { if (!pausedNow(off)) setTick((v) => v + 1); }, 1400); return () => clearInterval(t); }, [off]);
   const rows = [
     ['cpu', 34 + Math.round(26 * Math.abs(Math.sin(tick * 0.9)))],
     ['mem', 27 + Math.round(8 * Math.abs(Math.sin(tick * 0.4)))],
@@ -345,7 +395,7 @@ function Btop() {
     ['bat', 94 - (tick % 5)],
   ];
   return (
-    <div className="font-mono2 text-[12.5px] flex flex-col flex-1 gap-2.5">
+    <div ref={rootRef} className="font-mono2 text-[12.5px] flex flex-col flex-1 gap-2.5">
       {rows.map(([name, v]) => (
         <div key={name} className="flex items-center gap-3">
           <span className="w-9 text-white/60">{name}</span>
@@ -367,13 +417,14 @@ function Btop() {
 
 
 function ClockCal() {
+  const [rootRef, off] = useOffscreenRef();
   const [now, setNow] = useState(new Date());
-  useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
+  useEffect(() => { const t = setInterval(() => { if (!pausedNow(off)) setNow(new Date()); }, 1000); return () => clearInterval(t); }, [off]);
   const y = now.getFullYear(), m = now.getMonth(), today = now.getDate();
   const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
   const cells = [...Array(first).fill(''), ...Array.from({ length: days }, (_, i) => i + 1)];
   return (
-    <div className="font-mono2 flex flex-col flex-1">
+    <div ref={rootRef} className="font-mono2 flex flex-col flex-1">
       <p className="text-[34px] md:text-[42px] font-extrabold leading-none tabular-nums">
         {now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Jakarta' }).replaceAll('.', ':')}
       </p>
@@ -718,6 +769,7 @@ function MatrixRain({ on }) {
     const drops = Array(cols).fill(0).map(() => Math.random() * -40);
     const chars = 'アィウェオカキクケコサシスセソ01<>/\|arch';
     const t = setInterval(() => {
+      if (document.hidden) return;
       ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.fillRect(0, 0, cv.width, cv.height);
       ctx.fillStyle = '#00ff41'; ctx.font = '15px monospace';
       drops.forEach((y, i) => {
@@ -908,7 +960,10 @@ function Sddm({ done, bg = '#000', lockMode = false }) {
   const [now, setNow] = useState(new Date());
   const [session, setSession] = useState('Hyprland');
   const [powerMsg, setPowerMsg] = useState('');
-  useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
+  useEffect(() => { const t = setInterval(() => { if (!document.hidden) setNow(new Date()); }, 1000); return () => clearInterval(t); }, []);
+  const pwRef = useRef(null);
+  // v50.3: autofocus cuma pointer presisi — di HP jangan panggil keyboard sendiri.
+  useEffect(() => { if (matchMedia('(pointer: fine)').matches) pwRef.current?.focus({ preventScroll: true }); }, []);
   const check = (v) => { let h = 5381; for (const c of v) h = ((h * 33) + c.charCodeAt(0)) % 4294967296; return h === 2079934835; };
   const submit = (e) => {
     e.preventDefault();
@@ -958,7 +1013,7 @@ function Sddm({ done, bg = '#000', lockMode = false }) {
           <p className="text-[11px] tracking-[2px] text-white/55 mt-0.5">MUHAMAD FARHANUDIN · farhan@arch</p>
           <form onSubmit={submit} className="w-full mt-6">
             <div className={`flex items-center gap-2 rounded-full border bg-black/55 backdrop-blur-md pl-5 pr-1.5 py-1.5 transition-colors ${err ? 'border-red-400/80' : 'border-white/35 focus-within:border-white'}`}>
-              <input type="password" value={pw} autoFocus autoComplete="current-password"
+              <input ref={pwRef} type="password" value={pw} autoComplete="current-password"
                 onChange={(e) => { setPw(e.target.value); setErr(''); }}
                 aria-label="Sandi Farhan" placeholder="sandi"
                 className="flex-1 min-w-0 bg-transparent outline-none text-[15px] placeholder:text-white/45 caret-white" />
@@ -982,6 +1037,7 @@ function Sddm({ done, bg = '#000', lockMode = false }) {
 }
 
 function Pipes() {
+  const [wrapRef, off] = useOffscreenRef();
   const ref = useRef(null);
   const [seed, setSeed] = useState(0);
   useEffect(() => {
@@ -1000,6 +1056,7 @@ function Pipes() {
     }));
     const dirs = [[cell,0],[0,cell],[-cell,0],[0,-cell]];
     const step = () => {
+      if (pausedNow(off)) return;
       for (const p of pipes) {
         if (Math.random() < 0.28) p.d = (p.d + (Math.random() < 0.5 ? 1 : 3)) % 4;
         const nx = p.x + dirs[p.d][0], ny = p.y + dirs[p.d][1];
@@ -1009,12 +1066,12 @@ function Pipes() {
         if (Math.random() < 0.012) { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0,0,W,H); }
       }
     };
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { for (let i=0;i<90;i++) step(); return; }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { const was = off.current; off.current = false; for (let i=0;i<90;i++) step(); off.current = was; return; }
     const t = setInterval(step, 70);
     return () => clearInterval(t);
   }, [seed]);
   return (
-    <div className="flex flex-col flex-1 min-h-0">
+    <div ref={wrapRef} className="flex flex-col flex-1 min-h-0">
       <canvas ref={ref} aria-hidden="true" className="w-full flex-1 min-h-[190px] md:min-h-[168px] rounded-[8px] border border-white/10 block" />
       <div className="flex items-center gap-3 mt-3 font-mono2 text-[12px] text-white/50">
         <span>pipes.sh — screensaver legendaris</span>
@@ -1031,10 +1088,12 @@ function JournalLog() {
     'farhan: kopi diseduh, lanjut ngoding', 'git: commit baru di portofolio',
     'cava: visualizer jalan', 'pipewire: audio siap', 'network: wifi tersambung (bogor)',
   ];
+  const [rootRef, off] = useOffscreenRef();
   const [lines, setLines] = useState(() => pool.slice(0, 8).map((m, i) => ({ m, t: i })));
   useEffect(() => {
     let i = 8;
     const t = setInterval(() => {
+      if (pausedNow(off)) return;
       setLines((l) => [...l.slice(-7), { m: pool[i % pool.length], t: Date.now() + i }]);
       i++;
     }, 2600);
@@ -1042,7 +1101,7 @@ function JournalLog() {
   }, []);
   const now = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Jakarta' }).replace(/\./g, ':');
   return (
-    <div className="font-mono2 text-[11.5px] md:text-[12.5px] leading-[1.9]">
+    <div ref={rootRef} className="font-mono2 text-[11.5px] md:text-[12.5px] leading-[1.9]">
       {lines.map((l) => (
         <p key={l.t} className="whitespace-nowrap overflow-hidden text-ellipsis">
           <span className="text-white/35">{now}</span> <span className="text-[var(--accent)]">arch</span> <span className="text-white/75">{l.m}</span>
@@ -1085,8 +1144,9 @@ function Cowsay() {
 }
 
 function CalClock() {
+  const [rootRef, off] = useOffscreenRef();
   const [now, setNow] = useState(new Date());
-  useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
+  useEffect(() => { const t = setInterval(() => { if (!pausedNow(off)) setNow(new Date()); }, 1000); return () => clearInterval(t); }, [off]);
   const jakarta = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
   const y = jakarta.getFullYear(), m = jakarta.getMonth(), today = jakarta.getDate();
   const first = new Date(y, m, 1).getDay();
@@ -1095,7 +1155,7 @@ function CalClock() {
   const monthName = jakarta.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
   const time = jakarta.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(/\./g, ':');
   return (
-    <div className="font-mono2">
+    <div ref={rootRef} className="font-mono2">
       <p className="text-[26px] md:text-[32px] font-extrabold tabular-nums leading-none">{time} <span className="text-[13px] text-white/45 font-semibold">WIB · bogor</span></p>
       <p className="text-[12.5px] text-white/55 mt-3 capitalize">$ cal — {monthName}</p>
       <div className="grid grid-cols-7 gap-1 mt-2 text-center text-[11.5px] max-w-[280px]">
@@ -1111,18 +1171,32 @@ function CalClock() {
 
 function AlbumFoto() {
   const caps = ['bareng tim — foto 1', 'bareng tim — foto 2', 'bareng tim — foto 3'];
+  const [rootRef, off] = useOffscreenRef('200px');
   const [srcs, setSrcs] = useState([]);
   const photos = caps.map((cap, n) => [srcs[n] || '', cap]);
-  useEffect(() => { let on = true; import('./album-data.js').then((m) => { if (on) setSrcs(m.ALBUM_DATA); }).catch(() => {}); return () => { on = false; }; }, []);
+  // v50.3: album-data (393KB gzip) baru diimpor pas tile-nya mendekati
+  // viewport. Kotak fotonya sudah tetap ukurannya, jadi tidak ada CLS.
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    let on = true;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      import('./album-data.js').then((m) => { if (on) setSrcs(m.ALBUM_DATA); }).catch(() => {});
+    }, { rootMargin: '200px' });
+    io.observe(el);
+    return () => { on = false; io.disconnect(); };
+  }, [rootRef]);
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
     if (paused || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = setInterval(() => setI((v) => (v + 1) % photos.length), 3200);
+    const t = setInterval(() => { if (!pausedNow(off)) setI((v) => (v + 1) % photos.length); }, 3200);
     return () => clearInterval(t);
-  }, [paused]);
+  }, [paused, off]);
   return (
-    <div className="flex flex-col flex-1"
+    <div ref={rootRef} className="flex flex-col flex-1"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onTouchStart={() => setPaused(true)} onTouchEnd={() => setPaused(false)}
       onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
@@ -1138,7 +1212,7 @@ function AlbumFoto() {
       <div className="flex items-center gap-2 mt-3">
         {photos.map(([src, cap], n) => (
           <button key={cap} type="button" aria-label={`Lihat ${cap}`} onClick={() => setI(n)}
-            className="h-2 rounded-full transition-all" style={{ width: n === i ? 26 : 8, background: n === i ? 'var(--accent)' : 'rgba(255,255,255,.28)' }} />
+            className="h-2 rounded-full transition-[width,background-color] duration-300" style={{ width: n === i ? 26 : 8, background: n === i ? 'var(--accent)' : 'rgba(255,255,255,.28)' }} />
         ))}
         <span className="ml-auto font-mono2 text-[11px] text-white/45">{paused ? 'jeda — lepas buat lanjut' : 'geser otomatis · sentuh buat jeda'}</span>
       </div>
@@ -1185,6 +1259,10 @@ export default function App() {
     const id = setTimeout(load, 600); return () => clearTimeout(id);
   }, []);
   const th = THEMES[theme];
+  // v50.3: status bar browser ikut background tema (satu paint bareng tema).
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', th.bg);
+  }, [th.bg]);
   const [overview, setOverview] = useState(false);
   const [notif, setNotif] = useState(false);
   const [dnd, setDndState] = useState(() => { try { return localStorage.getItem('hangxn-dnd') === '1'; } catch { return false; } });
@@ -1290,13 +1368,13 @@ export default function App() {
       if (u && u.public_repos != null) setGh(`${u.public_repos} repo · ${u.followers} followers`);
     }).catch(() => setGh('github.com/hangxn'));
     const tick = () => setClock(new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).replace('.', ':'));
-    tick(); const t = setInterval(tick, 30000);
+    tick(); const t = setInterval(() => { if (!document.hidden) tick(); }, 30000);
     return () => clearInterval(t);
   }, []);
 
   useEffect(() => {
     const onKey = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPalette((v) => !v); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPalette((v) => { if (!v) palettePrevRef.current = document.activeElement; return !v; }); return; }
       if (e.key === 'Escape') { setPalette(false); setNotif(false); setOverview(false); return; }
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
@@ -1428,9 +1506,15 @@ export default function App() {
   const wallY = useTransform(scrollYProgress, [0, 1], ['0%', '6%']);
   const wallScale = useTransform(scrollYProgress, [0, 1], [1.04, 1.08]);
   const workspaces = [['1', '#atas'], ['2', '#project'], ['3', '#kerja'], ['4', '#fun'], ['5', '#kontak']];
-  const btn = 'inline-block rounded-lg px-3.5 md:px-5 py-[9px] md:py-[11px] font-mono2 font-semibold text-[13px] transition-all hover:-translate-y-[2px]';
+  const notifRef = useDialogTrap(notif);
+  const overviewRef = useDialogTrap(overview);
+  const palettePrevRef = useRef(null);
+  const paletteRef = useDialogTrap(palette, palettePrevRef);
+  const openPalette = () => { palettePrevRef.current = document.activeElement; setPalette(true); };
+  const btn = 'inline-block rounded-lg px-3.5 md:px-5 py-[9px] md:py-[11px] font-mono2 font-semibold text-[13px] transition-[transform,background-color,color,border-color,opacity] hover:-translate-y-[2px]';
 
   return (
+    <MotionConfig reducedMotion="user">
     <div data-theme={theme} className="relative min-h-screen text-white font-body overflow-x-clip selection:bg-[var(--accent)]"
       style={{ background: th.bg, '--bg': th.bg, '--accent': customAccent || th.accent, '--accent2': th.accent2, '--panel': th.panel, '--tint': th.tint, '--gray': th.gray, '--page-zoom': pageZoom, '--blur': th.blur || '7px', '--font-theme': th.font }}>
       {/* BACKGROUND POLOS IKUT TEMA — tanpa gambar, lebih ringan */}
@@ -1455,7 +1539,7 @@ export default function App() {
             className="grid grid-cols-2 gap-[2.5px] p-1.5 rounded-md hover:bg-white/[0.1] transition-colors">
             {[0,1,2,3].map((i) => <span key={i} className="w-[5px] h-[5px] rounded-[1.5px]" style={{ background: 'var(--accent)' }} />)}
           </button>
-          <button type="button" onClick={() => setPalette(true)} aria-label="Cari / command palette"
+          <button type="button" onClick={openPalette} aria-label="Cari / command palette"
             className="flex items-center gap-2 text-white/50 hover:text-white transition-colors">
             <span aria-hidden="true">⌕</span>
             <kbd className="hidden md:inline text-[10.5px] border border-white/15 rounded px-1.5 py-[1px] text-white/40">ctrl K</kbd>
@@ -1580,7 +1664,7 @@ export default function App() {
             {PROJECTS.map((p, i) => (
               <Tile key={p.name} title={`~/projects/${p.name}`} delay={i * 0.07} style={{ order: orders.project.indexOf(p.name) }} onSwap={() => swapIn('project', p.name)} dragGroup="project" dragKey={p.name} onDrop={dropSwap}>
                 <div className="relative h-[150px] md:h-[190px] -mx-4 md:-mx-6 -mt-4 md:-mt-6 mb-4 overflow-hidden">
-                  <motion.img src={p.img} alt="" loading="lazy" whileHover={{ scale: 1.07 }}
+                  <motion.img src={p.img} alt="" loading="lazy" whileHover={CAN_HOVER ? { scale: 1.07 } : undefined}
                     transition={{ duration: 0.35, ease: EASE }} className="h-full w-full object-cover" />
                   <span className="absolute top-3.5 left-3.5 font-mono2 text-[11.5px] font-bold rounded-md px-2.5 py-1 text-black" style={{ background: p.color }}>
                     {p.kind}
@@ -1647,7 +1731,7 @@ export default function App() {
                   <motion.li key={s}
                     initial={{ opacity: 0, scale: 0.6 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
                     transition={{ type: 'spring', stiffness: 300, damping: 15, delay: i * 0.035 }}
-                    whileHover={{ scale: 1.12, rotate: -3 }}
+                    whileHover={CAN_HOVER ? { scale: 1.12, rotate: -3 } : undefined}
                     className="font-mono2 text-[12.5px] font-semibold bg-white/[0.07] border border-white/12 rounded-md px-3 py-[7px] cursor-default">
                     {s}
                   </motion.li>
@@ -1954,7 +2038,7 @@ export default function App() {
         className="hidden md:flex fixed bottom-4 left-1/2 -translate-x-1/2 z-[115] items-center gap-1.5 px-2.5 py-2 rounded-[18px] bg-[var(--panel)]/85 backdrop-blur-[var(--blur)] border border-white/12 shadow-[0_24px_60px_rgba(0,0,0,.5)] font-mono2">
         {Object.entries(APPS).map(([id, a]) => (
           <motion.button key={id} type="button" onClick={() => openApp(id)} aria-label={`Buka ${a.title}`} title={a.title}
-            whileHover={{ scale: 1.22, y: -6 }} whileTap={{ scale: 0.92 }}
+            whileHover={CAN_HOVER ? { scale: 1.22, y: -6 } : undefined} whileTap={{ scale: 0.92 }}
             transition={{ type: 'spring', stiffness: 380, damping: 16 }}
             className="relative w-11 h-11 rounded-[12px] bg-white/[0.07] text-[19px] flex items-center justify-center">
             <MIcon name={a.icon} size={24} />
@@ -1965,7 +2049,7 @@ export default function App() {
         ))}
         <span className="w-px self-stretch bg-white/15 mx-1" />
         <motion.button type="button" onClick={() => setLocked(true)} aria-label="Kunci layar" title="lock"
-          whileHover={{ scale: 1.22, y: -6 }} whileTap={{ scale: 0.92 }}
+          whileHover={CAN_HOVER ? { scale: 1.22, y: -6 } : undefined} whileTap={{ scale: 0.92 }}
           transition={{ type: 'spring', stiffness: 380, damping: 16 }}
           className="w-11 h-11 rounded-[12px] bg-white/[0.07] flex items-center justify-center"><MIcon name="lock" size={24} /></motion.button>
       </nav>
@@ -1988,7 +2072,8 @@ export default function App() {
             <motion.button type="button" aria-label="Tutup panel notifikasi" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="fixed inset-0 z-[205] bg-black/20 cursor-pointer" onClick={() => setNotif(false)}>
             </motion.button>
-            <motion.aside initial={{ x: 340 }} animate={{ x: 0 }} exit={{ x: 340 }}
+            <motion.aside ref={notifRef} role="dialog" aria-modal="true" aria-label="Panel notifikasi"
+              initial={{ x: 340 }} animate={{ x: 0 }} exit={{ x: 340 }}
               transition={{ type: 'spring', stiffness: 300, damping: 32 }}
               className="fixed top-11 right-0 bottom-0 z-[206] w-[320px] max-w-[86vw] bg-black/35 backdrop-blur-2xl border-l border-white/15 p-5 font-mono2 overflow-y-auto shadow-[-24px_0_60px_rgba(0,0,0,.45)]">
               <div className="flex items-center justify-between gap-2">
@@ -2005,7 +2090,7 @@ export default function App() {
                 <button type="button" role="switch" aria-checked={dnd} aria-label="Do Not Disturb" onClick={() => setDnd(!dnd)}
                   className="w-11 h-6 rounded-full relative shrink-0 border border-white/20 transition-colors"
                   style={{ background: dnd ? 'var(--accent)' : 'rgba(255,255,255,.12)' }}>
-                  <span className="absolute top-[2px] w-[18px] h-[18px] rounded-full bg-white shadow transition-all" style={{ left: dnd ? 22 : 2 }} />
+                  <span className="absolute top-[2px] left-[2px] w-[18px] h-[18px] rounded-full bg-white shadow transition-transform duration-200" style={{ transform: `translateX(${dnd ? 20 : 0}px)` }} />
                 </button>
               </div>
               <div className="mt-6 rounded-[8px] border border-white/15 bg-white/[0.07] backdrop-blur-xl p-4">
@@ -2027,7 +2112,8 @@ export default function App() {
       {/* WORKSPACE OVERVIEW */}
       <AnimatePresence>
         {overview && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
+          <motion.div ref={overviewRef} role="dialog" aria-modal="true" aria-label="Overview workspace"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
             className="fixed inset-0 z-[210] bg-black/70 backdrop-blur-[var(--blur)] flex flex-col items-center justify-center px-5 py-10"
             onClick={() => setOverview(false)}>
             <p className="font-mono2 text-[13px] text-white/60 mb-5">workspace overview — klik buat lompat</p>
@@ -2053,7 +2139,8 @@ export default function App() {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-sm flex items-start justify-center px-4 pt-[14vh]"
             onClick={() => setPalette(false)}>
-            <motion.div initial={{ opacity: 0, y: -18, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -18, scale: 0.97 }}
+            <motion.div ref={paletteRef} role="dialog" aria-modal="true" aria-label="Command palette"
+              initial={{ opacity: 0, y: -18, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -18, scale: 0.97 }}
               transition={{ type: 'spring', stiffness: 320, damping: 26 }}
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-[520px] rounded-[8px] bg-[var(--panel)]/95 backdrop-blur-[var(--blur)] border border-white/15 shadow-[0_40px_100px_rgba(0,0,0,.7)] overflow-hidden font-mono2">
@@ -2094,5 +2181,6 @@ export default function App() {
         )}
       </AnimatePresence>
     </div>
+    </MotionConfig>
   );
 }

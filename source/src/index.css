@@ -342,3 +342,33 @@ section[data-ws="5"] { --ws-idx: 4; }
     width: calc(100% - 32px);
   }
 }
+
+/* v50.3: fix aman hasil audit skill baru — tanpa ubah geometri mobile.
+   1) Focus keyboard kelihatan: ring aksen khusus :focus-visible (outline
+      tidak mengubah layout). Input yang tadinya outline-none dapat
+      pengganti yang sama jelasnya.
+   2) Reduced-motion tuntas: animasi loop CSS dimatikan beneran
+      (sebelumnya cuma durasi dipendekkan, loop tetap jalan).
+      Animasi framer-motion digerbang MotionConfig reducedMotion="user".
+   3) Hover gerak (translate/rotate/scale) cuma pointer presisi:
+      Tailwind sudah gerbang (hover:hover), ini nambah (pointer:coarse)
+      supaya tap di HP tidak ninggalin hover nempel. */
+:focus-visible {
+  outline: 2px solid var(--accent, #f2f2f2);
+  outline-offset: 2px;
+}
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--accent, #f2f2f2);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee, .animate-spin-slow, .animate-line-grow,
+  .aurora-text, .album-progress {
+    animation: none !important;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  [class*="hover:-translate-y"]:hover { translate: none !important; }
+  .hover\:-rotate-1:hover { rotate: none !important; }
+  .hover\:scale-105:hover { scale: none !important; }
+}
