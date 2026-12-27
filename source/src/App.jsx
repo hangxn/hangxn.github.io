@@ -127,7 +127,7 @@ function Tile({ title, children, className = '', delay = 0, id, active = false, 
       initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-4% 0px' }}
       transition={{ layout: { type: 'spring', stiffness: 420, damping: 36, mass: 0.7 }, type: 'spring', stiffness: 320, damping: 30, mass: 0.7, delay: delay * 0.35 }}
-      className={`${win === 'max' ? 'fixed inset-x-2 bottom-2 top-14 md:inset-x-4 md:bottom-4 z-[180] overflow-y-auto' : `relative overflow-hidden ${TILE_SPAN[size] || TILE_SPAN.M}`} tile-glass rounded-[4px] border border-white/[0.16] scroll-mt-20 min-w-0 ${className}`}>
+      className={`${win === 'max' ? 'tile-max fixed inset-x-2 bottom-2 top-14 md:inset-x-4 md:bottom-4 z-[180] overflow-y-auto' : `relative overflow-hidden ${TILE_SPAN[size] || TILE_SPAN.M}`} tile-glass rounded-[4px] border border-white/[0.16] scroll-mt-20 min-w-0 ${className}`}>
       <div data-nodrag={onDrop ? true : undefined} className={`flex items-center gap-1.5 px-3 py-2 bg-white/[0.03] border-b border-white/[0.08] ${onDrop ? 'cursor-grab active:cursor-grabbing tile-drag-header select-none' : ''}`}
         onPointerDown={(e) => { if (onDrop) { e.stopPropagation(); if (e.isPrimary && !e.target.closest('button')) controls.start(e); } }}>
         <span className="hidden sm:block w-2.5 h-2.5 rounded-full shrink-0" style={{ background: focused ? 'var(--accent)' : '#3a4152' }} />
@@ -1460,9 +1460,10 @@ export default function App() {
             <span aria-hidden="true">⌕</span>
             <kbd className="hidden md:inline text-[10.5px] border border-white/15 rounded px-1.5 py-[1px] text-white/40">ctrl K</kbd>
           </button>
-          <button type="button" onClick={cycleTheme} aria-label={`Tema ${th.label}, klik ganti tema`} title={`tema: ${th.label}`}
-            className="w-3.5 h-3.5 rounded-full border border-white/30 hover:scale-125 transition-transform"
-            style={{ background: th.accent }} />
+          <button type="button" onClick={cycleTheme} aria-label={`Tema ${th.label}, ketuk buat ganti tema`} title={`tema: ${th.label} — ketuk buat ganti tema`}
+            className="w-7 h-7 shrink-0 grid place-items-center rounded-full hover:bg-white/[0.12] active:bg-white/[0.18] transition-colors">
+            <span aria-hidden="true" className="block w-4 h-4 rounded-full border border-white/40" style={{ background: th.accent }} />
+          </button>
           <span className="hidden lg:flex items-center gap-3 text-white/45 tabular-nums">
             <span title="volume">♪ 35%</span><span title="baterai">▰ 94%</span><span title="wifi">⌁</span><span title="cpu">cpu 12%</span><span title="ram">ram 3.1G</span>
           </span>
@@ -1476,17 +1477,6 @@ export default function App() {
         <div ref={trackRef} className="ws-track flex h-full" style={{ transform: `translate3d(${-(ws - 1) * 100}%,0,0)` }}>
         <section data-ws="1" aria-label="Workspace 1 desktop" className="ws-page">
           <div className="ws-inner" style={{ maxWidth: LAYOUTS[layout] || 1240 }}>
-        {/* THEME PICKER (mobile) */}
-        <div className="md:hidden flex items-center gap-2 mb-3 px-1 font-mono2 text-[12px] text-white/60">
-          <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
-            {THEME_KEYS.map((k) => (
-              <button key={k} type="button" onClick={() => setTheme(k)}
-                className={`shrink-0 rounded-md px-2.5 py-1 border font-semibold ${theme === k ? 'bg-white text-black border-white' : 'border-white/20 text-white/70'}`}>
-                {THEMES[k].label}
-              </button>
-            ))}
-          </div>
-        </div>
         {/* WORKSPACE 1 — tiling hero */}
         {hiddenBar('hero')}
         <div className="tile-masonry tile-dwindle">
