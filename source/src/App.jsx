@@ -581,20 +581,8 @@ function ChessGame() {
   const kingIdx = state.board.indexOf(state.turn === 'w' ? 'K' : 'k');
   const btn = 'rounded-lg px-3 py-2 font-semibold bg-white/[0.08] border border-white/15 hover:-translate-y-[1px] disabled:opacity-40';
   return (
-    <div className="font-mono2" data-nodrag>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
-        <span className="font-bold" style={{ color: 'var(--accent)' }}>♞ catur</span>
-        <span className="text-white/45">depth 4 · alpha-beta</span>
-        <span className="ml-auto text-white/55">{matDiff > 0 ? `lu +${matDiff}` : matDiff < 0 ? `musuh +${-matDiff}` : 'materi imbang'}</span>
-      </div>
-      <p className="text-[12.5px] mt-1.5" aria-live="polite">{statusText}</p>
-      <div className="flex items-center gap-1 mt-2 min-h-[20px] text-[17px] leading-none" aria-label="Bidak musuh yang lu makan">
-        {capturedBy(player).map((t, i) => (
-          <span key={i} style={{ color: player === 'w' ? '#151515' : '#f5f5f5', textShadow: player === 'w' ? '0 0 2px rgba(255,255,255,.8)' : '0 1px 2px #000' }}>{GLYPH[t]}</span>
-        ))}
-        <span className="text-[11px] text-white/40 ml-1">musuh</span>
-      </div>
-      <div className="relative w-full max-w-[372px] mx-auto mt-1">
+    <div className="chess-root font-mono2" data-nodrag>
+      <div className="chess-board-wrap relative w-full max-w-[372px] mx-auto mt-1">
         <div className="grid grid-cols-8 rounded-lg overflow-hidden border border-white/20" style={{ touchAction: 'pinch-zoom' }}>
           {squares.map((i) => {
             const p = state.board[i];
@@ -611,7 +599,7 @@ function ChessGame() {
                   background: isCheckSq ? '#c0392b' : isSel ? 'var(--accent)' : isLast
                     ? (light ? '#cfcf9a' : '#8a8a5c') : light ? '#e6e6e6' : '#5a5a5a',
                 }}>
-                <span className="text-[clamp(24px,7.4vw,36px)] leading-none pointer-events-none"
+                <span className="chess-glyph text-[clamp(24px,7.4vw,36px)] leading-none pointer-events-none"
                   style={p ? {
                     color: p === p.toUpperCase() ? '#ffffff' : '#111111',
                     textShadow: p === p.toUpperCase() ? '0 1px 2px #000, 0 0 3px rgba(0,0,0,.65)' : '0 1px 1px rgba(255,255,255,.45)',
@@ -625,10 +613,10 @@ function ChessGame() {
                       : { width: '30%', height: '30%', background: 'rgba(20,120,60,.75)' }} />
                 )}
                 {(orient === 'w' ? i % 8 === 0 : i % 8 === 7) && (
-                  <span className="absolute top-[2px] left-[3px] text-[9px] pointer-events-none" style={{ color: light ? '#555' : '#ddd' }}>{8 - Math.floor(i / 8)}</span>
+                  <span className="chess-coord absolute top-[2px] left-[3px] text-[9px] pointer-events-none" style={{ color: light ? '#555' : '#ddd' }}>{8 - Math.floor(i / 8)}</span>
                 )}
                 {(orient === 'w' ? Math.floor(i / 8) === 7 : Math.floor(i / 8) === 0) && (
-                  <span className="absolute bottom-[2px] right-[3px] text-[9px] pointer-events-none" style={{ color: light ? '#555' : '#ddd' }}>{'abcdefgh'[i % 8]}</span>
+                  <span className="chess-coord absolute bottom-[2px] right-[3px] text-[9px] pointer-events-none" style={{ color: light ? '#555' : '#ddd' }}>{'abcdefgh'[i % 8]}</span>
                 )}
               </button>
             );
@@ -649,24 +637,38 @@ function ChessGame() {
           </div>
         )}
       </div>
-      <div className="flex items-center gap-1 mt-2 min-h-[20px] text-[17px] leading-none" aria-label="Bidak lu yang dimakan musuh">
+      <div className="chess-side">
+      <div className="chess-head flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
+        <span className="font-bold" style={{ color: 'var(--accent)' }}>♞ catur</span>
+        <span className="text-white/45">depth 4 · alpha-beta</span>
+        <span className="ml-auto text-white/55">{matDiff > 0 ? `lu +${matDiff}` : matDiff < 0 ? `musuh +${-matDiff}` : 'materi imbang'}</span>
+      </div>
+      <p className="chess-status text-[12.5px] mt-1.5" aria-live="polite">{statusText}</p>
+      <div className="chess-cap-top flex items-center gap-1 mt-2 min-h-[20px] text-[17px] leading-none" aria-label="Bidak musuh yang lu makan">
+        {capturedBy(player).map((t, i) => (
+          <span key={i} style={{ color: player === 'w' ? '#151515' : '#f5f5f5', textShadow: player === 'w' ? '0 0 2px rgba(255,255,255,.8)' : '0 1px 2px #000' }}>{GLYPH[t]}</span>
+        ))}
+        <span className="text-[11px] text-white/40 ml-1">musuh</span>
+      </div>
+      <div className="chess-cap-bottom flex items-center gap-1 mt-2 min-h-[20px] text-[17px] leading-none" aria-label="Bidak lu yang dimakan musuh">
         {capturedBy(player === 'w' ? 'b' : 'w').map((t, i) => (
           <span key={i} style={{ color: player === 'w' ? '#f5f5f5' : '#151515', textShadow: player === 'w' ? '0 1px 2px #000' : '0 0 2px rgba(255,255,255,.8)' }}>{GLYPH[t]}</span>
         ))}
         <span className="text-[11px] text-white/40 ml-1">lu · {player === 'w' ? 'putih' : 'hitam'}</span>
       </div>
-      <div className="flex flex-wrap gap-2 mt-3 text-[12.5px]">
+      <div className="chess-btns flex flex-wrap gap-2 mt-3 text-[12.5px]">
         <button type="button" className={btn} onClick={() => reset('w')}>↺ baru · putih</button>
         <button type="button" className={btn} onClick={() => reset('b')}>main hitam</button>
         <button type="button" className={btn} onClick={undo} disabled={history.length <= 1}>undo</button>
         <button type="button" className={btn} onClick={() => setFlip((v) => !v)}>putar papan</button>
       </div>
-      <p className="text-[11.5px] text-white/45 mt-3 leading-[1.8]">
+      <p className="chess-notation text-[11.5px] text-white/45 mt-3 leading-[1.8]">
         {notations.length
           ? notations.slice(-8).map((n, i) => `${notations.length - Math.min(8, notations.length) + i + 1}. ${n}`).join('  ')
           : 'Rokade, en passant, promosi — semua legal. Berani?'}
         {info ? ` · ${info}` : ''}
       </p>
+      </div>
     </div>
   );
 }
@@ -1720,7 +1722,7 @@ export default function App() {
           <Tile title="~/fun/snake" active style={{ order: orders.fun.indexOf('snake') }} onSwap={() => swapIn('fun', 'snake')} dragGroup="fun" dragKey="snake" onDrop={dropSwap} className={deskCls('fun', 'snake')}>
             <Snake />
           </Tile>
-          <Tile title="~/fun/catur" delay={0.02} style={{ order: orders.fun.indexOf('chess') }} onSwap={() => swapIn('fun', 'chess')} dragGroup="fun" dragKey="chess" onDrop={dropSwap} className={deskCls('fun', 'chess')}>
+          <Tile title="~/fun/catur" delay={0.02} style={{ order: orders.fun.indexOf('chess') }} onSwap={() => swapIn('fun', 'chess')} dragGroup="fun" dragKey="chess" onDrop={dropSwap} className={`chess-tile ${deskCls('fun', 'chess')}`}>
             <ChessGame />
           </Tile>
           <Tile title="~/fun/cava" delay={0.04} style={{ order: orders.fun.indexOf('cava') }} onSwap={() => swapIn('fun', 'cava')} dragGroup="fun" dragKey="cava" onDrop={dropSwap} className={deskCls('fun', 'cava')}>
